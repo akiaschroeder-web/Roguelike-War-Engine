@@ -369,6 +369,6 @@ These pairs depend on the Warriors pack (Terrako, Cia, Ardi) and the CD-i pack (
 
 ## Art (art_sources/gods/)
 - goldenGoddesses_trio.jpg: Din (left, orange/red), Nayru (centre, blue) and Farore (right, green) on a painted scene. Cut out each goddess separately.
-- goddessOfTime_bg.jpg: the masked goddess with a sword and harp, on a misty background. Assumed to be the Goddess of Time, since Hylia keeps her existing art; confirm with the user.
+- goddessOfTime_bg.jpg: the masked goddess with a sword and harp, on a misty background. Confirmed by the user as the Goddess of Time.
 - gerudoGoddess_bg.jpg: the Goddess of the Sand statue inside the temple. Cut it out.
 - hornedDemon.png: the Horned Statue, already transparent.
