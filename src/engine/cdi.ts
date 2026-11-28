@@ -91,10 +91,15 @@ const CD_SKILLS = ['adventureAwaits', 'wandOfGamelonSkill', 'myBoy', 'rupeesOnly
 const CD_BONUSES = new Set(['sacredMagicCDI', 'royalFeast', 'rupeesOnlyCmd', 'facesOfEvil', 'swordZapCorps', 'princessArchery', 'evilJarMaster']);
 const cdUnit = (u: Unit) => CD_SKILLS.some((s) => u.skills.includes(s)) || !!WEAPONS[u.weapons[0]]?.cd || activeGear(u).some((g) => !!g.cd)
   || u.buffs.some((x) => x.id.startsWith('cdi')) || u.cdTemp !== undefined;
+/** Battles already found to have nothing from these packs (re-checked each phase, or when units come or go). */
+const quiet = new WeakMap<Battle, string>();
 /** Does anything from these packs take part in this battle? */
 export function cdLive(b: Battle): boolean {
   if (b.cdi) return true;
+  const k = `${b.turn}:${b.phase}:${b.units.length}`;
+  if (quiet.get(b) === k) return false;
   if (CD_BONUSES.has(b.bonus ?? '') || (b.groupSupports ?? []).some((g) => g in GROUP_MEMBERS) || b.units.some(cdUnit)) { cdState(b); return true; }
+  quiet.set(b, k);
   return false;
 }
 
