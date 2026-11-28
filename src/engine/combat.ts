@@ -23,6 +23,7 @@ import { hwAfterCombat, hwAfterHit, hwCannotAttack, hwMods, hwMultiplier, hwOnKi
 import { cdAfterCombat, cdAfterHit, cdMods, cdMultiplier, cdOnKill, cdOnMiss, cdOnStrike, cdSaveFromDeath, cdXpMult } from './cdi';
 import { gdAfterHit, gdMods, gdMultiplier, gdOnKill, gdOnStrike, gdPierce, gdSaveFromDeath } from './gods';
 import { tgAfterHit, tgCritMult, tgMods, tgMultiplier, tgOnKill, tgOnStrike } from './tingle';
+import { smAfterHit, smMods, smMultiplier, smOnKill, smOnMiss, smOnStrike, smXpMult } from './smash';
 import { tfAfterCombat, tfAfterHit, tfCannotAttack, tfHealMult, tfMods, tfMultiplier, tfOnKill, tfRangeBonus, tfSaveFromDeath } from './triforce';
 
 const rangeBonus = (u: Unit, w: WeaponDef) => wwRangeBonus(u, w) + tpRangeBonus(u, w) + ssRangeBonus(u, w) + wildRangeBonus(u, w) + ogRangeBonus(u, w) + lgRangeBonus(u, w) + phRangeBonus(u, w) + tfRangeBonus(u, w);
@@ -253,6 +254,9 @@ export function situational(b: Battle, u: Unit, pos: Pos, foe: Unit, initiating:
   // The Tingle pack: the kits, Rupee-Driven Existence, the barks and dances, and the groups.
   const tgm = tgMods(b, u, pos, foe);
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += tgm[k];
+  // The Smash pack: the fighters' skills, the commanders, the groups and the stage spaces.
+  const smm = smMods(b, u, pos, foe, initiating);
+  for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += smm[k];
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) ww[k] += tp[k] + ss[k] + wd[k] + og[k] + lg[k] + ph[k] + sp[k] + mn[k];
   // Echoes of Wisdom: formations, desert and river commanders, platforms, groups.
   const eo = eoMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
@@ -338,6 +342,7 @@ function sideStats(
   dmg = Math.floor(dmg * cdMultiplier(b, atk, def, magical, weapon, element, initiating, d));
   dmg = Math.floor(dmg * gdMultiplier(b, atk, def, magical, weapon, element));
   dmg = Math.floor(dmg * tgMultiplier(b, atk, def, magical, weapon, element, d));
+  dmg = Math.floor(dmg * smMultiplier(b, atk, def, magical, weapon, element, d, initiating));
   // Micro vs Normal: 25% unless a weak point is open.
   dmg = Math.floor(dmg * mcMultiplier(b, atk, def, weapon));
   if (adj.finish) dmg = Math.max(dmg, def.hp);
@@ -543,6 +548,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit && dmg > 0) { const cs = cdOnStrike(b, by, target, dmg); dmg = cs.dmg; if (cs.line) b.log.push(cs.line); }
     if (hit && dmg > 0) { const gs = gdOnStrike(b, by, target, dmg, side.weaponId); dmg = gs.dmg; if (gs.line) b.log.push(gs.line); }
     if (hit && dmg > 0) { const ts = tgOnStrike(b, by, target, dmg); dmg = ts.dmg; if (ts.line) b.log.push(ts.line); }
+    if (hit && dmg > 0) { const sm = smOnStrike(b, by, target, dmg, isMagical(weaponDef(side.weaponId)?.type ?? 'natural')); dmg = sm.dmg; if (sm.line) b.log.push(sm.line); }
     if (hit) { const og = ogOnStrike(b, by, target, dmg); dmg = og.dmg; if (og.line) b.log.push(og.line); }
     if (hit && dmg > 0) { const lg = lgOnStrike(b, by, target, dmg, rng); dmg = lg.dmg; if (lg.line) b.log.push(lg.line); }
     // Magic Armor: MP (or Rupees) pay for the damage instead.
@@ -609,7 +615,8 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit) b.log.push(...cdAfterHit(b, by, target, dmg, weaponDef(side.weaponId)));
     if (hit) b.log.push(...gdAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element));
     if (hit) b.log.push(...tgAfterHit(b, by, target, dmg, weaponDef(side.weaponId)));
-    else b.log.push(...cdOnMiss(b, by));
+    if (hit) b.log.push(...smAfterHit(b, by, target, dmg, weaponDef(side.weaponId)));
+    else b.log.push(...cdOnMiss(b, by), ...smOnMiss(b, by, target));
     if (killed) {
       by.kills++;
       deaths.push(target.uid);
@@ -631,6 +638,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       cdOnKill(b, by, target);
       gdOnKill(b, by, target);
       tgOnKill(b, by, target);
+      smOnKill(b, by, target);
       killUnit(b, target);
       onKillEffects(b, by, weaponDef(side.weaponId));
       break;
@@ -703,7 +711,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
   for (const [me, foe] of [[attacker, defender], [defender, attacker]] as const) {
     if (me.team !== 'player' || me.hp <= 0) continue;
     const scholar = b.units.some((a) => a.team === me.team && a.skills.includes('encyclopedicKnowledge'));
-    const amount = Math.round(xpFor(me, foe, dealt.has(me.uid), deaths.includes(foe.uid)) * (weaponDef(me.weapons[0])?.doubleXp ? 2 : 1) * (scholar ? 1.2 : 1) * ssXpMult(b, me) * wildXpMult(b, me) * cdXpMult(b, me));
+    const amount = Math.round(xpFor(me, foe, dealt.has(me.uid), deaths.includes(foe.uid)) * (weaponDef(me.weapons[0])?.doubleXp ? 2 : 1) * (scholar ? 1.2 : 1) * ssXpMult(b, me) * wildXpMult(b, me) * cdXpMult(b, me) * smXpMult(b, me));
     xp.push({ uid: me.uid, amount });
     for (const gains of gainXp(me, amount, rng)) levelUps.push({ uid: me.uid, name: me.name, level: me.level, gains });
   }

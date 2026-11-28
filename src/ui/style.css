@@ -468,6 +468,9 @@ p { margin: 8px 0; }
 /* Allies, prisoners, fog and field effects */
 .unit.ally .token { box-shadow: 0 0 0 2px #4ade80, 0 2px 6px #0008; }
 .unit.captive { filter: grayscale(0.7) brightness(0.8); }
+/* Smash pack: Galeem's light puppets, Dharkon's dark puppets and Master Shadow's copies */
+.unit.smLight .u-body { filter: brightness(1.35) saturate(0.4) drop-shadow(0 0 5px #fff6c0); }
+.unit.smDark .u-body { filter: brightness(0.45) saturate(0.6) hue-rotate(250deg) drop-shadow(0 0 5px #8a3aff); }
 .unit.unseen { display: none; }
 .vip-mark { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; padding: 0 4px; border-radius: 4px; z-index: 3; }
 .tile.fog::before { content: ''; position: absolute; inset: 0; background: #0b0d18b3; pointer-events: none; z-index: 1; }

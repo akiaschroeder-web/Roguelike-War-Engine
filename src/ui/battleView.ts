@@ -21,6 +21,7 @@ import { hwStatus } from '../engine/warriors';
 import { cdStatus } from '../engine/cdi';
 import { gdStatus } from '../engine/gods';
 import { tgStatus } from '../engine/tingle';
+import { smCanto, smStatus } from '../engine/smash';
 import { enemyUnload, windLabel } from '../engine/naval';
 import { sideQuestText } from '../engine/run';
 import { adjacentCaptives, checkResult, freeCaptive, mountToggleBlocked, moveUnit, toggleMount, objectiveText, spawnReinforcements, startPhase, type TurnStartEvent } from '../engine/battle';
@@ -93,6 +94,9 @@ const TERRAIN_GLYPH: Record<string, string> = {
   elevatedSwitch: '⏫', totemPlatform: '▲', triforceGateway: '🔺', gripshotTarget: '⚓', waterPillar: '⛲', outfitPedestal: '👗',
   // Gods and Goddesses
   divineGround: '✧', sacredGrove: '🌳', sacredSand: '⋰', stasisField: '⌛', essenceWell: '◉', divineBarrier: '▦', goldenSanctuary: '🔺',
+  // Super Smash Bros.
+  smashPlatform: '▭', movingPlatform: '⇄', breakablePlatform: '▱', launchSpring: '⤒', warpPipe: '◘', questionBlock: '❓', brickBlock: '🧱', inkedGround: '≈',
+  phazonPool: '◍', miningDeposit: '⛏', craftedBlock: '▩', subspaceRift: '◈', radiantGround: '☀', abyssalGround: '☾', swarmTerrain: '▓', trophyPrison: '🏆', blastZone: '✸',
 };
 
 export class BattleView {
@@ -281,6 +285,8 @@ export class BattleView {
       el.classList.toggle('enemy', u.team === 'enemy');
       el.classList.toggle('ally', !!u.npc);
       el.classList.toggle('captive', !!u.captive);
+      el.classList.toggle('smLight', u.smPuppet === 'light');
+      el.classList.toggle('smDark', u.smPuppet === 'dark' || !!u.smShadow);
       el.classList.toggle('unseen', !isSeen(this.b, u));
       el.classList.toggle('big', u.size > 1);
       el.innerHTML = `<div class="u-body">${token(u, Math.round(this.tile * (micro ? 0.42 : tv ? tv.scale * 0.78 : u.size * (u.size > 1 ? 0.86 : 0.78))))}</div>${hpBar(u.hp, u.stats.hp)}${u.statuses.length ? `<i class="stun-mark">${u.statuses.map((st) => STATUS_INFO[st.kind].icon).join('')}</i>` : ''}${isMounted(u) && !CLASSES_MOUNTED(u) ? '<i class="mount-mark">🐎</i>' : ''}${u.vip ? '<i class="vip-mark">VIP</i>' : u.captive ? '<i class="vip-mark">⛓</i>' : ''}${u.cargo?.length ? `<i class="vip-mark" title="${esc(u.cargo.map((p) => p.name).join(', '))}">⛵${u.cargo.length}</i>` : ''}${u.damaged && Object.keys(u.damaged).length ? '<i class="mount-mark" title="Damaged">🔧</i>' : ''}`;
@@ -427,7 +433,8 @@ export class BattleView {
       const cds = u ? cdStatus(b, u) : null;
       const gds = u ? gdStatus(b, u) : null;
       const tgs = u ? tgStatus(b, u) : null;
-      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (gds ? `<div class="dim small">🔺 ${esc(gds)}</div>` : '') + (tgs ? `<div class="dim small">🎈 ${esc(tgs)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
+      const sms = u ? smStatus(b, u) : null;
+      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (gds ? `<div class="dim small">🔺 ${esc(gds)}</div>` : '') + (tgs ? `<div class="dim small">🎈 ${esc(tgs)}</div>` : '') + (sms ? `<div class="dim small">💥 ${esc(sms)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
         <p><b>Tap a unit</b> to select it. Blue shows where it can move; red shows what it can hit.</p>
         <p>Tap an <b>enemy</b> to see its threat range. Swords beat axes, axes beat lances, lances beat swords.</p>
         <p>Large units fill several squares. Lava burns anyone but Gorons and fliers.</p>
@@ -1085,7 +1092,7 @@ export class BattleView {
         }
         // Epona: move again with leftover movement after attacking.
         const leftover = effectiveStats(u).mov - u.movedDist;
-        if ((hasEffect(u, 'canto') || u.skills.includes('frenziedMovement')) && leftover > 0 && b.units.includes(u) && !checkResult(b)) {
+        if ((hasEffect(u, 'canto') || u.skills.includes('frenziedMovement') || smCanto(u)) && leftover > 0 && b.units.includes(u) && !checkResult(b)) {
           this.moves = computeMoves(b, u, leftover);
           this.pending = null;
           this.mode = 'canto';
@@ -1785,6 +1792,24 @@ const WW_TERRAIN_NOTES: Record<string, string> = {
   essenceWell: 'An Essence Well: the Horned Demon gains 3 Essence each turn he starts here',
   divineBarrier: 'A Divine Barrier: blocks ordinary movement and attacks until it fades or is dispelled (Law of Equality, Trial of Spirit)',
   goldenSanctuary: 'A Golden Sanctuary: allies here recover 15% HP, STA and MP each turn and shrug off harmful statuses (+10 Avoid, +2 DEF)',
+  // Super Smash Bros.
+  smashPlatform: 'A Smash Platform: high ground (+15 Avoid; attacks from it deal +10%)',
+  movingPlatform: 'A Moving Platform: it drifts to a neighbouring space each round (+10 Avoid)',
+  breakablePlatform: 'A Breakable Platform: it collapses when someone standing on it takes a hit (+10 Avoid)',
+  launchSpring: 'A Launch Spring: +3 MOV for whoever starts a turn here',
+  warpPipe: 'A Warp Pipe: a unit standing here can use Warp Pipe to come out of another pipe',
+  questionBlock: 'A ? Block: solid; a unit next to it can hit it (Hit Block) for a random item',
+  brickBlock: 'A Brick Block: solid; a unit next to it can break it (Hit Block) for Rupees or an item',
+  inkedGround: 'Inked Ground: Inklings here +2 MOV and +10 Avoid; anyone else here is Inked (takes 15% more damage) and −10 Avoid',
+  phazonPool: 'A Phazon Pool: ordinary units here lose 8% HP a turn; Phazon entities heal 10% and hit harder',
+  miningDeposit: 'A Mining Deposit: solid; Steve can Mine it for Ore',
+  craftedBlock: 'A Crafted Block: a solid block someone built; it can be mined away',
+  subspaceRift: 'A Subspace Rift: units here lose 5% HP a turn; the Subspace Army may pour out of it',
+  radiantGround: 'Radiant Ground: light units and Galeem\'s side +15% damage here; Galeem heals 5% a turn',
+  abyssalGround: 'Abyssal Ground: dark units and Dharkon\'s side +15% damage here; Dharkon heals 5% a turn',
+  swarmTerrain: 'Swarm Terrain: hard going; Master Core and its forms heal 5% a turn here',
+  trophyPrison: 'A Trophy Prison: a captured fighter stands frozen here until someone frees them',
+  blastZone: 'A Blast Zone: the edge of the stage — a unit starting its turn here loses 15% HP (knocked out below 35%, not bosses or deities)',
 };
 
 /** Abilities shown in the Abilities menu (forecast-only modifiers are excluded). */

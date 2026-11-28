@@ -23,6 +23,7 @@ import { CDI, QUEST_ITEMS as CDI_QUEST } from '../content/cdi';
 import { DIC } from '../content/dic';
 import { GODS, applyGodsReuse } from '../content/gods';
 import { TINGLE, QUEST_ITEMS as TG_QUEST } from '../content/tingle';
+import { SMASH } from '../content/smash';
 import { SPECIAL_TERRAIN } from '../engine/rules';
 import type { ContentPack } from '../content/types';
 import type {
@@ -162,6 +163,8 @@ installPack(GODS);
 applyGodsReuse(TEMPLATES);
 // The Tingle micro pack and the scarecrow add-on: its encounters live in the existing campaigns; Tingle keeps his entry.
 installPack(TINGLE);
+// Super Smash Bros. — The Final Crossover Pack: its stages are a hidden region set reached through Wormholes (engine/smashRun.ts).
+installPack(SMASH);
 // Phantom Ganon keeps his entry; his Wind Waker sword joins his drops.
 if (BOSSES.phantomGanon) BOSSES.phantomGanon.drops = [...(BOSSES.phantomGanon.drops ?? []), 'phantomGanonsSword'];
 // Echoes of Wisdom: content from packs built alongside it (the River Zora), once installed.

@@ -23,6 +23,8 @@ import { reshape } from '../engine/gods';
 import { COMMANDERS as GODS_COMMANDERS } from '../content/gods/commanders';
 import { CDI_FACILITIES, cdiCampOptions, cdiStatus, doCdiCamp } from '../engine/cdiRun';
 import { doTingleCamp, tingleCampOptions, tingleStatus } from '../engine/tingleRun';
+import { SMASH_CMD, SMASH_LOCKED_CMD, smashStatus } from '../engine/smashRun';
+import { SMASH_HOME } from '../content/smash';
 import { COMMANDERS as TINGLE_COMMANDERS, TINGLE_LOADOUTS, type TingleLoadout } from '../content/tingle/commanders';
 import { canWield, type LevelUp } from '../engine/combat';
 import { randomSeed } from '../engine/rng';
@@ -81,6 +83,8 @@ const VESSEL_SLOT_SET = new Set<string>(VESSEL_SLOTS);
 const DIVINE_CMD = new Set(GODS_COMMANDERS.map((c) => c.heroId));
 /** The Tingle pack's commanders (Tingle's three loadouts and Uncle Rupee), shown under their own heading. */
 const TINGLE_CMD = new Set(TINGLE_COMMANDERS.map((c) => c.heroId));
+/** A Wormhole node on the region map. */
+const WORMHOLE_INFO = { icon: '🌀', label: 'Wormhole', desc: 'A rift in the sky onto the Smash stages: step through, and your next region is a Smash stage.' };
 
 export class App {
   private run: RunWithEvent | null = loadRun();
@@ -104,7 +108,7 @@ export class App {
 
   /** Deities unlocked this campaign are unlocked for good (their commanders appear on the commander screen). */
   private syncDivine() {
-    const got = this.run?.gods?.unlocked ?? [];
+    const got = [...(this.run?.gods?.unlocked ?? []), ...(this.run?.smash?.unlocked ?? [])];
     if (!got.length) return;
     const have = (this.meta.divine ??= []);
     let n = 0;
@@ -351,15 +355,15 @@ export class App {
         <div class="page">
           <div class="page-head"><button class="btn" data-nav="back">← Back</button><h1>Choose your Commander</h1><span></span></div>
           <p class="dim center-text">Each commander brings their own army and a special bonus. If the commander falls, the campaign is over.</p>
-          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi', 'gods', 'tingle'] as const).map((pack) => `<h2 class="pack-head">${pack === 'tingle' ? 'Tingle · Rosy Rupeeland, the Balloon Trip and Tingle Island (Tingle\'s three loadouts, and Uncle Rupee)' : pack === 'gods' ? 'The Gods and Goddesses · Divine commanders (unlock a deity through a divine encounter, or the Golden Realm)' : pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
-          <div class="card-grid">${[...COMMANDERS.filter((c) => (pack === 'gods' ? DIVINE_CMD.has(c.heroId) : pack === 'tingle' ? TINGLE_CMD.has(c.heroId) : (c.campaign ?? 'hyrule') === pack && !DIVINE_CMD.has(c.heroId) && !TINGLE_CMD.has(c.heroId))), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : []), ...(pack === 'tingle' ? TINGLE_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
-            const locked = DIVINE_CMD.has(c.heroId) && !p.divine?.includes(c.heroId);
+          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi', 'gods', 'tingle', 'smash'] as const).map((pack) => `<h2 class="pack-head">${pack === 'smash' ? 'Super Smash Bros. · The Final Crossover (they start in a Zelda campaign, beside a Wormhole; the bosses unlock when beaten)' : pack === 'tingle' ? 'Tingle · Rosy Rupeeland, the Balloon Trip and Tingle Island (Tingle\'s three loadouts, and Uncle Rupee)' : pack === 'gods' ? 'The Gods and Goddesses · Divine commanders (unlock a deity through a divine encounter, or the Golden Realm)' : pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
+          <div class="card-grid">${[...COMMANDERS.filter((c) => (pack === 'gods' ? DIVINE_CMD.has(c.heroId) : pack === 'tingle' ? TINGLE_CMD.has(c.heroId) : pack === 'smash' ? SMASH_CMD.has(c.heroId) : (c.campaign ?? 'hyrule') === pack && !DIVINE_CMD.has(c.heroId) && !TINGLE_CMD.has(c.heroId) && !SMASH_CMD.has(c.heroId))), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : []), ...(pack === 'tingle' ? TINGLE_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
+            const locked = (DIVINE_CMD.has(c.heroId) || SMASH_LOCKED_CMD.has(c.heroId)) && !p.divine?.includes(c.heroId);
             const alt = ALT_LOADOUTS.includes(c);
             const tl = (c as TingleLoadout).loadout;
             const isChosen = chosen === c.heroId && (tl ? loadout === tl : alt ? choices.campaign === 'triforce' : !(choices.campaign === 'triforce' && ALT_LOADOUTS.some((a) => a.heroId === c.heroId)) && !(TINGLE_CMD.has(c.heroId) && loadout));
             const t = TEMPLATES[c.heroId];
             const army = c.units.map((id) => TEMPLATES[id]);
-            return `<div class="pick ${isChosen ? 'chosen' : ''} ${locked ? 'locked' : ''}" ${locked ? 'title="Locked: recruit this deity through a divine encounter (the Golden Goddesses: win the Golden Realm)"' : `data-nav="pick" data-id="${c.heroId}"`}${alt ? ' data-camp="triforce"' : ''}${tl ? ` data-loadout="${tl}"` : ''}>${locked ? '<div class="badge">🔒 Locked</div>' : ''}${templateCard(t, `
+            return `<div class="pick ${isChosen ? 'chosen' : ''} ${locked ? 'locked' : ''}" ${locked ? `title="${SMASH_LOCKED_CMD.has(c.heroId) ? 'Locked: beat this boss on the Smash stages (through a Wormhole) to unlock them for good' : 'Locked: recruit this deity through a divine encounter (the Golden Goddesses: win the Golden Realm)'}"` : `data-nav="pick" data-id="${c.heroId}"`}${alt ? ' data-camp="triforce"' : ''}${tl ? ` data-loadout="${tl}"` : ''}>${locked ? '<div class="badge">🔒 Locked</div>' : ''}${templateCard(t, `
               <div class="army-box"><div class="small"><b>${esc(c.armyName)}</b></div>
                 <div class="army-tokens">${army.map((a) => `<span title="${esc(a.name)}">${token({ home: a.home, glyph: a.glyph, team: 'player', portraitId: a.id }, 30)}</span>`).join('')}
                   <span class="dim small">${army.map((a) => esc(a.name)).join(', ')}</span></div>
@@ -372,7 +376,7 @@ export class App {
           <div class="run-options">
             <h3>Campaign options</h3>
             <div class="opt-row"><span class="dim small">Campaign</span><select data-opt="campaign">
-              <option value="">Commander's home${chosen ? ` (${({ hyrule: 'Hyrule', termina: 'Termina', greatSea: 'the Great Sea', twilight: 'Twilight Hyrule', skyward: 'the Sky', wild: 'Hyrule Reborn', original: 'Original Hyrule', legend: 'the Era of Legend', phantom: 'the World of the Ocean King', spirit: 'New Hyrule', minish: 'the Era of the Minish', fourswords: 'the Four Sword Sanctuary', lorule: 'Hyrule and Lorule', echoes: 'Hyrule and the Still World', triforce: 'Hytopia and the Drablands', warriors: 'the Four Wars', cdi: 'Koridai, Gamelon and Tolemac' } as const)[COMMANDERS.find((c) => c.heroId === chosen)?.campaign ?? 'hyrule']})` : ''}</option>
+              <option value="">Commander's home${chosen ? ` (${({ hyrule: 'Hyrule', termina: 'Termina', greatSea: 'the Great Sea', twilight: 'Twilight Hyrule', skyward: 'the Sky', wild: 'Hyrule Reborn', original: 'Original Hyrule', legend: 'the Era of Legend', phantom: 'the World of the Ocean King', spirit: 'New Hyrule', minish: 'the Era of the Minish', fourswords: 'the Four Sword Sanctuary', lorule: 'Hyrule and Lorule', echoes: 'Hyrule and the Still World', triforce: 'Hytopia and the Drablands', warriors: 'the Four Wars', cdi: 'Koridai, Gamelon and Tolemac' } as const)[COMMANDERS.find((c) => c.heroId === chosen)?.campaign ?? SMASH_HOME[chosen] ?? 'hyrule']})` : ''}</option>
               <option value="hyrule" ${choices.campaign === 'hyrule' ? 'selected' : ''}>Hyrule: the endless war</option>
               <option value="termina" ${choices.campaign === 'termina' ? 'selected' : ''}>Termina: three days until the Moon falls</option>
               <option value="greatSea" ${choices.campaign === 'greatSea' ? 'selected' : ''}>The Great Sea: sail a 7×7 chart of islands and fleets</option>
@@ -493,6 +497,7 @@ export class App {
           return `<div class="tb-res" title="${esc(s.line)} · the kingdom you are in · Baby Maiamai rescued (every 10: a Nice upgrade at the Maiamai Nursery) · Nice tools · Ravio's rentals out · Sages freed · Master Ore"><span class="dim small">${esc(s.line)} · ${esc(s.kingdom)}</span> <span class="dim small">Maiamai</span> <b>🐙${s.maiamai}/100</b>${s.niceReady ? ` <b title="Nice upgrades ready">✨${s.niceReady}</b>` : ''} <span class="dim small">Nice</span> <b>${s.nice}</b> <span class="dim small">Rentals</span> <b>🐰${s.rentals}</b> <span class="dim small">Sages</span> <b>${s.sages}/7</b> <span class="dim small">Ore</span> <b>${s.ore}</b></div>`; })() : ''}
         ${run.campaign === 'triforce' ? (() => { const s = triforceStatus(run);
           return `<div class="tb-res" title="${esc(s.line)} · the three heroes in the army · crafting materials · outfits owned · Totem drill (Command Points) · Lady Maud's Fashion Curse · the Challenge Board modifier for the next battle"><span class="dim small">${esc(s.line)}</span> <span class="dim small">Heroes</span> <b>${s.heroes}/3</b> <span class="dim small">Materials</span> <b>🧵${s.mats}</b> <span class="dim small">Outfits</span> <b>👗${s.outfits}</b> <span class="dim small">Drill</span> <b>${s.drill}/3</b>${s.cursed ? ' <b title="Lady Maud\'s Fashion Curse holds over Hytopia">☂ cursed</b>' : ''}${s.challenge ? ` <span class="dim small">Challenge</span> <b>${esc(s.challenge)}</b>` : ''}</div>`; })() : ''}
+        ${smashStatus(run) ? `<div class="tb-res" title="The Smash pack: an open Wormhole, the stages and their bosses"><b>🌀 ${esc(smashStatus(run)!)}</b></div>` : ''}
         ${tingleStatus(run) ? `<div class="tb-res" title="The Tingle pack: a pending challenge (your next ordinary battle) and treasure tips"><b>🎈 ${esc(tingleStatus(run)!)}</b></div>` : ''}
         ${godsStatus(run) ? `<div class="tb-res" title="The Gods and Goddesses: a pending divine trial (your next ordinary battle) and the Horned Demon's Essence"><b>🔺 ${esc(godsStatus(run)!)}</b></div>` : ''}
         ${run.campaign === 'cdi' ? (() => { const s = cdiStatus(run);
@@ -787,7 +792,7 @@ export class App {
     const w = worldDef(run.region);
     const nodes = run.map.nodes.map((n) => {
       const p = pos(n);
-      const info = NODE_INFO[n.type];
+      const info = n.smWormhole ? WORMHOLE_INFO : NODE_INFO[n.type];
       const cls = ['n-' + n.type, avail.has(n.id) ? 'avail' : '', n.visited ? 'visited' : '', n.id === run.currentNodeId ? 'current' : ''].join(' ');
       return `<button class="map-node ${cls}" style="left:${p.x}px;top:${p.y}px;--wc:${w.color}" data-nav="${avail.has(n.id) ? 'node' : 'peek'}" data-id="${n.id}" title="${esc(info.label)}"><span>${info.icon}</span></button>`;
     }).join('');
@@ -806,7 +811,7 @@ export class App {
       </div>`);
     const show = (id: string, go: boolean) => {
       const n = run.map.nodes.find((x) => x.id === id)!;
-      const info = NODE_INFO[n.type];
+      const info = n.smWormhole ? WORMHOLE_INFO : NODE_INFO[n.type];
       const el = this.root.querySelector('.node-info') as HTMLElement;
       const where = (n.world !== run.region && WORLDS[n.world] ? ` <span class="badge">${esc(WORLDS[n.world].name)}</span>` : '') + (n.naval && run.campaign === 'phantom' ? ' <span class="badge">⚓ Fought at sea</span>' : '') + (n.naval && run.campaign === 'spirit' ? ' <span class="badge">🚂 Fought on the rails</span>' : '');
       el.innerHTML = `<b>${info.icon} ${esc(info.label)}</b> — ${esc(info.desc)}${where}${go ? ` <button class="btn primary small" data-nav="go" data-id="${n.id}">Travel →</button>` : ''}`;
@@ -904,6 +909,7 @@ export class App {
         ${summary.lorule?.length ? `<div class="res-drops"><div class="dim small">Hyrule and Lorule</div>${summary.lorule.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.cdi?.length ? `<div class="res-drops"><div class="dim small">Koridai, Gamelon and Tolemac</div>${summary.cdi.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.gods?.length ? `<div class="res-drops"><div class="dim small">The Gods and Goddesses</div>${summary.gods.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
+        ${summary.smash?.length ? `<div class="res-drops"><div class="dim small">Super Smash Bros.</div>${summary.smash.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.tingle?.length ? `<div class="res-drops"><div class="dim small">Kooloo-Limpah!</div>${summary.tingle.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.warriors?.length ? `<div class="res-drops"><div class="dim small">The Four Wars</div>${summary.warriors.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.triforce?.length ? `<div class="res-drops"><div class="dim small">Hytopia</div>${summary.triforce.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
