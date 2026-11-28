@@ -19,6 +19,8 @@ import { RIVER_ZORA } from '../content/riverzora';
 import { ECHOES_OF_WISDOM, QUEST_ITEMS as EO_QUEST, resolveEchoesFallbacks } from '../content/echoes';
 import { TRI_FORCE_HEROES, QUEST_ITEMS as TF_QUEST } from '../content/triforce';
 import { HYRULE_WARRIORS, QUEST_ITEMS as HW_QUEST, applyWarriorsReuse } from '../content/warriors';
+import { CDI, QUEST_ITEMS as CDI_QUEST } from '../content/cdi';
+import { DIC } from '../content/dic';
 import { SPECIAL_TERRAIN } from '../engine/rules';
 import type { ContentPack } from '../content/types';
 import type {
@@ -150,13 +152,16 @@ installPack(TRI_FORCE_HEROES);
 installPack(HYRULE_WARRIORS);
 // Hyrule Warriors & Cadence of Hyrule: Sooga keeps his Era of the Wild entry, with the doc's kit added.
 applyWarriorsReuse(TEMPLATES, BOSSES);
+// The CD-i mini pack and the DiC micro pack (built together: the DiC units live in the CD-i campaign).
+installPack(CDI);
+installPack(DIC);
 // Phantom Ganon keeps his entry; his Wind Waker sword joins his drops.
 if (BOSSES.phantomGanon) BOSSES.phantomGanon.drops = [...(BOSSES.phantomGanon.drops ?? []), 'phantomGanonsSword'];
 // Echoes of Wisdom: content from packs built alongside it (the River Zora), once installed.
 resolveEchoesFallbacks(ENEMIES, ROSTERS, COMMANDERS, TEMPLATES);
 
 /** Quest items (shared quest inventory). */
-export const QUEST_ITEMS: Record<string, { id: string; name: string; desc: string }> = Object.fromEntries([...MM_QUEST, ...WW_QUEST, ...TP_QUEST, ...SS_QUEST, ...WILD_QUEST, ...OH_QUEST, ...LG_QUEST, ...PH_QUEST, ...ST_QUEST, ...MC_QUEST, ...FS_QUEST, ...LB_QUEST, ...EO_QUEST, ...TF_QUEST, ...HW_QUEST].map((q) => [q.id, q]));
+export const QUEST_ITEMS: Record<string, { id: string; name: string; desc: string }> = Object.fromEntries([...MM_QUEST, ...WW_QUEST, ...TP_QUEST, ...SS_QUEST, ...WILD_QUEST, ...OH_QUEST, ...LG_QUEST, ...PH_QUEST, ...ST_QUEST, ...MC_QUEST, ...FS_QUEST, ...LB_QUEST, ...EO_QUEST, ...TF_QUEST, ...HW_QUEST, ...CDI_QUEST].map((q) => [q.id, q]));
 
 // ───────── Safe lookups ─────────
 

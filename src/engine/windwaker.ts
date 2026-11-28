@@ -631,7 +631,7 @@ export function wwTargets(b: Battle, u: Unit, def: AbilityDef): Unit[] {
     case 'boardVessel': return boardTargets(b, u);
     case 'commandeer': return commandeerTargets(b, u);
     case 'specialDelivery': return u.pack.length ? b.units.filter((a) => a.team === u.team && a !== u && !isVessel(a) && unitDist(u, a) <= 6 && a.pack.length < 6) : [];
-    case 'steal': return b.units.filter((e) => e.team !== u.team && unitDist(u, e) === 1 && (e.pack.length > 0 || e.weapons.length > 1));
+    case 'steal': return b.units.filter((e) => e.team !== u.team && unitDist(u, e) === 1 && (e.pack.length > 0 || e.weapons.length > 1) && !e.buffs.some((x) => x.id === 'cdiCreditRefused'));
     case 'pullStrings': return b.units.filter((e) => e.team !== u.team && !e.isBoss && e.size < u.size + (u.size === 1 ? 1 : 0) && unitDist(u, e) >= 2 && unitDist(u, e) <= 4 && !unmovable(e));
     case 'grapplePull': {
       const r = 3 + (hasEffect(u, 'ropeGloves') ? 2 : 0) + (u.skills.includes('grappler') ? 2 : 0);

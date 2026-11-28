@@ -409,6 +409,8 @@ export interface WeaponDef {
   tf?: string[];
   /** Hyrule Warriors & Cadence of Hyrule effects handled by engine/warriors.ts (the exclusive equipment). */
   hw?: string[];
+  /** CD-i and DiC pack effects handled by engine/cdi.ts (the exclusive equipment). */
+  cd?: string[];
 }
 
 /** Era of the Wild weapon effects (section 13). */
@@ -483,6 +485,8 @@ export interface GearDef {
   tf?: string[];
   /** Hyrule Warriors & Cadence of Hyrule effects handled by engine/warriors.ts (the exclusive equipment). */
   hw?: string[];
+  /** CD-i and DiC pack effects handled by engine/cdi.ts (the exclusive equipment). */
+  cd?: string[];
 }
 
 export type GearEffect =
@@ -668,7 +672,7 @@ export interface WorldDef {
   terrainNames: Record<BaseTerrain, string>;
   terrainColors: Record<BaseTerrain, string>;
   /** Regions of the Termina campaign (with the three-day cycle). */
-  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors';
+  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi';
   /** Era of the Wild: which layer of the three-layer map. */
   layer?: 'surface' | 'sky' | 'depths';
   /** Battles here are fought at sea (vessels, wind, islands). */
@@ -788,7 +792,7 @@ export interface CommanderDef {
   bonus: CommanderBonus;
   bonusText: string;
   /** Campaign this commander starts in by default. */
-  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors';
+  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi';
   /** Weapons, gear and items handed out to the army at the start (commander first). */
   startingItems?: string[];
 }
@@ -820,7 +824,9 @@ export type CommanderBonus = 'extraTreasure' | 'healing' | 'forging' | 'postBatt
   // Tri Force Heroes
   | 'triforceHeroes' | 'hytopianCrafting' | 'fashionTyranny'
   // Hyrule Warriors & Cadence of Hyrule
-  | 'whiteSorcery' | 'darkSorcery' | 'crossbowCorps' | 'unseeingBlades' | 'maliceProphecy' | 'zonaiDevices' | 'rhythmOfTheDungeon' | 'maestro';
+  | 'whiteSorcery' | 'darkSorcery' | 'crossbowCorps' | 'unseeingBlades' | 'maliceProphecy' | 'zonaiDevices' | 'rhythmOfTheDungeon' | 'maestro'
+  // The CD-i games and the DiC animated series
+  | 'sacredMagicCDI' | 'royalFeast' | 'rupeesOnlyCmd' | 'facesOfEvil' | 'swordZapCorps' | 'princessArchery' | 'evilJarMaster';
 
 export type SkillId = string;
 
@@ -1096,7 +1102,7 @@ export interface RunMap {
 }
 
 /** A campaign the World Tour can visit. */
-export type TourCampaign = 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors';
+export type TourCampaign = 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi';
 
 export interface Run {
   seed: number;
@@ -1129,7 +1135,7 @@ export interface Run {
   /** Army-wide stats and resources. */
   army?: Army;
   /** Which campaign: the endless Hyrule war, Termina with its three-day cycle, or the Great Sea. */
-  campaign?: 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'random' | 'worldTour';
+  campaign?: 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi' | 'random' | 'worldTour';
   /** Great Sea: the naval campaign's state. */
   sea?: SeaState;
   /** Termina: hours passed in the current three-day cycle (0-71) and resets so far. */

@@ -233,7 +233,8 @@ export function slotFor(unit: Unit, kind: GearSlotKind): GearSlot {
 
 /** Pack slots for this unit (6, plus Adventure Pouch Upgrades up to 10). */
 export function packSize(u: Unit): number {
-  return Math.min(10, PACK_SIZE + (u.packBonus ?? 0));
+  // Morshu's Merchant Pack (CD-i): +3 slots.
+  return Math.min(10, PACK_SIZE + (u.packBonus ?? 0) + (activeGear(u).some((g) => g.cd?.includes('pack')) ? 3 : 0));
 }
 
 /** Max uses in one pack slot (e.g. Bombs come in 3s and stack to 9). */

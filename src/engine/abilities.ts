@@ -14,6 +14,7 @@ import { castMicro, mcNeedsTarget, mcNeedsTile, mcTargets, mcTiles, mcUnusable, 
 import { castMinish, MN_ENEMY_CASTS, mnCostMult, mnUnusable } from './minish';
 import { castFourSwords, fsCostMult, fsEnemyCast, fsNeedsTarget, fsNeedsTile, fsTargets, fsTiles, fsUnusable } from './fourswords';
 import { castWarriors, hwAfterAbility, hwCostMult, hwEnemyCast, hwNeedsTarget, hwNeedsTile, hwTargets, hwTiles, hwUnusable } from './warriors';
+import { castCdi, cdCostMult, cdEnemyCast, cdNeedsTarget, cdNeedsTile, cdTargets, cdTiles, cdUnusable } from './cdi';
 import { castTriforce, tfEnemyCast, tfNeedsTarget, tfNeedsTile, tfTargets, tfTiles, tfUnusable } from './triforce';
 import { castLorule, LR_ENEMY_CASTS, lrCostMult, lrNeedsTarget, lrNeedsTile, lrTargets, lrTiles, lrUnusable } from './lorule';
 import { castEchoes, EO_ENEMY_CASTS, eoCostMult, eoNeedsTarget, eoNeedsTile, eoTargets, eoTiles, eoUnusable } from './echoes';
@@ -38,7 +39,7 @@ export function instrumentDiscount(u: Unit): number | null {
 
 /** MP (or stamina, for techniques) an ability costs this unit. */
 export function abilityCost(u: Unit, def: AbilityDef, b?: Battle): number {
-  const m = wwCostMult(b, u, def) * tpCostMult(b, u, def) * ssCostMult(b, u, def) * wildCostMult(b, u, def) * ogCostMult(b, u, def) * lgCostMult(b, u, def) * phCostMult(b, u, def) * spCostMult(b, u, def) * mnCostMult(b, u, def) * fsCostMult(b, u, def) * lrCostMult(b, u, def) * eoCostMult(b, u, def) * hwCostMult(b, u, def) * supportCostMult(b, u, def.kind, def.element, def.id);
+  const m = wwCostMult(b, u, def) * tpCostMult(b, u, def) * ssCostMult(b, u, def) * wildCostMult(b, u, def) * ogCostMult(b, u, def) * lgCostMult(b, u, def) * phCostMult(b, u, def) * spCostMult(b, u, def) * mnCostMult(b, u, def) * fsCostMult(b, u, def) * lrCostMult(b, u, def) * eoCostMult(b, u, def) * hwCostMult(b, u, def) * cdCostMult(b, u, def) * supportCostMult(b, u, def.kind, def.element, def.id);
   if (def.sta) return techniqueCost(u, def, b?.bonus, b?.groupSupports);
   if (m !== 1) return Math.max(def.kind === 'song' ? 1 : 0, Math.floor(abilityCost(u, def) * m));
   if (def.mp && u.buffs?.some((x) => x.id === 'chateau')) return 0; // Chateau Romani
@@ -127,6 +128,8 @@ export function unusableReason(b: Battle, u: Unit, def: AbilityDef): string | nu
   if (tfr) return tfr;
   const hwr = hwUnusable(b, u, def);
   if (hwr) return hwr;
+  const cdr = cdUnusable(b, u, def);
+  if (cdr) return cdr;
   if (def.perTurn && !def.wild && u.turnUses?.[`pt:${def.id}`] === b.turn) return 'Already used this turn';
   if (def.sta ? u.sta < abilityCost(u, def, b) : u.mp < abilityCost(u, def, b)) return def.sta ? 'Not enough stamina' : 'Not enough MP';
   const tr = terminaUnusable(b, u, def);
@@ -171,7 +174,7 @@ export function castableAbilities(b: Battle, u: Unit): AbilityDef[] {
 }
 
 export function needsTile(def: AbilityDef): boolean {
-  return !!def.warp || wwNeedsTile(def) || tpNeedsTile(def) || ssNeedsTile(def) || wildNeedsTile(def) || ogNeedsTile(def) || lgNeedsTile(def) || phNeedsTile(def) || spNeedsTile(def) || mcNeedsTile(def) || fsNeedsTile(def) || lrNeedsTile(def) || eoNeedsTile(def) || tfNeedsTile(def) || hwNeedsTile(def) || def.id === 'hookshotPull' || def.id === 'buildHere' || def.id === 'transportAlly';
+  return !!def.warp || wwNeedsTile(def) || tpNeedsTile(def) || ssNeedsTile(def) || wildNeedsTile(def) || ogNeedsTile(def) || lgNeedsTile(def) || phNeedsTile(def) || spNeedsTile(def) || mcNeedsTile(def) || fsNeedsTile(def) || lrNeedsTile(def) || eoNeedsTile(def) || tfNeedsTile(def) || hwNeedsTile(def) || cdNeedsTile(def) || def.id === 'hookshotPull' || def.id === 'buildHere' || def.id === 'transportAlly';
 }
 
 /** Destination tiles for tile-targeted abilities (warps, Hookshot, Build, Transport). */
@@ -193,6 +196,7 @@ export function abilityTiles(b: Battle, u: Unit, def: AbilityDef): Pos[] {
   if (eoNeedsTile(def)) return eoTiles(b, u, def);
   if (tfNeedsTile(def)) return tfTiles(b, u, def);
   if (hwNeedsTile(def)) return hwTiles(b, u, def);
+  if (cdNeedsTile(def)) return cdTiles(b, u, def);
   if (def.id === 'transportAlly') {
     const t = transportee(b, u);
     if (!t) return [];
@@ -257,6 +261,7 @@ function rawAbilityTargets(b: Battle, u: Unit, def: AbilityDef): Unit[] {
   if (eoNeedsTarget(def)) return eoTargets(b, u, def);
   if (tfNeedsTarget(def)) return tfTargets(b, u, def);
   if (hwNeedsTarget(def)) return hwTargets(b, u, def);
+  if (cdNeedsTarget(def)) return cdTargets(b, u, def);
   if (def.id === 'masterCraftsman') {
     return b.units.filter((a) => a.team === u.team && unitDist(u, a) <= 1 && a.weapons.some((w) => (a.wear?.[w] ?? 0) > 0));
   }
@@ -267,7 +272,7 @@ function rawAbilityTargets(b: Battle, u: Unit, def: AbilityDef): Unit[] {
 }
 
 export function needsTarget(def: AbilityDef): boolean {
-  if (terminaNeedsTarget(def) || wwNeedsTarget(def) || tpNeedsTarget(def) || ssNeedsTarget(def) || wildNeedsTarget(def) || ogNeedsTarget(def) || lgNeedsTarget(def) || phNeedsTarget(def) || spNeedsTarget(def) || mcNeedsTarget(def) || fsNeedsTarget(def) || lrNeedsTarget(def) || eoNeedsTarget(def) || tfNeedsTarget(def) || hwNeedsTarget(def)) return true;
+  if (terminaNeedsTarget(def) || wwNeedsTarget(def) || tpNeedsTarget(def) || ssNeedsTarget(def) || wildNeedsTarget(def) || ogNeedsTarget(def) || lgNeedsTarget(def) || phNeedsTarget(def) || spNeedsTarget(def) || mcNeedsTarget(def) || fsNeedsTarget(def) || lrNeedsTarget(def) || eoNeedsTarget(def) || tfNeedsTarget(def) || hwNeedsTarget(def) || cdNeedsTarget(def)) return true;
   return def.id === 'greatFairysBlessing' || def.id === 'masterCraftsman';
 }
 
@@ -496,7 +501,7 @@ export function castAbility(b: Battle, u: Unit, id: string, rng: RNG, targetUid?
     default:
       if (!def.warp) {
         const tm0 = castEchoes(b, u, def, rng, target, at);
-        const tm = tm0 ?? castMicro(b, u, def, rng, target, at) ?? castLorule(b, u, def, rng, target, at) ?? castTriforce(b, u, def, rng, target, at) ?? castWarriors(b, u, def, rng, target, at) ?? castMinish(b, u, def, rng, target, at) ?? castFourSwords(b, u, def, rng, target, at) ?? castSpirit(b, u, def, rng, target, at) ?? castPhantom(b, u, def, rng, target, at) ?? castWild(b, u, def, rng, target, at) ?? castSkyward(b, u, def, rng, target, at) ?? castOriginal(b, u, def, rng, target, at) ?? castLegend(b, u, def, rng, target, at) ?? castTwilight(b, u, def, rng, target, at) ?? castWindWaker(b, u, def, rng, target, at) ?? castTermina(b, u, def, rng, target, at);
+        const tm = tm0 ?? castMicro(b, u, def, rng, target, at) ?? castLorule(b, u, def, rng, target, at) ?? castTriforce(b, u, def, rng, target, at) ?? castWarriors(b, u, def, rng, target, at) ?? castCdi(b, u, def, rng, target, at) ?? castMinish(b, u, def, rng, target, at) ?? castFourSwords(b, u, def, rng, target, at) ?? castSpirit(b, u, def, rng, target, at) ?? castPhantom(b, u, def, rng, target, at) ?? castWild(b, u, def, rng, target, at) ?? castSkyward(b, u, def, rng, target, at) ?? castOriginal(b, u, def, rng, target, at) ?? castLegend(b, u, def, rng, target, at) ?? castTwilight(b, u, def, rng, target, at) ?? castWindWaker(b, u, def, rng, target, at) ?? castTermina(b, u, def, rng, target, at);
         if (!tm) return null;
         res.hits.push(...tm.hits);
         res.heals.push(...tm.heals);
@@ -560,6 +565,9 @@ export function enemyAutoTransform(b: Battle, u: Unit, rng: RNG): AbilityResult 
   // Hyrule Warriors & Cadence of Hyrule villains aim theirs.
   const hwe = hwEnemyCast(b, u, (d) => !unusableReason(b, u, d), (id, t, at) => castAbility(b, u, id, rng, t, at), ABILITIES);
   if (hwe) return hwe;
+  // The CD-i and DiC villains aim theirs.
+  const cde = cdEnemyCast(b, u, (d) => !unusableReason(b, u, d), (id, t, at) => castAbility(b, u, id, rng, t, at), ABILITIES);
+  if (cde) return cde;
   // A larger unit with an enemy Micro unit underfoot tries to crush it (Stomp).
   const squash = microEnemyStompTarget(b, u);
   if (squash) return castAbility(b, u, 'mcStomp', rng, squash.uid);

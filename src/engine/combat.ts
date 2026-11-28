@@ -20,6 +20,7 @@ import { eoAfterHit, eoCannotAttack, eoMods, eoMultiplier, eoOnKill } from './ec
 import { spAfterCombat, spAfterHit, spCannotAttack, spHealMult, spInterceptor, spMods, spMultiplier, spOnKill, spSaveFromDeath } from './spirit';
 import { lrAfterCombat, lrAfterHit, lrCannotAttack, lrInterceptor, lrMods, lrMultiplier, lrOnKill, lrSaveFromDeath } from './lorule';
 import { hwAfterCombat, hwAfterHit, hwCannotAttack, hwMods, hwMultiplier, hwOnKill, hwSaveFromDeath } from './warriors';
+import { cdAfterCombat, cdAfterHit, cdMods, cdMultiplier, cdOnKill, cdOnMiss, cdOnStrike, cdSaveFromDeath, cdXpMult } from './cdi';
 import { tfAfterCombat, tfAfterHit, tfCannotAttack, tfHealMult, tfMods, tfMultiplier, tfOnKill, tfRangeBonus, tfSaveFromDeath } from './triforce';
 
 const rangeBonus = (u: Unit, w: WeaponDef) => wwRangeBonus(u, w) + tpRangeBonus(u, w) + ssRangeBonus(u, w) + wildRangeBonus(u, w) + ogRangeBonus(u, w) + lgRangeBonus(u, w) + phRangeBonus(u, w) + tfRangeBonus(u, w);
@@ -241,6 +242,9 @@ export function situational(b: Battle, u: Unit, pos: Pos, foe: Unit, initiating:
   // Hyrule Warriors & Cadence of Hyrule: the character kits, the exclusive equipment and the groups.
   const hwm = hwMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += hwm[k];
+  // The CD-i and DiC packs: the character kits, the exclusive equipment and the groups.
+  const cdm = cdMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
+  for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += cdm[k];
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) ww[k] += tp[k] + ss[k] + wd[k] + og[k] + lg[k] + ph[k] + sp[k] + mn[k];
   // Echoes of Wisdom: formations, desert and river commanders, platforms, groups.
   const eo = eoMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
@@ -321,6 +325,7 @@ function sideStats(
   dmg = Math.floor(dmg * eoMultiplier(b, atk, def, magical, weapon, element));
   dmg = Math.floor(dmg * tfMultiplier(b, atk, atkPos, def, magical, weapon, d, element));
   dmg = Math.floor(dmg * hwMultiplier(b, atk, def, magical, weapon, element, initiating));
+  dmg = Math.floor(dmg * cdMultiplier(b, atk, def, magical, weapon, element, initiating, d));
   // Micro vs Normal: 25% unless a weak point is open.
   dmg = Math.floor(dmg * mcMultiplier(b, atk, def, weapon));
   if (adj.finish) dmg = Math.max(dmg, def.hp);
@@ -523,6 +528,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (dmg > 0) { const os = tpOnStrike(b, by, target, dmg); dmg = os.dmg; if (os.line) b.log.push(os.line); }
     if (hit) { const ss = ssOnStrike(b, by, target, dmg, weaponDef(side.weaponId), rng); dmg = ss.dmg; if (ss.line) b.log.push(ss.line); }
     if (hit && dmg > 0) { const ws = wildOnStrike(b, by, target, dmg, weaponDef(side.weaponId), rng, blocked); dmg = ws.dmg; if (ws.line) b.log.push(ws.line); }
+    if (hit && dmg > 0) { const cs = cdOnStrike(b, by, target, dmg); dmg = cs.dmg; if (cs.line) b.log.push(cs.line); }
     if (hit) { const og = ogOnStrike(b, by, target, dmg); dmg = og.dmg; if (og.line) b.log.push(og.line); }
     if (hit && dmg > 0) { const lg = lgOnStrike(b, by, target, dmg, rng); dmg = lg.dmg; if (lg.line) b.log.push(lg.line); }
     // Magic Armor: MP (or Rupees) pay for the damage instead.
@@ -542,7 +548,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       const line = tpSaveFromDeath(b, target);
       if (line) { dmg = target.hp - 1; saved = 'triforce'; b.log.push(line); }
       else {
-        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target) ?? hwSaveFromDeath(b, target);
+        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target) ?? hwSaveFromDeath(b, target) ?? cdSaveFromDeath(b, target, by);
         if (ws) { dmg = target.hp - 1; saved = 'triforce'; graceHeal = ws.heal; b.log.push(ws.line); }
       }
     }
@@ -586,6 +592,8 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit) eoAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
     if (hit) tfAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
     if (hit) b.log.push(...hwAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element));
+    if (hit) b.log.push(...cdAfterHit(b, by, target, dmg, weaponDef(side.weaponId)));
+    else b.log.push(...cdOnMiss(b, by));
     if (killed) {
       by.kills++;
       deaths.push(target.uid);
@@ -604,6 +612,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       eoOnKill(b, by, target);
       tfOnKill(b, by, target);
       hwOnKill(b, by, target);
+      cdOnKill(b, by, target);
       killUnit(b, target);
       onKillEffects(b, by, weaponDef(side.weaponId));
       break;
@@ -666,7 +675,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     }
   }
   const landed2 = { atk: strikes.filter((s) => s.by === attacker.uid && !s.splash).reduce((n, s) => n + s.dmg, 0), def: strikes.filter((s) => s.by === defender.uid && !s.splash).reduce((n, s) => n + s.dmg, 0) };
-  for (const x of [...wwAfterCombat(b, attacker, defender), ...tpAfterCombat(b, attacker, defender), ...ssAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...wildAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...ogAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...lgAfterCombat(b, attacker, defender, landed2, rng), ...phAfterCombat(b, attacker, defender, landed2), ...spAfterCombat(b, attacker, defender, landed2), ...mnAfterCombat(b, attacker, defender, landed2), ...lrAfterCombat(b, attacker, defender, landed2), ...tfAfterCombat(b, attacker, defender, landed2), ...hwAfterCombat(b, attacker, defender, landed2)]) {
+  for (const x of [...wwAfterCombat(b, attacker, defender), ...tpAfterCombat(b, attacker, defender), ...ssAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...wildAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...ogAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...lgAfterCombat(b, attacker, defender, landed2, rng), ...phAfterCombat(b, attacker, defender, landed2), ...spAfterCombat(b, attacker, defender, landed2), ...mnAfterCombat(b, attacker, defender, landed2), ...lrAfterCombat(b, attacker, defender, landed2), ...tfAfterCombat(b, attacker, defender, landed2), ...hwAfterCombat(b, attacker, defender, landed2), ...cdAfterCombat(b, attacker, defender)]) {
     strikes.push({ by: x.by, target: x.uid, hit: true, crit: false, dmg: x.dmg, heal: 0, targetHp: x.hp, byHp: 0, killed: x.killed, blocked: false, splash: true });
     if (x.killed && !deaths.includes(x.uid)) deaths.push(x.uid);
   }
@@ -676,7 +685,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
   for (const [me, foe] of [[attacker, defender], [defender, attacker]] as const) {
     if (me.team !== 'player' || me.hp <= 0) continue;
     const scholar = b.units.some((a) => a.team === me.team && a.skills.includes('encyclopedicKnowledge'));
-    const amount = Math.round(xpFor(me, foe, dealt.has(me.uid), deaths.includes(foe.uid)) * (weaponDef(me.weapons[0])?.doubleXp ? 2 : 1) * (scholar ? 1.2 : 1) * ssXpMult(b, me) * wildXpMult(b, me));
+    const amount = Math.round(xpFor(me, foe, dealt.has(me.uid), deaths.includes(foe.uid)) * (weaponDef(me.weapons[0])?.doubleXp ? 2 : 1) * (scholar ? 1.2 : 1) * ssXpMult(b, me) * wildXpMult(b, me) * cdXpMult(b, me));
     xp.push({ uid: me.uid, amount });
     for (const gains of gainXp(me, amount, rng)) levelUps.push({ uid: me.uid, name: me.name, level: me.level, gains });
   }

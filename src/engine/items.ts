@@ -12,6 +12,7 @@ import { fsAdjustItem, fsCanUseItem, fsOnBlast, useFourSwordsItem } from './four
 import { lrOnBlast, useLoruleItem } from './lorule';
 import { EO_FREE_ITEMS, eoHealItemMult, eoOnBlast, useEchoesItem } from './echoes';
 import { hwAdjustItem, hwKeepsItem } from './warriors';
+import { cdAdjustItem, useCdiItem } from './cdi';
 import { tfAdjustItem, tfCanUseItem, tfHealItemMult, useTriforceItem } from './triforce';
 import { ITEMS, TEMPLATES } from '../data/registry';
 import { useFairy, type LevelUp } from './combat';
@@ -145,7 +146,7 @@ function consume(u: Unit, index: number) {
 export function useItem(b: Battle, u: Unit, index: number, rng: RNG, at?: Pos): ItemResult | null {
   const slot = u.pack[index];
   // The Bombardier's Military Explosives: bigger, wider bombs.
-  const def = slot && hwAdjustItem(u, fsAdjustItem(u, tfAdjustItem(u, ITEMS[slot.id])));
+  const def = slot && cdAdjustItem(b, u, hwAdjustItem(u, fsAdjustItem(u, tfAdjustItem(u, ITEMS[slot.id]))));
   if (!def || !canUseHere(b, u, index)) return null;
   if (isTargeted(def) && (!at || !inBounds(b, at.x, at.y) || !targetTiles(b, u, def).some((t) => t.x === at.x && t.y === at.y))) return null;
 
@@ -275,6 +276,8 @@ export function useItem(b: Battle, u: Unit, index: number, rng: RNG, at?: Pos): 
 /** Majora's Mask and Wind Waker items. */
 function useSpecial(b: Battle, u: Unit, def: ItemDef, rng: RNG, res: ItemResult, at?: Pos) {
   const tpTarget = at ? b.units.find((e) => footDist(at.x, at.y, 1, e.x, e.y, e.size) === 0) : undefined;
+  const cdLine = useCdiItem(b, u, def.id);
+  if (cdLine !== null) { res.lines.push(cdLine); return; }
   const tpLine = useTwilightItem(b, u, def.id, rng, tpTarget, at);
   if (tpLine !== null) { res.lines.push(tpLine); return; }
   const ssLine = useSkywardItem(b, u, def.id, rng, tpTarget, at);

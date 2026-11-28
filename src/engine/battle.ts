@@ -22,6 +22,7 @@ import { lrBossesRemain, lrStartPhase } from './lorule';
 import { eoStartPhase } from './echoes';
 import { tfBossesRemain, tfStartPhase } from './triforce';
 import { hwStartPhase } from './warriors';
+import { cdStartPhase } from './cdi';
 import { revertMask } from './terminaAbilities';
 import { roomFor } from './transform';
 import { canRide as canRideMount, unitTags, hasEffect, isLavaImmune, isMounted, makeEnemy, mountOf, sizeWhen, makeEnemyFromTemplate, prepareForBattle } from './units';
@@ -476,6 +477,7 @@ export function startPhase(b: Battle, team: Team): TurnStartEvent[] {
     eoStartPhase(b, u, events);
     tfStartPhase(b, u, events);
     hwStartPhase(b, u, events);
+    cdStartPhase(b, u, events);
     if (!b.units.includes(u)) continue;
     const max = u.stats.hp;
     const tiles = footprint(u.x, u.y, u.size).map((p) => b.tiles[keyOf(b, p.x, p.y)]);
