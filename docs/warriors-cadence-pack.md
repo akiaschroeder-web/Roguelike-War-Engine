@@ -322,3 +322,9 @@ Batch 2, identified visually:
 - ganonCoH_alt.png: Cadence's blue-boar Ganon. The doc says Ganon reuses his existing entry, so this is an alt art for the existing ALttP / Era of Legend Ganon.
 
 Still missing: Dragon Volga and Manifested Calamity Ganon.
+
+Batch 3 (final):
+- dragonVolga.webp: a small image whose left wing is grey and see-through. Leave it as is or tint it subtly to match.
+- calamityGanonManifested.webp: small.
+- The user confirmed ganondorfHW_alt.webp is an alt art for the existing Ganondorf (OoT `ganondorf`).
+- All art is in.
