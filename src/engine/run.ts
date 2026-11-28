@@ -32,6 +32,8 @@ import { cdiAfterBattle, cdiBattleSetup, cdiBossFor, cdiCampVisit, cdiExtraTreas
 import { cdiBeforeFinish } from './cdi';
 import { applyGodsEffect, godsAfterBattle, godsBattleSetup, godsCampVisit, godsEventAllowed, godsStart, useBlessing } from './godsRun';
 import { godsBeforeFinish } from './gods';
+import { applyTingleEffect, tingleAfterBattle, tingleBattleSetup, tingleEventAllowed, tingleExtraTreasure, tingleLoadout, tingleMerchantDiscount, tingleRepairMult, tingleRupeeMult, tingleStart } from './tingleRun';
+import { tingleBeforeFinish } from './tingle';
 import { fitSlots, slotsOf } from './divine';
 import { applyWildEffect, returnBoss, wildAfterBattle, wildBattleSetup, wildCampVisit, wildDecorateMap, wildOnRecruit, wildRecruitWeight, wildRegionOptions, wildRestBonus, wildStart } from './wildRun';
 import { canWield, type LevelUp } from './combat';
@@ -67,7 +69,7 @@ function withRng<T>(run: Run, fn: (rng: RNG) => T): T {
 const nextUid = (run: Run) => `p${run.uidCounter++}`;
 
 export function commanderOf(run: Run): CommanderDef {
-  return triforceLoadout(COMMANDERS.find((c) => c.heroId === run.commanderId) ?? COMMANDERS[0], run.campaign);
+  return tingleLoadout(triforceLoadout(COMMANDERS.find((c) => c.heroId === run.commanderId) ?? COMMANDERS[0], run.campaign), run.loadout);
 }
 
 /** Where each campaign begins (Hyrule: the commander's home region). */
@@ -78,9 +80,10 @@ function startRegionFor(camp: string, home: WorldId, run: { commanderId: string;
 /** World Tour order: the commander's home campaign first, then the others in release order. */
 export const TOUR_ORDER: TourCampaign[] = ['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi'];
 
-export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi' | 'random' | 'worldTour', tourActs = 2): RunWithEvent {
+export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi' | 'random' | 'worldTour', tourActs = 2, loadout?: string): RunWithEvent {
   const rng = new RNG(seed);
-  const cmd = triforceLoadout(COMMANDERS.find((c) => c.heroId === commanderId) ?? COMMANDERS[0], campaign);
+  // Tingle's loadouts (the Balloon Trip, the Island Crew) are alternatives for his one commander entry.
+  const cmd = tingleLoadout(triforceLoadout(COMMANDERS.find((c) => c.heroId === commanderId) ?? COMMANDERS[0], campaign), loadout);
   const first: TourCampaign = (cmd.campaign as TourCampaign | undefined) ?? 'hyrule';
   const tour = campaign === 'worldTour' ? { legs: [first, ...TOUR_ORDER.filter((c) => c !== first)], leg: 0, legStartAct: 1, per: Math.max(1, Math.min(5, tourActs)) } : undefined;
   const camp = tour ? first : campaign ?? cmd.campaign ?? 'hyrule';
@@ -107,6 +110,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   }
   run.campaign = camp;
   if (tour) run.tour = tour;
+  if (loadout && cmd.bonus !== (COMMANDERS.find((c) => c.heroId === commanderId) ?? COMMANDERS[0]).bonus) run.loadout = loadout;
   run.map = generateRegionMap(rng, run.act, region);
   randomizeWorlds(run, rng);
   run.rngState = rng.state;
@@ -126,6 +130,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   if (camp === 'warriors') withRng(run, (r2) => warriorsStart(run, r2));
   if (camp === 'cdi') withRng(run, (r2) => cdiStart(run, r2));
   godsStart(run);
+  tingleStart(run);
   if (camp === 'greatSea') {
     run.sea = newSea();
     run.questItems = [];
@@ -394,7 +399,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
         // A full Vessel of Light: the Light Spirit's spring comes first.
         if (run.twilight?.pending && EVENTS.lightSpiritSpring) { run.event = { type: 'event', eventId: 'lightSpiritSpring' }; break; }
         // The Random campaign draws events from every region.
-        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires) && godsEventAllowed(run, e, node));
+        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires) && godsEventAllowed(run, e, node) && tingleEventAllowed(run, e, node));
         const fresh = pool.filter((e) => !(run.eventsSeen ?? []).includes(e.id));
         const ev = rng.pick(fresh.length ? fresh : pool);
         (run.eventsSeen ??= []).push(ev.id);
@@ -473,6 +478,7 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
     warriorsBattleSetup(run, run.battle, rng);
     cdiBattleSetup(run, run.battle, rng);
     godsBattleSetup(run, run.battle, rng);
+    tingleBattleSetup(run, run.battle, rng);
     if (run.questItems?.includes('piratesCharm') && run.battle.cp !== undefined) { run.battle.cp++; run.battle.cpMax = (run.battle.cpMax ?? 0) + 1; }
   });
 }
@@ -610,7 +616,7 @@ function treasureRewards(run: Run, rng: RNG, better = false): Reward[] {
   ];
   // Linkle's Compass (Hyrule Warriors): one more reward in every chest.
   const compass = ownedGear(run).has('linklesCompass') ? 1 : 0;
-  return rng.shuffle(pool).slice(0, (run.bonus === 'extraTreasure' ? 4 : 3) + (better ? 1 : 0) + compass + cdiExtraTreasure(run));
+  return rng.shuffle(pool).slice(0, (run.bonus === 'extraTreasure' ? 4 : 3) + (better ? 1 : 0) + compass + cdiExtraTreasure(run) + tingleExtraTreasure(run));
 }
 
 export interface BattleSummary {
@@ -661,6 +667,8 @@ export interface BattleSummary {
   cdi?: string[];
   /** The Gods and Goddesses: divine trials, recruits and their gifts. */
   gods?: string[];
+  /** The Tingle pack: Rupees spent, hired foes, Uncle Rupee's challenge and the Balloon Trip. */
+  tingle?: string[];
   /** Support ranks reached this battle. */
   supportUps: { a: string; b: string; aUid: string; bUid: string; rank: SupportRank }[];
 }
@@ -681,6 +689,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   warriorsBeforeFinish(b);
   cdiBeforeFinish(b);
   godsBeforeFinish(b);
+  tingleBeforeFinish(b);
   microBeforeFinish(b);
   const won = b.result === 'won';
   const kills = b.fallen.filter((u) => u.team === 'enemy').length;
@@ -735,7 +744,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const joined: string[] = [];
   if (won) {
     const badge = ownedGear(run).has('bombersBadge') ? 1.1 : 1;
-    rupees = Math.max(0, Math.round(b.rewardRupees * (run.bonus === 'rupees' || run.bonus === 'piratesSpoils' ? 1.25 : 1) * badge * skywardRupeeMult(run)) + (b.bonusRupees ?? 0) + hwBattleRupees(b));
+    rupees = Math.max(0, Math.round(b.rewardRupees * (run.bonus === 'rupees' || run.bonus === 'piratesSpoils' ? 1.25 : 1) * badge * skywardRupeeMult(run) * tingleRupeeMult(run, b)) + (b.bonusRupees ?? 0) + hwBattleRupees(b));
     run.rupees += rupees;
     // Things found on the field (digging, fishing, spoils, salvage)
     for (const id of b.loot ?? []) { give(run, id, null); found.push(id); }
@@ -869,7 +878,8 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const warriorsLines = withRng(run, (rng) => warriorsAfterBattle(run, b, won, rng));
   const cdiLines = withRng(run, (rng) => cdiAfterBattle(run, b, won, rng));
   const godsLines = withRng(run, (rng) => godsAfterBattle(run, b, won, rng));
-  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines, gods: godsLines };
+  const tingleLines = withRng(run, (rng) => tingleAfterBattle(run, b, won, rng));
+  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines, gods: godsLines, tingle: tingleLines };
 }
 
 export interface ArmyReport {
@@ -1102,6 +1112,8 @@ function applyEffect(run: Run, e: EventEffect, rng: RNG): string | null {
       return applyTriforceEffect(run, e, rng);
     case 'gods':
       return applyGodsEffect(run, e, rng);
+    case 'tingle':
+      return applyTingleEffect(run, e, rng);
     case 'support': {
       const s = (run.supports ??= {});
       for (let i = 0; i < run.roster.length; i++)
@@ -1650,6 +1662,7 @@ export function merchantDiscount(run: Run): number {
   if (run.roster.some((u) => u.skills.includes('singingShopkeeper'))) d += 10; // Frederick (Cadence of Hyrule)
   if (run.roster.some((u) => u.skills.includes('rupeesOnly'))) d += 20; // Morshu (CD-i)
   if (['morshu', 'ravio', 'beedle'].every((t) => run.roster.some((u) => u.templateId === t))) d += 25; // Rupees Only (group)
+  d += tingleMerchantDiscount(run); // Pinkle (Tingle)
   return Math.min(40, d);
 }
 
@@ -1891,7 +1904,7 @@ export function migrateRun(run: RunWithEvent): RunWithEvent {
 // ───────────────────────── Blacksmith ─────────────────────────
 
 const RARITY_VALUE: Record<string, number> = { common: 150, uncommon: 300, rare: 550, epic: 900, legendary: 1500, mythic: 2500 };
-const smithDiscount = (run: Run) => (run.bonus === 'forging' ? 0.75 : 1);
+const smithDiscount = (run: Run) => (run.bonus === 'forging' ? 0.75 : 1) * tingleRepairMult(run);
 const valueOf = (id: string) => WEAPONS[id]?.price || RARITY_VALUE[WEAPONS[id]?.rarity] || 300;
 
 export function repairCost(run: Run, u: Unit, weaponId: string): number {

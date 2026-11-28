@@ -20,6 +20,7 @@ import { tfAfterWalk, tfStatus, tfView } from '../engine/triforce';
 import { hwStatus } from '../engine/warriors';
 import { cdStatus } from '../engine/cdi';
 import { gdStatus } from '../engine/gods';
+import { tgStatus } from '../engine/tingle';
 import { enemyUnload, windLabel } from '../engine/naval';
 import { sideQuestText } from '../engine/run';
 import { adjacentCaptives, checkResult, freeCaptive, mountToggleBlocked, moveUnit, toggleMount, objectiveText, spawnReinforcements, startPhase, type TurnStartEvent } from '../engine/battle';
@@ -425,7 +426,8 @@ export class BattleView {
       const hws = u ? hwStatus(b, u) : null;
       const cds = u ? cdStatus(b, u) : null;
       const gds = u ? gdStatus(b, u) : null;
-      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (gds ? `<div class="dim small">🔺 ${esc(gds)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
+      const tgs = u ? tgStatus(b, u) : null;
+      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (gds ? `<div class="dim small">🔺 ${esc(gds)}</div>` : '') + (tgs ? `<div class="dim small">🎈 ${esc(tgs)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
         <p><b>Tap a unit</b> to select it. Blue shows where it can move; red shows what it can hit.</p>
         <p>Tap an <b>enemy</b> to see its threat range. Swords beat axes, axes beat lances, lances beat swords.</p>
         <p>Large units fill several squares. Lava burns anyone but Gorons and fliers.</p>

@@ -22,6 +22,8 @@ import { doGodsCamp, godsCampOptions, GODS_FACILITIES, godsStatus } from '../eng
 import { reshape } from '../engine/gods';
 import { COMMANDERS as GODS_COMMANDERS } from '../content/gods/commanders';
 import { CDI_FACILITIES, cdiCampOptions, cdiStatus, doCdiCamp } from '../engine/cdiRun';
+import { doTingleCamp, tingleCampOptions, tingleStatus } from '../engine/tingleRun';
+import { COMMANDERS as TINGLE_COMMANDERS, TINGLE_LOADOUTS, type TingleLoadout } from '../content/tingle/commanders';
 import { canWield, type LevelUp } from '../engine/combat';
 import { randomSeed } from '../engine/rng';
 import {
@@ -77,6 +79,8 @@ const VESSEL_SLOT_SET = new Set<string>(VESSEL_SLOTS);
 
 /** The divine commanders (locked until the deity is unlocked for good). */
 const DIVINE_CMD = new Set(GODS_COMMANDERS.map((c) => c.heroId));
+/** The Tingle pack's commanders (Tingle's three loadouts and Uncle Rupee), shown under their own heading. */
+const TINGLE_CMD = new Set(TINGLE_COMMANDERS.map((c) => c.heroId));
 
 export class App {
   private run: RunWithEvent | null = loadRun();
@@ -339,6 +343,7 @@ export class App {
 
   private chooseCommander() {
     let chosen: string | null = null;
+    let loadout: string | undefined;
     const p = this.meta;
     const choices: RunChoices = { trials: [] };
     const render = () => {
@@ -346,14 +351,15 @@ export class App {
         <div class="page">
           <div class="page-head"><button class="btn" data-nav="back">← Back</button><h1>Choose your Commander</h1><span></span></div>
           <p class="dim center-text">Each commander brings their own army and a special bonus. If the commander falls, the campaign is over.</p>
-          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi', 'gods'] as const).map((pack) => `<h2 class="pack-head">${pack === 'gods' ? 'The Gods and Goddesses · Divine commanders (unlock a deity through a divine encounter, or the Golden Realm)' : pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
-          <div class="card-grid">${[...COMMANDERS.filter((c) => (pack === 'gods' ? DIVINE_CMD.has(c.heroId) : (c.campaign ?? 'hyrule') === pack && !DIVINE_CMD.has(c.heroId))), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
+          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi', 'gods', 'tingle'] as const).map((pack) => `<h2 class="pack-head">${pack === 'tingle' ? 'Tingle · Rosy Rupeeland, the Balloon Trip and Tingle Island (Tingle\'s three loadouts, and Uncle Rupee)' : pack === 'gods' ? 'The Gods and Goddesses · Divine commanders (unlock a deity through a divine encounter, or the Golden Realm)' : pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
+          <div class="card-grid">${[...COMMANDERS.filter((c) => (pack === 'gods' ? DIVINE_CMD.has(c.heroId) : pack === 'tingle' ? TINGLE_CMD.has(c.heroId) : (c.campaign ?? 'hyrule') === pack && !DIVINE_CMD.has(c.heroId) && !TINGLE_CMD.has(c.heroId))), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : []), ...(pack === 'tingle' ? TINGLE_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
             const locked = DIVINE_CMD.has(c.heroId) && !p.divine?.includes(c.heroId);
             const alt = ALT_LOADOUTS.includes(c);
-            const isChosen = chosen === c.heroId && (alt ? choices.campaign === 'triforce' : !(choices.campaign === 'triforce' && ALT_LOADOUTS.some((a) => a.heroId === c.heroId)));
+            const tl = (c as TingleLoadout).loadout;
+            const isChosen = chosen === c.heroId && (tl ? loadout === tl : alt ? choices.campaign === 'triforce' : !(choices.campaign === 'triforce' && ALT_LOADOUTS.some((a) => a.heroId === c.heroId)) && !(TINGLE_CMD.has(c.heroId) && loadout));
             const t = TEMPLATES[c.heroId];
             const army = c.units.map((id) => TEMPLATES[id]);
-            return `<div class="pick ${isChosen ? 'chosen' : ''} ${locked ? 'locked' : ''}" ${locked ? 'title="Locked: recruit this deity through a divine encounter (the Golden Goddesses: win the Golden Realm)"' : `data-nav="pick" data-id="${c.heroId}"`}${alt ? ' data-camp="triforce"' : ''}>${locked ? '<div class="badge">🔒 Locked</div>' : ''}${templateCard(t, `
+            return `<div class="pick ${isChosen ? 'chosen' : ''} ${locked ? 'locked' : ''}" ${locked ? 'title="Locked: recruit this deity through a divine encounter (the Golden Goddesses: win the Golden Realm)"' : `data-nav="pick" data-id="${c.heroId}"`}${alt ? ' data-camp="triforce"' : ''}${tl ? ` data-loadout="${tl}"` : ''}>${locked ? '<div class="badge">🔒 Locked</div>' : ''}${templateCard(t, `
               <div class="army-box"><div class="small"><b>${esc(c.armyName)}</b></div>
                 <div class="army-tokens">${army.map((a) => `<span title="${esc(a.name)}">${token({ home: a.home, glyph: a.glyph, team: 'player', portraitId: a.id }, 30)}</span>`).join('')}
                   <span class="dim small">${army.map((a) => esc(a.name)).join(', ')}</span></div>
@@ -401,6 +407,8 @@ export class App {
         back: () => this.title(),
         pick: (el) => {
           chosen = el.dataset.id!;
+          // Tingle's loadouts are alternatives for his one commander entry.
+          loadout = el.dataset.loadout || undefined;
           // ALBW Link's Tri Force Heroes loadout is his own entry in the Hytopia campaign.
           if (el.dataset.camp) choices.campaign = 'triforce';
           else if (choices.campaign === 'triforce' && ALT_LOADOUTS.some((a) => a.heroId === chosen)) choices.campaign = undefined;
@@ -408,7 +416,7 @@ export class App {
         },
         start: () => {
           if (!chosen) return;
-          this.run = newRun(randomSeed(), chosen, choices.campaign, Number(choices.tourActs ?? 2));
+          this.run = newRun(randomSeed(), chosen, choices.campaign, Number(choices.tourActs ?? 2), loadout);
           const run = this.run;
           applyMetaToRun(run, p, choices,
             (id) => { recruit(run, id); run.event = undefined; },
@@ -485,6 +493,7 @@ export class App {
           return `<div class="tb-res" title="${esc(s.line)} · the kingdom you are in · Baby Maiamai rescued (every 10: a Nice upgrade at the Maiamai Nursery) · Nice tools · Ravio's rentals out · Sages freed · Master Ore"><span class="dim small">${esc(s.line)} · ${esc(s.kingdom)}</span> <span class="dim small">Maiamai</span> <b>🐙${s.maiamai}/100</b>${s.niceReady ? ` <b title="Nice upgrades ready">✨${s.niceReady}</b>` : ''} <span class="dim small">Nice</span> <b>${s.nice}</b> <span class="dim small">Rentals</span> <b>🐰${s.rentals}</b> <span class="dim small">Sages</span> <b>${s.sages}/7</b> <span class="dim small">Ore</span> <b>${s.ore}</b></div>`; })() : ''}
         ${run.campaign === 'triforce' ? (() => { const s = triforceStatus(run);
           return `<div class="tb-res" title="${esc(s.line)} · the three heroes in the army · crafting materials · outfits owned · Totem drill (Command Points) · Lady Maud's Fashion Curse · the Challenge Board modifier for the next battle"><span class="dim small">${esc(s.line)}</span> <span class="dim small">Heroes</span> <b>${s.heroes}/3</b> <span class="dim small">Materials</span> <b>🧵${s.mats}</b> <span class="dim small">Outfits</span> <b>👗${s.outfits}</b> <span class="dim small">Drill</span> <b>${s.drill}/3</b>${s.cursed ? ' <b title="Lady Maud\'s Fashion Curse holds over Hytopia">☂ cursed</b>' : ''}${s.challenge ? ` <span class="dim small">Challenge</span> <b>${esc(s.challenge)}</b>` : ''}</div>`; })() : ''}
+        ${tingleStatus(run) ? `<div class="tb-res" title="The Tingle pack: a pending challenge (your next ordinary battle) and treasure tips"><b>🎈 ${esc(tingleStatus(run)!)}</b></div>` : ''}
         ${godsStatus(run) ? `<div class="tb-res" title="The Gods and Goddesses: a pending divine trial (your next ordinary battle) and the Horned Demon's Essence"><b>🔺 ${esc(godsStatus(run)!)}</b></div>` : ''}
         ${run.campaign === 'cdi' ? (() => { const s = cdiStatus(run);
           return `<div class="tb-res" title="The CD-i route: Koridai's Faces of Evil, Gamelon and Dodomai, Tolemac's shrines, then Ganon's Lair. Each region's boss recruits itself and the next heroes. Celestial Signs come from Tolemac's shrines: all seven weaken Ganon."><span class="dim small">CD-i</span> <b>🪔 ${esc(s.line)}</b> <span class="dim small">Celestial Signs</span> <b>✦${s.signs}/7</b></div>`; })() : ''}
@@ -895,6 +904,7 @@ export class App {
         ${summary.lorule?.length ? `<div class="res-drops"><div class="dim small">Hyrule and Lorule</div>${summary.lorule.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.cdi?.length ? `<div class="res-drops"><div class="dim small">Koridai, Gamelon and Tolemac</div>${summary.cdi.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.gods?.length ? `<div class="res-drops"><div class="dim small">The Gods and Goddesses</div>${summary.gods.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
+        ${summary.tingle?.length ? `<div class="res-drops"><div class="dim small">Kooloo-Limpah!</div>${summary.tingle.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.warriors?.length ? `<div class="res-drops"><div class="dim small">The Four Wars</div>${summary.warriors.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.triforce?.length ? `<div class="res-drops"><div class="dim small">Hytopia</div>${summary.triforce.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.spirit?.length ? `<div class="res-drops"><div class="dim small">Spirit Tracks</div>${summary.spirit.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
@@ -1331,7 +1341,7 @@ export class App {
 
   /** Era of the Wild camp facilities (section 32), shown as expansions of the camp, shop and blacksmith. */
   private wildFacilitiesHtml(where: 'camp' | 'shop' | 'smith'): string {
-    return this.godsFacilitiesHtml(where) + this.packFacilitiesHtml(where);
+    return this.godsFacilitiesHtml(where) + this.tingleFacilitiesHtml(where) + this.packFacilitiesHtml(where);
   }
 
   /** The Horned Demon's command: the Horned Statue at camp (any campaign). */
@@ -1341,6 +1351,15 @@ export class App {
     if (!opts.length) return '';
     return `<h3>The Horned Statue <span class="dim small">${esc(godsStatus(run) ?? '')}</span></h3>
       <details class="wild-facility"><summary><b>${GODS_FACILITIES.hornedStatue.icon} ${esc(GODS_FACILITIES.hornedStatue.name)}</b></summary><div class="shop-list">${opts.map((o) =>
+        `<div class="shop-item"><div>${esc(o.label)}<div class="dim small">${esc(o.desc)}</div></div><span><button class="btn small" data-nav="wildcamp" data-key="${esc(o.key)}" data-sel="" data-where="${where}" ${o.ok ? '' : 'disabled'}>Go</button></span></div>`).join('')}</div></details>`;
+  }
+
+  /** The Tingle Statue collection at camp (any campaign). */
+  private tingleFacilitiesHtml(where: 'camp' | 'shop' | 'smith'): string {
+    const opts = tingleCampOptions(this.run!, where);
+    if (!opts.length) return '';
+    return `<h3>Tingle's Statues</h3>
+      <details class="wild-facility"><summary><b>🗿 The Tingle Statue Collection</b></summary><div class="shop-list">${opts.map((o) =>
         `<div class="shop-item"><div>${esc(o.label)}<div class="dim small">${esc(o.desc)}</div></div><span><button class="btn small" data-nav="wildcamp" data-key="${esc(o.key)}" data-sel="" data-where="${where}" ${o.ok ? '' : 'disabled'}>Go</button></span></div>`).join('')}</div></details>`;
   }
 
@@ -1459,6 +1478,18 @@ export class App {
       wildcamp: async (el: HTMLElement) => {
         const key = el.dataset.key!;
         const where = el.dataset.where as 'camp' | 'shop' | 'smith';
+        if (key.startsWith('tingle:')) {
+          const to = tingleCampOptions(run, where).find((o) => o.key === key);
+          if (!to) return;
+          const picked = to.pick ? await this.unitPicker(esc(to.label), to.pick, (u) => `LCK ${u.stats.lck}`) : undefined;
+          if (to.pick && !picked) return;
+          const tline = doTingleCamp(run, key, picked ?? undefined);
+          this.save();
+          rerender();
+          modal(`<p>${esc(tline ?? 'Nothing happens.')}</p><button class="btn primary" data-close>OK</button>`, { dismissable: true });
+          if (tline) sfx('secret');
+          return;
+        }
         if (key.startsWith('gods:')) {
           const go = godsCampOptions(run, where).find((o) => o.key === key);
           if (!go) return;

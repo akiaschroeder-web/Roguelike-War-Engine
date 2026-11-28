@@ -17,6 +17,7 @@ import { SUPPORT_REGISTRY_TRIFORCE } from './registryTriforce';
 import { SUPPORT_REGISTRY_WARRIORS } from './registryWarriors';
 import { SUPPORT_REGISTRY_CDI } from './registryCdi';
 import { SUPPORT_REGISTRY_GODS } from './registryGods';
+import { SUPPORT_REGISTRY_TINGLE } from './registryTingle';
 import { CONVOS as EXAMPLES } from './convos/examples';
 import { WRITTEN } from './written';
 
@@ -28,7 +29,7 @@ const GANONDORFS_ALL = ['ganondorf', 'ganondorfWW', 'ganondorfTP', 'ganondorfWil
 
 export type { SupportPairDef };
 /** Every registered pairing, all packs. */
-export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI, ...SUPPORT_REGISTRY_GODS];
+export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI, ...SUPPORT_REGISTRY_GODS, ...SUPPORT_REGISTRY_TINGLE];
 
 export type SupportLine = ['a' | 'b' | 'n', string];
 export type SupportRankKey = 'C' | 'B' | 'A' | 'S';
@@ -250,6 +251,20 @@ export const GROUP_SUPPORTS: GroupSupport[] = [
   { id: 'beyondEternity', name: 'Beyond Eternity', members: ['goddessOfTime', 'hylia', 'terrako'], text: 'Temporal abilities cost 30% less MP; once per battle, a non-commander ally who would fall returns to where they stood a turn ago, at 50% HP.' },
   { id: 'daughtersOfTheDesert', name: 'Daughters of the Desert', members: ['gerudoGoddess', 'nabooru', 'urbosa', 'riju', 'ardi'], text: 'Deployed Gerudo +5 STR, MAG and SPD, +2 MOV; immune to lightning and sandstorms.' },
   { id: 'forbiddenDivinity', name: 'Forbidden Divinity', members: ['hornedDemon', 'demise', 'nullEoW'], text: 'Darkness damage +40%; their kills heal all three 10% HP and MP and give the Horned Demon 5 more Essence.' },
+  // The Tingle pack and the scarecrow add-on (docs/tingle-pack.md; effects in engine/tingle.ts and tingleRun.ts). Wolf Link counts as the Hero of Twilight.
+  { id: 'rosyRupeeland', name: 'Rosy Rupeeland', members: ['tingle', 'pinkle', 'barkle'], text: 'Battles yield 30% more Rupees; treasure chests offer one more reward while all three are in the army.' },
+  { id: 'balloonTripOfLove', name: 'Balloon Trip of Love', members: ['tingle', 'kakashi', 'buriki', 'lion'], text: '+3 STR, MAG, SKL, SPD, DEF and RES within 4 of another member.' },
+  { id: 'unlikelyCompanions', name: 'Unlikely Companions', members: ['kakashi', 'buriki', 'lion'], text: '+5 SKL, DEF and LCK.' },
+  { id: 'everythingHasAPrice', name: 'Everything Has a Price', members: ['uncleRupee', 'hornedDemon'], text: 'Resource abilities cost 25% less (MP, and Uncle Rupee\'s Rupees).' },
+  { id: 'rupeeMonopoly', name: 'Rupee Monopoly', members: ['uncleRupee', 'morshu', 'ravio'], text: 'Battles yield 50% more Rupees.' },
+  { id: 'mechanicalCompanions', name: 'Mechanical Companions', members: ['buriki', 'terrako', 'scrapper'], text: 'Repairs (Maintenance, Tin Scrap) restore 40% more.' },
+  { id: 'faithfulHounds', name: 'Faithful Hounds', members: ['barkle', 'bowwow', 'heroOfTwilight'], text: '+2 MOV; hidden foes and traps are found 2 spaces further.' },
+  { id: 'tingleBrothers', name: 'Tingle Brothers', members: ['tingle', 'ankle', 'knuckle'], text: '+5 LCK and +2 MOV (+1 more riding a balloon); battles yield 25% more Rupees.' },
+  { id: 'tingleIslandCrew', name: 'Tingle Island Crew', members: ['tingle', 'ankle', 'knuckle', 'davidJr'], text: '+5 SKL and LCK; non-combat abilities cost 30% less STA; treasure chests offer one more reward while all four are in the army. Unlocks the Kooloo-Limpah Quartet (allies within 3: +10 LCK, +20 Avoid for 3 turns).' },
+  { id: 'underpaidEmployees', name: 'Underpaid Employees', members: ['ankle', 'knuckle', 'davidJr'], text: '+3 STR, DEF and SPD; +5 STA a turn; construction and repairs 50% better.' },
+  { id: 'scarecrowBrothers', name: 'Scarecrow Brothers', members: ['pierre', 'bonooru'], text: '+3 MAG, SKL and LCK; the Scarecrow\'s Song costs (almost) no MP; both regain 5 STA a turn.' },
+  { id: 'menOfStraw', name: 'Men of Straw', members: ['pierre', 'bonooru', 'kakashi'], text: '+5 SPD and RES; projectiles deal 40% less; Restuff heals double; Straw Bundles are kept half the time.' },
+  { id: 'unforgettablePerformance', name: 'Unforgettable Performance', members: ['pierre', 'bonooru', 'link'], text: 'Songs cost 25% less MP; Grappling Assistance reaches 2 further; music buffs last 1 turn longer.' },
 ];
 
 /** The registered conversation set for a pair (form-specific when `form` is given). */

@@ -22,6 +22,7 @@ import { lgSaveFromDeath } from './legend';
 import { hwAbilityBoost, hwGloomMult } from './warriors';
 import { cdAbilityBoost } from './cdi';
 import { gdAbilityBoost, gdAbilityHit } from './gods';
+import { tgAbilityBoost } from './tingle';
 import type { AbilityDef, Battle, Element, Pos, StatusKind, Terrain, Unit, WeaponDef } from './types';
 
 declare module './types' {
@@ -1340,7 +1341,7 @@ function abilityBoost(b: Battle, u: Unit, def: AbilityDef): number {
   if (tags.includes('wind') && hasTrait(u, 'secret:wind')) m *= 1.25;
   if (sacred && hasTrait(u, 'secret:light')) m *= 1.25;
   if (tags.includes('gloom') && hasTrait(u, 'secret:dark')) m *= 1.25;
-  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def) * gdAbilityBoost(b, u, def);
+  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def) * gdAbilityBoost(b, u, def) * tgAbilityBoost(b, u, def);
 }
 
 export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?: Unit, at?: Pos): WildOutcome | null {

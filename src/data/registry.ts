@@ -22,6 +22,7 @@ import { HYRULE_WARRIORS, QUEST_ITEMS as HW_QUEST, applyWarriorsReuse } from '..
 import { CDI, QUEST_ITEMS as CDI_QUEST } from '../content/cdi';
 import { DIC } from '../content/dic';
 import { GODS, applyGodsReuse } from '../content/gods';
+import { TINGLE, QUEST_ITEMS as TG_QUEST } from '../content/tingle';
 import { SPECIAL_TERRAIN } from '../engine/rules';
 import type { ContentPack } from '../content/types';
 import type {
@@ -159,13 +160,15 @@ installPack(DIC);
 // The Gods and Goddesses micro pack: its encounters live in the existing campaigns; Hylia keeps her entry and becomes a deity.
 installPack(GODS);
 applyGodsReuse(TEMPLATES);
+// The Tingle micro pack and the scarecrow add-on: its encounters live in the existing campaigns; Tingle keeps his entry.
+installPack(TINGLE);
 // Phantom Ganon keeps his entry; his Wind Waker sword joins his drops.
 if (BOSSES.phantomGanon) BOSSES.phantomGanon.drops = [...(BOSSES.phantomGanon.drops ?? []), 'phantomGanonsSword'];
 // Echoes of Wisdom: content from packs built alongside it (the River Zora), once installed.
 resolveEchoesFallbacks(ENEMIES, ROSTERS, COMMANDERS, TEMPLATES);
 
 /** Quest items (shared quest inventory). */
-export const QUEST_ITEMS: Record<string, { id: string; name: string; desc: string }> = Object.fromEntries([...MM_QUEST, ...WW_QUEST, ...TP_QUEST, ...SS_QUEST, ...WILD_QUEST, ...OH_QUEST, ...LG_QUEST, ...PH_QUEST, ...ST_QUEST, ...MC_QUEST, ...FS_QUEST, ...LB_QUEST, ...EO_QUEST, ...TF_QUEST, ...HW_QUEST, ...CDI_QUEST].map((q) => [q.id, q]));
+export const QUEST_ITEMS: Record<string, { id: string; name: string; desc: string }> = Object.fromEntries([...MM_QUEST, ...WW_QUEST, ...TP_QUEST, ...SS_QUEST, ...WILD_QUEST, ...OH_QUEST, ...LG_QUEST, ...PH_QUEST, ...ST_QUEST, ...MC_QUEST, ...FS_QUEST, ...LB_QUEST, ...EO_QUEST, ...TF_QUEST, ...HW_QUEST, ...CDI_QUEST, ...TG_QUEST].map((q) => [q.id, q]));
 
 // ───────── Safe lookups ─────────
 

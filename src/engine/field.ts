@@ -18,6 +18,7 @@ import { decorateFourSwords, fourSwordsBattleStart } from './fourswords';
 import { decorateLorule, loruleBattleStart } from './lorule';
 import { decorateEchoes, echoesBattleStart } from './echoes';
 import { decorateTriforce, triforceBattleStart } from './triforce';
+import { tgDetectRange } from './tingle';
 import { GEAR, ITEMS } from '../data/registry';
 import type { Battle, Pos, Terrain, Unit, WorldId } from './types';
 
@@ -142,14 +143,14 @@ export function revealNearby(b: Battle): string[] {
     const found = players.some((p) => {
       const d = footDist(p.x, p.y, p.size, e.x, e.y, e.size);
       return d <= 1 || (p.buffs?.some((x) => x.id === 'lens') && d <= 4) || (p.skills.includes('graveyardShift') && d <= 3 && unitTags(e).includes('undead'))
-        || (p.skills.includes('kooloolimpah') && d <= 6) || (hasEffect(p, 'garoSight') && d <= 4) || (hasEffect(p, 'scents') && d <= 4);
+        || (p.skills.includes('kooloolimpah') && d <= 6) || (hasEffect(p, 'garoSight') && d <= 4) || (hasEffect(p, 'scents') && d <= 4) || d <= tgDetectRange(b, p);
     });
     if (found) { e.hidden = false; out.push(e.name); }
   }
   for (const t of b.traps ?? []) {
     if (t.hidden && players.some((p) => {
       const d = footDist(p.x, p.y, p.size, t.x, t.y, 1);
-      return ((p.buffs?.some((x) => x.id === 'lens') || hasEffect(p, 'scents')) && d <= 4) || (p.skills.includes('kooloolimpah') && d <= 6);
+      return ((p.buffs?.some((x) => x.id === 'lens') || hasEffect(p, 'scents')) && d <= 4) || (p.skills.includes('kooloolimpah') && d <= 6) || d <= tgDetectRange(b, p);
     })) t.hidden = false;
   }
   return out;

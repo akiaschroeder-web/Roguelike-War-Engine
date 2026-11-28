@@ -10,6 +10,7 @@ import { SACRED_ABILITIES } from './skyward';
 import { GROUP_SUPPORTS, PAIR_BONUSES, canonOf, maxRankFor, pairDef, pairKey } from '../content/supports';
 import { unitDist } from './grid';
 import { hasEffect } from './units';
+import { tgSupportMult } from './tingle';
 import type { Battle, Pos, Unit } from './types';
 
 export type SupportRank = '' | 'C' | 'B' | 'A' | 'S';
@@ -89,6 +90,7 @@ export function gainSupport(b: Battle, u: Unit, amount = 1, partner?: Unit) {
     if ((u.skills.includes('chosenCompanion') && tid(a) === 'heroOfTheSky') || (a.skills.includes('chosenCompanion') && tid(u) === 'heroOfTheSky')) gain *= 2;
     // Colin's Growing Courage: double support with stronger allies.
     if ((u.skills.includes('growingCourage') && a.level > u.level) || (a.skills.includes('growingCourage') && u.level > a.level)) gain *= 2;
+    gain *= tgSupportMult(b, u, a); // Love Advice, the Balloon Trip (Tingle)
     b.supports[k] = Math.min(pointCap(maxRank(u, a)), (b.supports[k] ?? 0) + gain);
     // Form-specific conversations unlock once the pair has fought together in that form.
     const forms = [u, a].map((x) => x.templateId).filter((t): t is string => !!t && canonOf(t) !== t);

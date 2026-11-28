@@ -10,6 +10,7 @@ import { phImmune } from './phantom';
 import { spImmune } from './spirit';
 import { eoImmune } from './echoes';
 import { gdImmune } from './gods';
+import { tgImmune, tgStatusTurns } from './tingle';
 import { divineStatusTurns } from './divine';
 import type { Battle, Element, StatusKind, Unit } from './types';
 
@@ -80,6 +81,7 @@ export function immuneTo(u: Unit, kind: StatusKind): boolean {
   if (spImmune(u, kind)) return true;
   if (eoImmune(u, kind)) return true;
   if (gdImmune(u, kind)) return true;
+  if (tgImmune(u, kind)) return true;
   return false;
 }
 
@@ -90,7 +92,7 @@ export function hasComposer(u: Unit): boolean {
 
 export function addStatus(u: Unit, kind: StatusKind, turns: number) {
   if (immuneTo(u, kind)) return;
-  turns = divineStatusTurns(u, kind, turns, !!STATUS_INFO[kind]?.good);
+  turns = tgStatusTurns(u, kind, divineStatusTurns(u, kind, turns, !!STATUS_INFO[kind]?.good));
   const cur = u.statuses.find((s) => s.kind === kind);
   if (cur) cur.turns = Math.max(cur.turns, turns);
   else u.statuses.push({ kind, turns });

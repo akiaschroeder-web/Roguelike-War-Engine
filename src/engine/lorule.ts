@@ -466,7 +466,7 @@ export function lrAfterHit(b: Battle, by: Unit, target: Unit, dmg: number, w: We
     if (w?.id === 'tornadoRod' && by.team === 'player' && st.nice.includes('tornadoRod')) addStatus(target, 'stun', 2);
     if (w?.lb?.includes('knockback') && !target.isBoss) pushAway(b, target, by, 1);
   }
-  if (has(by, 'greedySwallow') && target.team === 'player' && dmg > 0) {
+  if (has(by, 'greedySwallow') && target.team === 'player' && dmg > 0 && !has(target, 'rupeeDrivenExistence')) { // Uncle Rupee is immune to theft
     const n = 15 + ((b.turn * 7 + target.uid.length) % 16);
     by.lrStolen = (by.lrStolen ?? 0) + n; st.stolen += n;
     lines.push(`${by.name} swallows ₹${n}!`);
