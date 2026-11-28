@@ -692,8 +692,8 @@ export function castCdi(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?: 
     }
     case 'evilJarRelease': {
       const id = st.jar[u.uid].shift()!;
-      const c = summon(b, u, id, 99, 0.5);
-      if (!c) st.jar[u.uid].unshift(id);
+      const c = summon(b, u, id, 99);
+      if (c) c.hp = Math.ceil(c.stats.hp * 0.5); else st.jar[u.uid].unshift(id);
       out.lines.push(c ? `The Evil Jar spits out a ${c.name}!` : 'There\'s no room for it to come out.');
       return out;
     }

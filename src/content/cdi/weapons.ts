@@ -21,7 +21,7 @@ export const WEAPONS: WeaponDef[] = [
     desc: 'The wand Ganon stole from Gamelon\'s king. Light magic; sacred abilities deal 25% more.' })),
   w('bookOfKoridai', 'Book of Koridai', 'magic', 'mythic', 22, 90, 0, 3, 1, 2, sig({ element: 'light', cd: ['sealDemon'],
     desc: 'The book that once sealed Ganon. Powerful sealing magic: +50% against demons (and doubled against Ganon).' })),
-  w('bookOfGamelon', 'Book of Gamelon', 'magic', 'mythic', 20, 90, 0, 3, 1, 2, sig({ element: 'light', cd: ['suppress', 'sealDemon'],
+  w('bookOfGamelon', 'Book of Gamelon', 'magic', 'mythic', 20, 90, 0, 3, 1, 2, sig({ element: 'light', cd: ['suppress', 'ganonBane'],
     desc: 'Gamelon\'s holy book. Suppresses enemy special abilities: a hit Silences the target for 2 turns. Ganon takes 50% more from it.' })),
   w('harkiniansSword', "Harkinian's Sword", 'sword', 'epic', 21, 85, 5, 9, 1, 1, sig({ cd: ['leadership'],
     desc: 'The King\'s broad blade. Stronger leadership: My Boy reaches 1 space further and grants +2 more STR.' })),

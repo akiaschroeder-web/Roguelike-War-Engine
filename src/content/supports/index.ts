@@ -15,12 +15,13 @@ import { SUPPORT_REGISTRY_LORULE } from './registryLorule';
 import { SUPPORT_REGISTRY_ECHOES } from './registryEchoes';
 import { SUPPORT_REGISTRY_TRIFORCE } from './registryTriforce';
 import { SUPPORT_REGISTRY_WARRIORS } from './registryWarriors';
+import { SUPPORT_REGISTRY_CDI } from './registryCdi';
 import { CONVOS as EXAMPLES } from './convos/examples';
 import { WRITTEN } from './written';
 
 export type { SupportPairDef };
 /** Every registered pairing, all packs. */
-export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS];
+export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI];
 
 export type SupportLine = ['a' | 'b' | 'n', string];
 export type SupportRankKey = 'C' | 'B' | 'A' | 'S';
@@ -52,6 +53,8 @@ export const SUPPORT_CANON: Record<string, string> = {
   lightDragon: 'zeldaWild', demonDragon: 'ganondorfWild', darkBeastGanonWild: 'calamityGanon', mineruConstruct: 'mineru',
   // Hyrule Warriors & Cadence of Hyrule: Dragon Volga is Volga's other shape; the villains' boss forms
   dragonVolga: 'volga', ciaBoss: 'cia', volgaBoss: 'volga', wizzroBoss: 'wizzro', astorBoss: 'astor', harbingerGanonBoss: 'harbingerGanon', octavoBoss: 'octavo',
+  // The CD-i villains' boss forms
+  goronuBoss: 'goronu', hectanBoss: 'hectan', onkledBoss: 'dukeOnkled',
 };
 export const canonOf = (id: string) => SUPPORT_CANON[id] ?? id;
 export const pairKey = (a: string, b: string) => { const x = canonOf(a), y = canonOf(b); return x < y ? `${x}|${y}` : `${y}|${x}`; };
@@ -218,6 +221,16 @@ export const GROUP_SUPPORTS: GroupSupport[] = [
   { id: 'corruptedMachines', name: 'Corrupted Machines', members: ['forbiddenConstruct', 'seizedConstruct', 'harbingerGanon'], text: '+4 DEF and RES; half Gloom.' },
   { id: 'grandEnsemble', name: 'Grand Ensemble', members: ['cadence', 'octavo', 'frederick'], text: 'Music abilities cost 25% less MP.' },
   { id: 'masterfulMusicians', name: 'Masterful Musicians', members: ['octavo', 'sharp', 'flat', 'fado'], text: 'Music effects reach 1 space further and last a turn longer (the Golden Lute\'s aura, Enchanted Performance, Rhythmic Summoning).' },
+  // The CD-i mini pack and the DiC micro pack (docs/cdi-pack.md section 6, docs/dic-pack.md; effects in engine/cdi.ts and cdiRun.ts)
+  { id: 'dinnerAtTheCastle', name: 'Dinner at the Castle', members: ['linkCDI', 'zeldaCDI', 'kingHarkinian'], text: 'Food recovery +50%.' },
+  { id: 'facesOfAdventure', name: 'Faces of Adventure', members: ['linkCDI', 'gwonam', 'morshu'], text: '+1 MOV in battle, and treasure offers one more reward while all three are in the army.' },
+  { id: 'rupeesOnlyGroup', name: 'Rupees Only', members: ['morshu', 'ravio', 'beedle'], text: 'Merchant prices −25% while all three are in the army.' },
+  { id: 'facesOfEvilCDI', name: 'Faces of Evil', members: ['ganonCDI', 'goronu', 'militron', 'hectan'], text: '+3 STR, MAG and DEF.' },
+  { id: 'kingsOfHyrule', name: 'Kings of Hyrule', members: ['kingHarkinian', 'kingDaphnes', 'kingRhoam'], text: 'More morale and CP: +5 Hit, and +1 Command Point in battle.' },
+  { id: 'adventuresInHyrule', name: 'Adventures in Hyrule', members: ['linkDiC', 'zeldaDiC', 'spryte'], text: '+3 STR, MAG and SPD while another member is within 3.' },
+  { id: 'classicHeroes', name: 'Classic Heroes', members: ['linkDiC', 'linkCDI', 'heroOfHyrule'], text: 'Sword projectiles (Sword Beam, Sword Zap) cost 25% less MP.' },
+  { id: 'fairyCompanions', name: 'Fairy Companions', members: ['spryte', 'navi', 'tatl'], text: 'Fairy support abilities +30% (Fairy Dust heals more; Protective Spark lasts a turn longer).' },
+  { id: 'evilIncarnate', name: 'Evil Incarnate', members: ['ganonDiC', 'ganonCDI'], text: 'Monster summoning (Monster Summoning, Evil Jar Release, Bone Summoning) costs 25% less MP.' },
 ];
 
 /** The registered conversation set for a pair (form-specific when `form` is given). */

@@ -165,6 +165,17 @@ PACKS = {
         'Hero of Legend': 'heroOfLegend', 'Hero of Spirits': 'heroOfSpirits', 'Sharp': 'sharp', 'Flat': 'flat', 'Fado': 'fado', 'Deku Link': 'dekuLink',
         'Ravio': 'ravio', 'Beedle': 'beedle', 'Tingle': 'tingle', 'Skull Kid': 'skullKid',
     }),
+    'cdi': dict(doc='docs/cdi-pack.md', start='## 6. Supports', end='Groups:', suffix='Cdi', game='cdi',
+        # The DiC micro pack's pairs are registered with the CD-i pack (built together; docs/dic-pack.md).
+        extra=(ROOT / 'docs' / 'dic-pack.md').read_text().split('## Supports')[1].split('Groups:')[0],
+        forms={'ironKnuckleNabooru': 'nabooru'}, names={
+        'CD-i Link': 'linkCDI', 'Link': 'linkCDI', 'CD-i Zelda': 'zeldaCDI', 'Zelda': 'zeldaCDI', 'King Harkinian': 'kingHarkinian', 'Harkinian': 'kingHarkinian',
+        'Gwonam': 'gwonam', 'Morshu': 'morshu', 'Impa': 'impaCDI', 'Duke Onkled': 'dukeOnkled', 'Ganon': 'ganonCDI', 'CD-i Ganon': 'ganonCDI', 'Goronu': 'goronu',
+        'Militron': 'militron', 'Ravio': 'ravio', 'Beedle': 'beedle', 'Tingle': 'tingle', 'Frederick': 'frederick', 'Kaepora Gaebora': 'kaepora',
+        'King Daphnes': 'kingDaphnes', 'King Rhoam': 'kingRhoam', 'Igos du Ikana': 'igosDuIkana', 'Iron Knuckle Nabooru': 'ironKnuckleNabooru', 'OoT Ganondorf': 'ganondorf',
+        'DiC Link': 'linkDiC', 'DiC Zelda': 'zeldaDiC', 'Spryte': 'spryte', 'Sing': 'sing', 'EoW Zelda': 'zeldaEoW', 'Navi': 'navi', 'Tatl': 'tatl', 'Ciela': 'ciela',
+        'Kass': 'kass', 'Octavo': 'octavo', 'DiC Ganon': 'ganonDiC', 'Wizzro': 'wizzro',
+    }),
 }
 SKIP = {'Epona', 'Four Giants', 'OOT Potion Shopkeeper', 'OoT Potion Shopkeeper', 'Cubus Sisters',
         # Four Swords: rows the pack entry expands into concrete pairs
