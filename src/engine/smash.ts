@@ -995,7 +995,7 @@ export function smAfterAbility(b: Battle, u: Unit, def: AbilityDef, res: { hits:
 /** The Smash bosses and fighters aim their abilities on the enemy side. */
 export function smEnemyCast<R>(b: Battle, u: Unit, usable: (d: AbilityDef) => boolean, cast: (id: string, target?: string, at?: Pos) => R | null): R | null {
   if (u.team !== 'enemy' || !smLive(b) || !u.skills.some((s) => SM_SKILLS.has(s))) return null;
-  const boss = u.isBoss || !!u.smManifest;
+  const boss = !!u.isBoss;
   if (!boss && roll(b) >= 35) return null;
   const foes = foesOf(b, u).filter((e) => !e.hidden);
   if (!foes.length) return null;
@@ -1075,7 +1075,7 @@ export function smStatus(b: Battle, u: Unit): string | null {
   if (u.smBelly !== undefined) parts.push(`Belly Armor ${30 - u.smBelly}`);
   if (u.smTemp !== undefined) parts.push(`${u.smPuppet ? 'Puppet' : 'Summoned'} (${u.smTemp + 1} turn${u.smTemp ? 's' : ''} left)`);
   if (u.smForm !== undefined) parts.push(`Transformed (${u.smForm} turn${u.smForm > 1 ? 's' : ''} left)`);
-  if (u.smManifest) parts.push('Trial manifestation');
+  if (u.smManifest) parts.push(u.isBoss ? 'Trial manifestation' : 'Trophy (fights below full strength)');
   if (has(u, 'smMiningAndCrafting')) parts.push(`Ore ${packOre(u)}`);
   void moveTypeOf; void b;
   return parts.length ? parts.join(' · ') : null;

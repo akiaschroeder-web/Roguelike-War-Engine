@@ -242,7 +242,9 @@ export const SMASH_MANIFEST = 0.45;
 const GUARD = 0.5;
 const soften = (u: Unit, f: number) => { for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res'] as const) u.stats[k] = Math.max(1, Math.round(u.stats[k] * f)); u.stats.hp = u.hp = Math.max(1, Math.round(u.stats.hp * f)); };
 /** Ordinary Smash fighters met on the stages fight as trophies come to life: well below their full sheet early on. */
-const trophyFactor = (act: number) => (act <= 2 ? 0.55 : act <= 4 ? 0.65 : act <= 6 ? 0.75 : 0.85);
+const trophyFactor = (act: number) => (act <= 2 ? 0.5 : act <= 4 ? 0.6 : act <= 6 ? 0.7 : 0.8);
+/** ...and they deal only part of their damage (their weapons are far above the Zelda armies' early on). */
+const TROPHY_DMG = 0.55;
 
 function spawnBeside(b: Battle, id: string, near: Unit, level: number, rng: RNG): Unit | undefined {
   if (!TEMPLATES[id]) return undefined;
@@ -271,7 +273,7 @@ export function smashBattleSetup(run: Run, b: Battle, rng: RNG) {
   if (BLAST_STAGES.has(b.world)) for (const y of [0, b.height - 1]) for (let x = 3; x < b.width; x++) { const k = y * b.width + x; if (b.tiles[k] === 'plain' && !unitAt(b, x, y)) b.tiles[k] = 'blastZone'; }
   const f = trophyFactor(run.act);
   const bosses = b.units.filter((u) => u.team === 'enemy' && u.isBoss && u.bossId && BOSSES[u.bossId]);
-  for (const u of b.units.filter((x) => x.team === 'enemy' && !x.isBoss && SMASH.has(x.templateId ?? x.artId ?? ''))) soften(u, f);
+  for (const u of b.units.filter((x) => x.team === 'enemy' && !x.isBoss && SMASH.has(x.templateId ?? x.artId ?? ''))) { soften(u, f); u.smManifest = TROPHY_DMG; }
   for (const boss of bosses) {
     boss.smManifest = SMASH_MANIFEST;
     boss.stats.def = Math.round(boss.stats.def * GUARD);
@@ -302,7 +304,7 @@ export function smashBattleSetup(run: Run, b: Battle, rng: RNG) {
     }
   }
   // World of Light and Darkness: everyone on the other side is a puppet.
-  if (b.world in PUPPETS) for (const u of b.units.filter((x) => x.team === 'enemy' && !x.isBoss && !x.smManifest)) u.smPuppet = PUPPETS[b.world] ?? (rng.chance(50) ? 'light' : 'dark');
+  if (b.world in PUPPETS) for (const u of b.units.filter((x) => x.team === 'enemy' && !x.isBoss && !BOSSES[x.bossId ?? ''])) u.smPuppet = PUPPETS[b.world] ?? (rng.chance(50) ? 'light' : 'dark');
   // The Subspace Invasion: fighters turned to trophies wait to be freed.
   if (b.world === 'subspaceInvasion' && ['battle', 'elite'].includes(b.nodeType)) {
     const pool = rng.shuffle(SMASH_IDS.filter((id) => smashRecruitable(id, b.world) && !TEMPLATES[id]?.generic && !run.roster.some((u) => u.templateId === id))).slice(0, 2);

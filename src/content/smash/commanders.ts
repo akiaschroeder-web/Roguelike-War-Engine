@@ -33,7 +33,7 @@ export const COMMANDERS: CommanderDef[] = [
   { heroId: 'kazuya', armyName: 'The Mishima Zaibatsu', units: ['moblin'], bonus: 'smDevilCounter', bonusText: 'Physical damage +10%; all allies +3 DEF.' },
   { heroId: 'masterHand', armyName: 'The Hand of Creation', units: [], bonus: 'smTerrainMaster', bonusText: 'Terrain-making abilities cost 25% less; allies on Smash Platforms +15 Avoid.' },
   { heroId: 'crazyHand', armyName: 'The Hand of Destruction', units: [], bonus: 'smDestruction', bonusText: 'Damaging abilities +15%.' },
-  { heroId: 'gigaBowser', armyName: 'The Giga Koopa', units: [], bonus: 'smStructural', bonusText: '+20% damage against foes of size 2 or more; attacks smash cracked walls beside the target.' },
+  { heroId: 'gigaBowser', armyName: 'The Giga Koopa', units: ['bowserJr', 'bokoblin'], bonus: 'smStructural', bonusText: '+20% damage against foes of size 2 or more; attacks smash cracked walls beside the target.' },
   { heroId: 'tabuu', armyName: 'The Subspace Army', units: ['darknut'], bonus: 'smDimensional', bonusText: 'Magic +15%; Dimensional Shift reaches 2 further.' },
   { heroId: 'masterCore', armyName: 'The Swarm', units: [], bonus: 'smSwarmThrift', bonusText: 'Swarm Transformation costs half and recharges in 1 turn.' },
   { heroId: 'galeem', armyName: 'The World of Light', units: [], bonus: 'smLightPuppets', bonusText: 'Light damage +20%; puppets last 2 turns longer.' },
