@@ -178,17 +178,18 @@ Groups:
 | CD-i Ganon | Ganon, Goronu, Stalfos | Undead and demonic units +3 STR/MAG |
 
 ## Art (art_sources/cdi/)
-Identified visually and provisionally; waiting on the user to confirm:
+Identified visually; the user confirmed every identity:
 - linkCDI.webp
 - zeldaCDI.webp
 - kingHarkinian.webp: crowned, bearded, rings on his fingers.
-- dukeOnkled.webp: orange-robed, bearded man with a horned circlet. Uncertain.
+- dukeOnkled.webp: orange-robed, bearded man with a horned circlet.
 - impaCDI.png: old woman holding a pyramid.
 - gwonam.webp: purple robe and turban.
 - morshu.png: round merchant in a green hat.
 - glutko.webp: green one-eyed blob.
 - ganonCDI.webp
-- hectan.webp: teal-bearded wizard in blue. Uncertain.
+- hectan.webp: teal-bearded wizard in blue.
 - militron.webp: blue armour.
 - goronu.png: green-skinned, crowned, in a grey hood.
 - omfak.webp: wolf-headed warrior.
+- The user approved Hectan as an extra boss in Ganon's Lair, alongside Ganon.
