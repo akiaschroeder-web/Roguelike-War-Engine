@@ -1594,4 +1594,5 @@ A proper final celebration of the entire project.
 - Art batch 3 (15): megaMewtwoY, pokemonTrainer (Red) + pokemonTrainer_altF (Leaf, alt art), lucario, ivysaur, squirtle, incineroar, greninja, megaLucario, roy, lucina, marth, robin, ike, chrom.
 - Art batch 4 (15): corrin, byleth, pit, ness, palutena, darkPit, isabelle, villager, lucas, mythra, pyra, shulk, mrGameAndWatch, iceClimbers_popoNana (one image of both: crop Popo = blue, lower-left; Nana = pink, upper-right), captainFalcon.
 - Art batch 5 (15): olimar, rob, wiiFitTrainer, inkling, duckHunt_dogDuck (one image: crop dog = lower, duck = upper), littleMac, sonic, snake, minMin, ryu, pacMan, megaMan, bayonetta, cloud, ken.
+- Art batch 6 (15): simon, richter, joker, terry, banjoKazooie (one image: crop Banjo = bear, Kazooie = bird), hero, kazuya, sephiroth, steve, miiSwordfighter, miiBrawler, sora, yellowPikmin, redPikmin, miiGunner.
 - Build only once all art is in (standing rule).
