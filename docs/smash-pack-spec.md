@@ -1598,5 +1598,6 @@ A proper final celebration of the entire project.
 - Art batch 7 (15): arsene, devilKazuya, superSonic, giganticKirby, superPacMan, oneWingedSephiroth, gigaBowser, crazyHand + masterHand (hand assignment guessed), masterGiant (humanoid swarm), masterFortress (blob with eye, mouth and sword; guessed), tabuu, masterCore (orb), masterEdges (swords), masterBeast (jawed quadruped).
 - Master Shadow needs no art: it shows the copied unit with a dark tint.
 - Final batch (3): masterSwarm_final (jawed swarm head; which Master form is it? asked the user), galeem, dharkon.
-- Never sent: Charizard, Mega Charizard X, Luma, Wario, Blue/White/Purple Pikmin (asked the user).
+- Wario art received (wario.png).
+- Never sent: Charizard, Mega Charizard X, Luma, Blue/White/Purple Pikmin (asked the user).
 - Build only once all art is in (standing rule).
