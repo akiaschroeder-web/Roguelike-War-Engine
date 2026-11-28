@@ -1013,6 +1013,21 @@ ENTRIES = {
     "goddessOfTime": ("goddessOfTime.png", (0.440, 0.140, 0.36)),
     "gerudoGoddess": ("gerudoGoddess.png", (0.470, 0.140, 0.30)),
     "hornedDemon": ("hornedDemon.png", (0.450, 0.460, 0.50)),
+    # The Tingle micro pack and the scarecrow add-on (scripts/prep_tingle_art.py); Tingle's three alt arts
+    "tingleBalloon": ("tingleBalloon.png", (0.330, 0.700, 0.38)),
+    "tingleRupeeland": ("tingleRupeeland.png", (0.500, 0.170, 0.42)),
+    "tingleBalloonFight": ("tingleBalloonFight.png", (0.220, 0.550, 0.40)),
+    "uncleRupee": ("uncleRupee.png", (0.480, 0.420, 0.32)),
+    "pinkle": ("pinkle.png", (0.500, 0.100, 0.90)),
+    "kakashi": ("kakashi.png", (0.500, 0.420, 0.65)),
+    "buriki": ("buriki.png", (0.450, 0.140, 0.70)),
+    "lion": ("lion.png", (0.520, 0.250, 0.70)),
+    "barkle": ("barkle.png", (0.520, 0.420, 0.60)),
+    "ankle": ("ankle.png", (0.420, 0.210, 0.55)),
+    "knuckle": ("knuckle.png", (0.420, 0.210, 0.55)),
+    "davidJr": ("davidJr.png", (0.420, 0.210, 0.55)),
+    "pierre": ("pierre.png", (0.550, 0.320, 0.40)),
+    "bonooru": ("bonooru.png", (0.480, 0.240, 0.35)),
 }
 
 

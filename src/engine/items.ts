@@ -13,6 +13,7 @@ import { lrOnBlast, useLoruleItem } from './lorule';
 import { EO_FREE_ITEMS, eoHealItemMult, eoOnBlast, useEchoesItem } from './echoes';
 import { hwAdjustItem, hwKeepsItem } from './warriors';
 import { cdAdjustItem, useCdiItem } from './cdi';
+import { tgKeepsItem, useTingleItem } from './tingle';
 import { tfAdjustItem, tfCanUseItem, tfHealItemMult, useTriforceItem } from './triforce';
 import { ITEMS, TEMPLATES } from '../data/registry';
 import { useFairy, type LevelUp } from './combat';
@@ -266,6 +267,7 @@ export function useItem(b: Battle, u: Unit, index: number, rng: RNG, at?: Pos): 
   // Link's Quick Item: once per battle, an item costs no action.
   if (!res.free && ogQuickItem(u)) { res.free = true; res.lines.push(`${u.name} uses it in a flash (Quick Item).`); }
   if (hwKeepsItem(b, u, def)) res.lines.push(`${u.name} saves the fruit for later (Resourceful Korok).`);
+  else if (tgKeepsItem(b, u, def.id)) res.lines.push(`${u.name} still has straw to spare (Men of Straw).`);
   else consume(u, index);
   if (u.team === 'player' && xp) {
     for (const gains of gainXp(u, Math.min(60, xp), rng)) res.levelUps.push({ uid: u.uid, name: u.name, level: u.level, gains });
@@ -278,6 +280,8 @@ function useSpecial(b: Battle, u: Unit, def: ItemDef, rng: RNG, res: ItemResult,
   const tpTarget = at ? b.units.find((e) => footDist(at.x, at.y, 1, e.x, e.y, e.size) === 0) : undefined;
   const cdLine = useCdiItem(b, u, def.id);
   if (cdLine !== null) { res.lines.push(cdLine); return; }
+  const tgLine = useTingleItem(b, u, def.id);
+  if (tgLine !== null) { res.lines.push(tgLine); return; }
   const tpLine = useTwilightItem(b, u, def.id, rng, tpTarget, at);
   if (tpLine !== null) { res.lines.push(tpLine); return; }
   const ssLine = useSkywardItem(b, u, def.id, rng, tpTarget, at);

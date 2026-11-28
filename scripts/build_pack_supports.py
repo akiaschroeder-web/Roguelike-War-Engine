@@ -187,6 +187,20 @@ PACKS = {
         'Terrako': 'terrako', 'Ciela': 'ciela', 'Majora': 'majorasMask', 'Cia': 'cia', 'Wild Link': 'heroOfTheWild', 'Morshu': 'morshu', 'Ravio': 'ravio',
         'Malanya': 'malanya', 'Nabooru': 'nabooru', 'Urbosa': 'urbosa', 'Riju': 'riju', 'Ardi': 'ardi', 'Twinrova': 'koume', 'Dohna': 'dohna', 'Null': 'nullEoW',
     }),
+    # The Tingle pack's pairs, then the scarecrow add-on's (its own Supports section, after the first one's Groups).
+    # Wolf Link is the Hero of Twilight's form.
+    'tingle': dict(doc='docs/tingle-pack.md', start='## Supports', end='Groups:', suffix='Tingle', game='tingle', forms={'wolfLink': 'heroOfTwilight'},
+        extra='\n'.join(['- Pierre × Bonooru S', '- Pierre × Hero of Time S', '- Pierre × Young Link S', '- Pierre × Termina Link S', '- Pierre × Kakashi S',
+                         '- Pierre × Tingle A', '- Pierre × Dampé A', '- Bonooru × Hero of Time S', '- Bonooru × Young Link S', '- Bonooru × Kakashi S',
+                         '- Bonooru × Saria S', '- Bonooru × Kass S', '- Bonooru × Octavo S', '- Bonooru × Sharp A', '- Bonooru × Flat A', '- Bonooru × Fado A']) + '\n',
+        names={
+        'Tingle': 'tingle', 'Uncle Rupee': 'uncleRupee', 'Pinkle': 'pinkle', 'Kakashi': 'kakashi', 'Buriki': 'buriki', 'Lion': 'lion', 'Barkle': 'barkle',
+        'Ankle': 'ankle', 'Knuckle': 'knuckle', 'David Jr.': 'davidJr', 'Pierre': 'pierre', 'Bonooru': 'bonooru',
+        'Horned Demon': 'hornedDemon', 'Morshu': 'morshu', 'Ravio': 'ravio', 'Great Fairy': 'greatFairy', 'Queen of Fairies': 'queenOfFairies',
+        'Terrako': 'terrako', 'Knight Construct': 'knightConstruct', 'Scrapper': 'scrapper', 'Wolf Link': 'wolfLink', 'Ricky': 'ricky', 'BowWow': 'bowwow',
+        'Linebeck': 'linebeck', 'Salvatore': 'salvatore', 'Hero of Winds': 'heroOfWinds', 'Hero of Time': 'link', 'Young Link': 'youngLink',
+        'Termina Link': 'terminaLink', 'Dampé': 'dampe', 'Saria': 'saria', 'Kass': 'kass', 'Octavo': 'octavo', 'Sharp': 'sharp', 'Flat': 'flat', 'Fado': 'fado',
+    }),
 }
 SKIP = {'Epona', 'Four Giants', 'OOT Potion Shopkeeper', 'OoT Potion Shopkeeper', 'Cubus Sisters',
         # Four Swords: rows the pack entry expands into concrete pairs

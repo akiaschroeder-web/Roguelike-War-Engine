@@ -418,6 +418,8 @@ export interface WeaponDef {
   cd?: string[];
   /** Gods and Goddesses pack effects handled by engine/gods.ts (the divine equipment). */
   gd?: string[];
+  /** Tingle pack effects handled by engine/tingle.ts. */
+  tg?: string[];
 }
 
 /** Era of the Wild weapon effects (section 13). */
@@ -496,6 +498,8 @@ export interface GearDef {
   cd?: string[];
   /** Gods and Goddesses pack effects handled by engine/gods.ts (the divine equipment). */
   gd?: string[];
+  /** Tingle pack effects handled by engine/tingle.ts. */
+  tg?: string[];
 }
 
 export type GearEffect =
@@ -843,7 +847,9 @@ export type CommanderBonus = 'extraTreasure' | 'healing' | 'forging' | 'postBatt
   // The CD-i games and the DiC animated series
   | 'sacredMagicCDI' | 'royalFeast' | 'rupeesOnlyCmd' | 'facesOfEvil' | 'swordZapCorps' | 'princessArchery' | 'evilJarMaster'
   // The Gods and Goddesses
-  | 'powerOfDin' | 'wisdomOfNayru' | 'courageOfFarore' | 'eternalHourglass' | 'forbiddenBargain' | 'desertMatriarch';
+  | 'powerOfDin' | 'wisdomOfNayru' | 'courageOfFarore' | 'eternalHourglass' | 'forbiddenBargain' | 'desertMatriarch'
+  // The Tingle pack (Tingle's three loadouts and Uncle Rupee)
+  | 'rosyRupeelandCmd' | 'balloonTripCmd' | 'familyBusiness' | 'rupeeDemonCmd';
 
 export type SkillId = string;
 
@@ -1254,7 +1260,9 @@ export type EventEffect =
   /** Tri Force Heroes (engine/triforceRun.ts): materials, Doppel Dolls, Totem drill, the fashion show. */
   | { kind: 'triforce'; op: string; id?: string; amount?: number }
   /** The Gods and Goddesses (engine/godsRun.ts): divine trials, a deity's bargain, the Golden Realm. */
-  | { kind: 'gods'; op: string; id?: string; amount?: number };
+  | { kind: 'gods'; op: string; id?: string; amount?: number }
+  /** The Tingle pack (engine/tingleRun.ts): Uncle Rupee's Tower, the Balloon Trip, Tingle Island, the scarecrows. */
+  | { kind: 'tingle'; op: string; id?: string; amount?: number };
 
 /** Conditions for an event or a single choice. */
 export interface EventRequires {

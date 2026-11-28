@@ -20,6 +20,7 @@ import { spChuFusion } from './spirit';
 import { mnStaminaAdjust } from './minish';
 import { lrStaminaAdjust } from './lorule';
 import { tfStaminaAdjust } from './triforce';
+import { tgStaminaAdjust } from './tingle';
 import type { AbilityDef, Battle, Element, Pos, StatusKind, Terrain, Unit, WeaponDef } from './types';
 
 declare module './types' {
@@ -509,6 +510,7 @@ export function techniqueCost(u: Unit, a: AbilityDef, bonus?: string, groups?: s
   c = mnStaminaAdjust(u, a, bonus, c, groups);
   c = lrStaminaAdjust(u, a, bonus, c, groups);
   c = tfStaminaAdjust(u, a, bonus, c, groups);
+  c = tgStaminaAdjust(u, a, bonus, c, groups);
   return Math.max(0, c);
 }
 
