@@ -308,3 +308,17 @@ Still missing:
 - Agraston, Qia, Ardi
 - Forbidden Construct
 - Cadence, Octavo, Yves, Frederick, NecroDancer Ganon
+
+Batch 2, identified visually:
+- agraston.webp: large Goron sage with a sword.
+- qia.png: Zora sage with a spear.
+- cadence.webp: blonde, with a shovel.
+- forbiddenConstruct.png: red-flamed Zonai construct.
+- ardi.webp: Gerudo sage with a scimitar.
+- octavo.webp: grey-skinned conductor.
+- frederick.webp: singing merchant in purple.
+- yves.webp: Deku in a green skirt.
+- necrodancer.png: the grey, bearded vampire with red eyes. This is the NecroDancer Ganon unit's art.
+- ganonCoH_alt.png: Cadence's blue-boar Ganon. The doc says Ganon reuses his existing entry, so this is an alt art for the existing ALttP / Era of Legend Ganon.
+
+Still missing: Dragon Volga and Manifested Calamity Ganon.
