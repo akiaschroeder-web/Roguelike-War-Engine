@@ -12,5 +12,7 @@ export const ART_VARIANTS: Record<string, string[]> = {
   sooga: ['sooga', 'soogaAoC'],
   soogaBoss: ['sooga', 'soogaAoC'],
   ganondorf: ['ganondorf', 'ganondorfHW'],
+  ganondorfBoss: ['ganondorf', 'ganondorfHW'],
   ganonLegend: ['ganonLegend', 'ganonCoH'],
+  ganonLegendBoss: ['ganonLegend', 'ganonCoH'],
 };
