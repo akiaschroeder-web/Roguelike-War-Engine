@@ -30,6 +30,9 @@ import { inWarriorsRoute, warriorsAfterBattle, warriorsBattleSetup, warriorsBoss
 import { hwBattleRupees, warriorsBeforeFinish } from './warriors';
 import { cdiAfterBattle, cdiBattleSetup, cdiBossFor, cdiCampVisit, cdiExtraTreasure, cdiRegionOptions, cdiStart, cdiStartRegion, inCdiRoute } from './cdiRun';
 import { cdiBeforeFinish } from './cdi';
+import { applyGodsEffect, godsAfterBattle, godsBattleSetup, godsCampVisit, godsEventAllowed, godsStart, useBlessing } from './godsRun';
+import { godsBeforeFinish } from './gods';
+import { fitSlots, slotsOf } from './divine';
 import { applyWildEffect, returnBoss, wildAfterBattle, wildBattleSetup, wildCampVisit, wildDecorateMap, wildOnRecruit, wildRecruitWeight, wildRegionOptions, wildRestBonus, wildStart } from './wildRun';
 import { canWield, type LevelUp } from './combat';
 import { RNG } from './rng';
@@ -122,6 +125,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   if (camp === 'triforce') withRng(run, (r2) => triforceStart(run, r2));
   if (camp === 'warriors') withRng(run, (r2) => warriorsStart(run, r2));
   if (camp === 'cdi') withRng(run, (r2) => cdiStart(run, r2));
+  godsStart(run);
   if (camp === 'greatSea') {
     run.sea = newSea();
     run.questItems = [];
@@ -325,7 +329,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
         const weapons = rng.shuffle(Object.values(WEAPONS).filter((w) => !w.unique && rar.includes(w.rarity))).slice(0, 5).map((w) => w.id);
         const gear = rng.shuffle(Object.values(GEAR).filter((a) => !a.unique && rar.includes(a.rarity))).slice(0, 4).map((a) => a.id);
         const items = rng.shuffle(Object.values(ITEMS).filter((i) => rar.includes(i.rarity) || i.rarity === 'common')).slice(0, 4).map((i) => i.id);
-        const permanents = rng.shuffle(Object.keys(PERMANENT_ITEMS)).slice(0, 2);
+        const permanents = rng.shuffle(Object.keys(PERMANENT_ITEMS).filter(ordinaryPermanent)).slice(0, 2);
         wildCampVisit(run);
         minishCampVisit(run);
         fourswordsCampVisit(run);
@@ -333,6 +337,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
         echoesCampVisit(run);
         triforceCampVisit(run);
         cdiCampVisit(run);
+        godsCampVisit(run);
         run.event = { type: 'shop', weapons, gear, items, permanents, sold: [] };
         break;
       }
@@ -344,6 +349,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
         echoesCampVisit(run);
         triforceCampVisit(run);
         cdiCampVisit(run);
+        godsCampVisit(run);
         run.event = { type: 'camp' };
         break;
       case 'blacksmith': {
@@ -388,7 +394,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
         // A full Vessel of Light: the Light Spirit's spring comes first.
         if (run.twilight?.pending && EVENTS.lightSpiritSpring) { run.event = { type: 'event', eventId: 'lightSpiritSpring' }; break; }
         // The Random campaign draws events from every region.
-        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires));
+        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires) && godsEventAllowed(run, e, node));
         const fresh = pool.filter((e) => !(run.eventsSeen ?? []).includes(e.id));
         const ev = rng.pick(fresh.length ? fresh : pool);
         (run.eventsSeen ??= []).push(ev.id);
@@ -402,7 +408,7 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
 /** Go to deployment (if the army is bigger than the field) or straight into battle. */
 export function marchToBattle(run: RunWithEvent): void {
   const node = currentNode(run)!;
-  const land = run.roster.filter((u) => !isVessel(u)).length;
+  const land = slotsOf(run.roster.filter((u) => !isVessel(u)));
   const ships = run.roster.filter(isVessel).length;
   const naval = isNavalNode(run, node);
   if (land > deployCap(run) || (naval && ships > navalDeployCap(run))) run.event = { type: 'deploy', nodeId: node.id };
@@ -432,9 +438,9 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
   // Ships only sail into sea battles; on land they stay in the harbour.
   // A Silent Realm trial takes only a few participants (the Commander and up to two more).
   const trial = ['battle', 'ambush', 'siege'].includes(node.type) ? run.skyward?.trialPending : undefined;
-  const land = run.roster.filter((u) => !isVessel(u) && (uids.includes(u.uid) || u.isCommander)).sort((a, c) => (trial ? Number(!!c.isCommander) - Number(!!a.isCommander) : 0))
-    // Every chosen unit takes the field, however big (the map grows to fit).
-    .slice(0, trial ? 3 : deployCap(run));
+  const landPick = run.roster.filter((u) => !isVessel(u) && (uids.includes(u.uid) || u.isCommander)).sort((a, c) => (trial ? Number(!!c.isCommander) - Number(!!a.isCommander) : 0));
+  // Every chosen unit takes the field, however big (the map grows to fit); a deity takes 3 deployment slots.
+  const land = trial ? landPick.slice(0, 3) : fitSlots(landPick, deployCap(run));
   const ships = naval ? run.roster.filter((u) => isVessel(u) && (uids.includes(u.uid) || u.isCommander)).slice(0, navalDeployCap(run)) : [];
   const chosen = [...land, ...ships];
   run.deployment = chosen.map((u) => u.uid);
@@ -466,6 +472,7 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
     triforceBattleSetup(run, run.battle, rng);
     warriorsBattleSetup(run, run.battle, rng);
     cdiBattleSetup(run, run.battle, rng);
+    godsBattleSetup(run, run.battle, rng);
     if (run.questItems?.includes('piratesCharm') && run.battle.cp !== undefined) { run.battle.cp++; run.battle.cpMax = (run.battle.cpMax ?? 0) + 1; }
   });
 }
@@ -589,14 +596,17 @@ export function recruitOffers(run: Run, rng: RNG, world: WorldId): string[] {
   return offers;
 }
 
+/** The Divine Blessings only come from divine encounters (not shops, chests or fountains). */
+const ordinaryPermanent = (id: string) => !PERMANENT_ITEMS[id].extra && !PERMANENT_ITEMS[id].special;
+
 function treasureRewards(run: Run, rng: RNG, better = false): Reward[] {
   const rar = raritiesFor(run.act + (better ? 2 : 1));
   const owned = ownedUniques(run);
   const pool: Reward[] = [
-    ...Object.values(GEAR).filter((a) => rar.includes(a.rarity) && !owned.has(a.id)).map((a) => ({ kind: 'gear' as const, id: a.id })),
+    ...Object.values(GEAR).filter((a) => rar.includes(a.rarity) && !owned.has(a.id) && !a.gd).map((a) => ({ kind: 'gear' as const, id: a.id })),
     ...Object.values(ITEMS).filter((i) => i.rarity !== 'common').map((i) => ({ kind: 'item' as const, id: i.id })),
-    ...Object.values(WEAPONS).filter((w) => rar.includes(w.rarity) && w.type !== 'natural' && !owned.has(w.id) && w.id !== 'fairyLight').map((w) => ({ kind: 'weapon' as const, id: w.id })),
-    ...Object.keys(PERMANENT_ITEMS).map((id) => ({ kind: 'permanent' as const, id })),
+    ...Object.values(WEAPONS).filter((w) => rar.includes(w.rarity) && w.type !== 'natural' && !owned.has(w.id) && w.id !== 'fairyLight' && !w.gd).map((w) => ({ kind: 'weapon' as const, id: w.id })),
+    ...Object.keys(PERMANENT_ITEMS).filter(ordinaryPermanent).map((id) => ({ kind: 'permanent' as const, id })),
   ];
   // Linkle's Compass (Hyrule Warriors): one more reward in every chest.
   const compass = ownedGear(run).has('linklesCompass') ? 1 : 0;
@@ -649,6 +659,8 @@ export interface BattleSummary {
   warriors?: string[];
   /** The CD-i campaign: the route's recruits, Celestial Signs, Morshu's Rupees and stock. */
   cdi?: string[];
+  /** The Gods and Goddesses: divine trials, recruits and their gifts. */
+  gods?: string[];
   /** Support ranks reached this battle. */
   supportUps: { a: string; b: string; aUid: string; bUid: string; rank: SupportRank }[];
 }
@@ -668,6 +680,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   triforceBeforeFinish(b);
   warriorsBeforeFinish(b);
   cdiBeforeFinish(b);
+  godsBeforeFinish(b);
   microBeforeFinish(b);
   const won = b.result === 'won';
   const kills = b.fallen.filter((u) => u.team === 'enemy').length;
@@ -855,7 +868,8 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const triforceLines = withRng(run, (rng) => triforceAfterBattle(run, b, won, rng));
   const warriorsLines = withRng(run, (rng) => warriorsAfterBattle(run, b, won, rng));
   const cdiLines = withRng(run, (rng) => cdiAfterBattle(run, b, won, rng));
-  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines };
+  const godsLines = withRng(run, (rng) => godsAfterBattle(run, b, won, rng));
+  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines, gods: godsLines };
 }
 
 export interface ArmyReport {
@@ -1086,6 +1100,8 @@ function applyEffect(run: Run, e: EventEffect, rng: RNG): string | null {
       return applyEchoesEffect(run, e, rng);
     case 'triforce':
       return applyTriforceEffect(run, e, rng);
+    case 'gods':
+      return applyGodsEffect(run, e, rng);
     case 'support': {
       const s = (run.supports ??= {});
       for (let i = 0; i < run.roster.length; i++)
@@ -1476,6 +1492,7 @@ export function usePermanent(run: Run, id: string, uid: string): boolean {
   if (!u || !item) return false;
   u.stats[item.stat] += item.amount;
   if (item.stat === 'hp') u.hp += item.amount;
+  useBlessing(u, item);
   return true;
 }
 
@@ -1750,7 +1767,7 @@ export function fountainRevive(run: RunWithEvent, uid: string): boolean {
 
 /** The Great Fairy grants one unit a random permanent enhancement. */
 export function fountainBless(run: RunWithEvent, uid: string): string | null {
-  const ids = Object.keys(PERMANENT_ITEMS);
+  const ids = Object.keys(PERMANENT_ITEMS).filter(ordinaryPermanent);
   const id = withRng(run, (rng) => rng.pick(ids));
   if (!usePermanent(run, id, uid)) return null;
   run.event = undefined;

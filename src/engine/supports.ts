@@ -104,7 +104,7 @@ export interface GroupMods { str: number; mag: number; skl: number; spd: number;
 export function activeGroups(b: Battle, team: string): string[] {
   const here = new Set(b.units.filter((x) => x.team === team).map((x) => canonOf(tid(x))));
   for (const v of b.units) for (const c of v.cargo ?? []) if (c.team === team) here.add(canonOf(tid(c)));
-  return GROUP_SUPPORTS.filter((g) => g.members.every((m) => here.has(m))).map((g) => g.id);
+  return GROUP_SUPPORTS.filter((g) => g.members.every((m) => here.has(m)) && (g.anyOf ?? []).every((list) => list.some((m) => here.has(m)))).map((g) => g.id);
 }
 
 const memberOf = (u: Unit, id: string) => GROUP_SUPPORTS.find((g) => g.id === id)?.members.includes(canonOf(tid(u))) ?? false;

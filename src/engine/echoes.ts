@@ -14,6 +14,7 @@ import {
   TRI_CAPACITY, TRI_MAX_LEVEL, WINDUP_PER_TURN,
 } from '../content/echoes';
 import { anchorCost, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { uncopyable } from './divine';
 import { RNG } from './rng';
 import { INF } from './rules';
 import { addStatus } from './status';
@@ -109,7 +110,7 @@ const isSummoner = (u: Unit) => u.weapons.some((w) => WEAPONS[w]?.eo?.includes('
 /** A monster the Compendium can hold: an ordinary monster of any pack (no named characters, bosses, vessels or trains). */
 export function isEchoEligible(id: string): boolean {
   const e = ENEMIES[id];
-  if (!e || BOSSES[id]) return false;
+  if (!e || BOSSES[id] || uncopyable(id)) return false;
   const tags = [...(CLASSES[e.classId]?.tags ?? [])];
   if (tags.includes('vessel') || tags.includes('train') || tags.includes('automaton')) return false;
   return !!TEMPLATES[id]?.monster || RIVER_ZORA_IDS.includes(id);

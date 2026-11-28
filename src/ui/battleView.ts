@@ -19,6 +19,7 @@ import { echoChoices, eoUnitNote } from '../engine/echoes';
 import { tfAfterWalk, tfStatus, tfView } from '../engine/triforce';
 import { hwStatus } from '../engine/warriors';
 import { cdStatus } from '../engine/cdi';
+import { gdStatus } from '../engine/gods';
 import { enemyUnload, windLabel } from '../engine/naval';
 import { sideQuestText } from '../engine/run';
 import { adjacentCaptives, checkResult, freeCaptive, mountToggleBlocked, moveUnit, toggleMount, objectiveText, spawnReinforcements, startPhase, type TurnStartEvent } from '../engine/battle';
@@ -89,6 +90,8 @@ const TERRAIN_GLYPH: Record<string, string> = {
   eoFlyingTile: '▭', eoCloud: '☁', eoTrampoline: '⤒', eoWindCannon: '💨', eoSign: '🪧', eoCarrot: '🥕', eoMeat: '🍖', eoFish: '🐟',
   // Tri Force Heroes
   elevatedSwitch: '⏫', totemPlatform: '▲', triforceGateway: '🔺', gripshotTarget: '⚓', waterPillar: '⛲', outfitPedestal: '👗',
+  // Gods and Goddesses
+  divineGround: '✧', sacredGrove: '🌳', sacredSand: '⋰', stasisField: '⌛', essenceWell: '◉', divineBarrier: '▦', goldenSanctuary: '🔺',
 };
 
 export class BattleView {
@@ -421,7 +424,8 @@ export class BattleView {
       const tfs = u ? tfStatus(b, u) : null;
       const hws = u ? hwStatus(b, u) : null;
       const cds = u ? cdStatus(b, u) : null;
-      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
+      const gds = u ? gdStatus(b, u) : null;
+      html = u ? unitDetails(u) + (eoUnitNote(this.b, u) ? `<div class="dim small">✨ ${esc(eoUnitNote(this.b, u)!)}</div>` : '') + (tfs ? `<div class="dim small">🗼 ${esc(tfs)}${here.length > 1 ? ' — tap again to cycle' : ''}</div>` : '') + (hws ? `<div class="dim small">⚔ ${esc(hws)}</div>` : '') + (cds ? `<div class="dim small">🪔 ${esc(cds)}</div>` : '') + (gds ? `<div class="dim small">🔺 ${esc(gds)}</div>` : '') + (micros.length ? `<div class="dim small">🍀 Micro units here: ${micros.map((x) => `<b class="${x.team}">${esc(x.name)}</b>${x.mcRide ? ' (riding)' : ''}`).join(', ')} — tap again to cycle</div>` : '') : `<div class="dim small help">
         <p><b>Tap a unit</b> to select it. Blue shows where it can move; red shows what it can hit.</p>
         <p>Tap an <b>enemy</b> to see its threat range. Swords beat axes, axes beat lances, lances beat swords.</p>
         <p>Large units fill several squares. Lava burns anyone but Gorons and fliers.</p>
@@ -1772,6 +1776,13 @@ const WW_TERRAIN_NOTES: Record<string, string> = {
   gripshotTarget: 'A Gripshot Target: an obstacle; pull yourself across to it with the Gripshot',
   waterPillar: 'A Water Pillar: a platform of water that lifts whoever stands on it (+1 height)',
   outfitPedestal: 'An Outfit Pedestal: step on it to wear its outfit for the rest of the battle',
+  divineGround: 'Divine Ground: deities here recover 5% HP and MP each turn',
+  sacredGrove: 'A Sacred Grove: living allies here recover 10% HP each turn (+15 Avoid)',
+  sacredSand: 'Sacred Sand: allied Gerudo here get +3 STR and SPD; foes here have −2 MOV and −15 Hit',
+  stasisField: 'A Stasis Field: time has stopped here — nothing moves through it until it fades',
+  essenceWell: 'An Essence Well: the Horned Demon gains 3 Essence each turn he starts here',
+  divineBarrier: 'A Divine Barrier: blocks ordinary movement and attacks until it fades or is dispelled (Law of Equality, Trial of Spirit)',
+  goldenSanctuary: 'A Golden Sanctuary: allies here recover 15% HP, STA and MP each turn and shrug off harmful statuses (+10 Avoid, +2 DEF)',
 };
 
 /** Abilities shown in the Abilities menu (forecast-only modifiers are excluded). */

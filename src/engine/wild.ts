@@ -21,6 +21,7 @@ import { hasTrait, traitCount, wildTraits } from './wildGear';
 import { lgSaveFromDeath } from './legend';
 import { hwAbilityBoost, hwGloomMult } from './warriors';
 import { cdAbilityBoost } from './cdi';
+import { gdAbilityBoost, gdAbilityHit } from './gods';
 import type { AbilityDef, Battle, Element, Pos, StatusKind, Terrain, Unit, WeaponDef } from './types';
 
 declare module './types' {
@@ -116,7 +117,7 @@ function nearFree(b: Battle, who: Unit, by: Pos & { size: number }, r = 1): Pos 
   return null;
 }
 
-function setTimed(b: Battle, k: number, t: Terrain, turns: number) {
+export function setTimed(b: Battle, k: number, t: Terrain, turns: number) {
   const was = b.tiles[k];
   if (was === t) return;
   b.tiles[k] = t;
@@ -1339,7 +1340,7 @@ function abilityBoost(b: Battle, u: Unit, def: AbilityDef): number {
   if (tags.includes('wind') && hasTrait(u, 'secret:wind')) m *= 1.25;
   if (sacred && hasTrait(u, 'secret:light')) m *= 1.25;
   if (tags.includes('gloom') && hasTrait(u, 'secret:dark')) m *= 1.25;
-  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def);
+  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def) * gdAbilityBoost(b, u, def);
 }
 
 export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?: Unit, at?: Pos): WildOutcome | null {
@@ -1354,6 +1355,7 @@ export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?:
     dmg = Math.min(e.hp, Math.max(0, Math.floor(dmg)));
     if (e.buffs.some((x) => x.barrier)) dmg = 0;
     if (dmg > 0) { const os = wildOnStrike(b, u, e, dmg, w, rng); dmg = os.dmg; if (os.line) out.lines.push(os.line); }
+    if (dmg > 0) { const gh = gdAbilityHit(b, u, e, dmg, def); dmg = gh.dmg; if (gh.line) out.lines.push(gh.line); }
     if (dmg >= e.hp && e.hp > 0) { const sv = wildSaveFromDeath(b, e, u) ?? lgSaveFromDeath(b, e); if (sv) { dmg = e.hp - 1; out.lines.push(sv.line); e.hp -= dmg; e.hp = Math.min(e.stats.hp, e.hp + sv.heal); dmg = -1; } }
     if (dmg >= 0) e.hp -= dmg;
     const killed = e.hp <= 0;

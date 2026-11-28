@@ -1006,6 +1006,13 @@ ENTRIES = {
     "ganonDiC": ("ganonDiC.png", (0.400, 0.340, 0.30)),
     "sing": ("sing.png", (0.500, 0.360, 0.38)),
     "harkinianDiC": ("harkinianDiC.png", (0.500, 0.400, 0.40)),
+    # The Gods and Goddesses micro pack (scripts/prep_gods_art.py)
+    "goddessDin": ("goddessDin.png", (0.470, 0.150, 0.40)),
+    "goddessNayru": ("goddessNayru.png", (0.500, 0.180, 0.40)),
+    "goddessFarore": ("goddessFarore.png", (0.500, 0.160, 0.40)),
+    "goddessOfTime": ("goddessOfTime.png", (0.440, 0.140, 0.36)),
+    "gerudoGoddess": ("gerudoGoddess.png", (0.470, 0.140, 0.30)),
+    "hornedDemon": ("hornedDemon.png", (0.450, 0.460, 0.50)),
 }
 
 

@@ -149,7 +149,7 @@ export interface Moves {
  */
 export function computeMoves(b: Battle, unit: Unit, budget?: number): Moves {
   const mov = unit.statuses?.some((s) => s.kind === 'root') ? 0 : budget ?? effectiveStats(unit).mov;
-  const ghost = unit.skills.includes('spectralPassage') || hasEffect(unit, 'phantomRide') || hasEffect(unit, 'phaseThrough')
+  const ghost = unit.skills.includes('spectralPassage') || unit.skills.includes('beyondTheFlowOfTime') || hasEffect(unit, 'phantomRide') || hasEffect(unit, 'phaseThrough')
     || hasEffect(unit, 'spectralHull') || unit.skills.includes('phantomVoyage') || unit.skills.includes('suspendedHorror') || unit.skills.includes('burrowingAmbush') || ogLeaps(unit);
   // Micro units never block, and pass through every space (up to four of them stop on one tile).
   const micro = !!unit.micro;

@@ -21,6 +21,7 @@ import { TRI_FORCE_HEROES, QUEST_ITEMS as TF_QUEST } from '../content/triforce';
 import { HYRULE_WARRIORS, QUEST_ITEMS as HW_QUEST, applyWarriorsReuse } from '../content/warriors';
 import { CDI, QUEST_ITEMS as CDI_QUEST } from '../content/cdi';
 import { DIC } from '../content/dic';
+import { GODS, applyGodsReuse } from '../content/gods';
 import { SPECIAL_TERRAIN } from '../engine/rules';
 import type { ContentPack } from '../content/types';
 import type {
@@ -155,6 +156,9 @@ applyWarriorsReuse(TEMPLATES, BOSSES);
 // The CD-i mini pack and the DiC micro pack (built together: the DiC units live in the CD-i campaign).
 installPack(CDI);
 installPack(DIC);
+// The Gods and Goddesses micro pack: its encounters live in the existing campaigns; Hylia keeps her entry and becomes a deity.
+installPack(GODS);
+applyGodsReuse(TEMPLATES);
 // Phantom Ganon keeps his entry; his Wind Waker sword joins his drops.
 if (BOSSES.phantomGanon) BOSSES.phantomGanon.drops = [...(BOSSES.phantomGanon.drops ?? []), 'phantomGanonsSword'];
 // Echoes of Wisdom: content from packs built alongside it (the River Zora), once installed.

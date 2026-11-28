@@ -11,6 +11,7 @@ import { BOSSES, ENEMIES, GEAR, TEMPLATES, WEAPONS, worldDef } from '../data/reg
 import { SP_CAPACITY, SP_SPECIAL, SPIRIT_TOWER, ST_FEATURES, ST_SPOILS, TRAIN_SETS } from '../content/spirit';
 import { QUEST_ITEMS as ST_QUEST } from '../content/spirit/items';
 import { anchorCost, footDist, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { divinePresence } from './divine';
 import { isVessel, repairComponent, type NavalLayout } from './naval';
 import { face, isFrontal, isPhantom, phState } from './phantom';
 import { RNG } from './rng';
@@ -606,7 +607,7 @@ export function spAfterHit(b: Battle, by: Unit, target: Unit, dmg: number, w: We
   const sacred = isSacredHit(by, w, element);
   if (target.hp > 0) {
     // A Standard ChuChu takes on the element that hit it.
-    if (has(target, 'elementalAdaptation') && element && ['fire', 'ice', 'lightning'].includes(element)) {
+    if (has(target, 'elementalAdaptation') && !divinePresence(target) && element && ['fire', 'ice', 'lightning'].includes(element)) {
       const into = element === 'fire' ? 'chuchuFire' : element === 'ice' ? 'chuchuIce' : 'chuchuElectric';
       if (TEMPLATES[into]) {
         const was = target.name;

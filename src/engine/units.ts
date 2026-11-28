@@ -114,6 +114,8 @@ export function makeEnemy(arch: EnemyArchetype | BossDef, world: WorldId, level:
 export function moveTypeOf(u: Unit): MoveType {
   const cls = CLASSES[u.classId];
   if (cls?.moveType === 'fixed') return 'fixed';
+  // Nayru's Law of Gravity grounds fliers.
+  if (u.buffs?.some((b) => b.id === 'godsGrounded')) return cls?.moveType === 'flying' || !cls ? 'foot' : cls.moveType;
   if (isGliding(u)) return 'flying';
   if (activeGear(u).some((g) => g.slot === 'accessory' && g.effects?.includes('flight'))) return 'flying'; // Deku Flower Petal
   if (RACES[u.race]?.flies) return 'flying';
@@ -213,7 +215,7 @@ export function hasEffect(unit: Unit, effect: string): boolean {
 
 export function isLavaImmune(u: Unit): boolean {
   return !!RACES[u.race]?.lavaImmune || hasEffect(u, 'lavaImmune') || hasEffect(u, 'hazardResist') || moveTypeOf(u) === 'flying'
-    || !!u.buffs?.some((b) => b.id === 'magmanosCore') || !!u.skills?.includes('moltenBody') || wildLavaImmune(u);
+    || !!u.buffs?.some((b) => b.id === 'magmanosCore') || !!u.skills?.includes('moltenBody') || !!u.skills?.includes('armsOfCreation') || wildLavaImmune(u);
 }
 
 export function canSwim(u: Unit): boolean {

@@ -13,6 +13,7 @@ import {
   BUNNY_ART, KOHOLINT, LEGEND_FEATURES, NIGHTMARE_FORMS, SEASONAL, SEED_SHOTS, SPOILS, TIMEWORN, WORLD_LINKED, type SeedKind,
 } from '../content/legend';
 import { anchorCost, footDist, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { divinePresence } from './divine';
 import { RNG } from './rng';
 import { INF, WATERY } from './rules';
 import { addStatus, STATUS_INFO } from './status';
@@ -944,7 +945,7 @@ export function lgTiles(b: Battle, u: Unit, def: AbilityDef): Pos[] {
 export function lgTargets(b: Battle, u: Unit, def: AbilityDef): Unit[] {
   switch (def.id) {
     case 'sealDarkness': case 'sendToDarkWorld': return foesOf(b, u).filter((e) => !e.hidden && unitDist(u, e) <= 3);
-    case 'veranPossession': return foesOf(b, u).filter((e) => !e.hidden && !e.isBoss && !e.isCommander && unitDist(u, e) <= 3);
+    case 'veranPossession': return foesOf(b, u).filter((e) => !e.hidden && !e.isBoss && !e.isCommander && !divinePresence(e) && unitDist(u, e) <= 3);
     case 'actionReset': return alliesOf(b, u).filter((a) => a.acted && unitDist(u, a) <= 3 && !a.isBoss);
     case 'magneticPull': return foesOf(b, u).filter((e) => !e.hidden && unitDist(u, e) <= 4 && (unitTags(e).includes('armored') || unitTags(e).includes('metal') || unitTags(e).includes('stone') || e.race === 'construct'
       || ['sword', 'lance', 'axe', 'hammer'].includes(WEAPONS[e.weapons[0]]?.type ?? '')));

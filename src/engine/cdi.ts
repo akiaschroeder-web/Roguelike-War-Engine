@@ -8,6 +8,7 @@ import { CDI_AIM, CDI_ENEMY_CASTS, CDI_SACRED, CDI_SUMMONS, CDI_SWORD_BEAMS, FAC
 import { DIC_AIM, DIC_ENEMY_CASTS, DIC_FAIRY, DIC_MUSIC, DIC_SUMMONS, DIC_SWORD_BEAMS, LINKS } from '../content/dic';
 import { ignite } from './field';
 import { anchorCost, footDist, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { divinePresence } from './divine';
 import { sharesTile } from './micro';
 import { RNG } from './rng';
 import { INF } from './rules';
@@ -306,7 +307,7 @@ export function cdOnKill(b: Battle, by: Unit, victim: Unit) {
 
 /** Ganon's Pit: a smaller unit of the player's army he would defeat goes into the Pit instead. */
 export function cdSaveFromDeath(b: Battle, target: Unit, by?: Unit): { line: string; heal: number } | null {
-  if (!by || !b.cdi || !has(by, 'thePit') || by.team !== 'enemy' || target.team !== 'player' || target.size >= by.size || target.summoned) return null;
+  if (!by || !b.cdi || !has(by, 'thePit') || by.team !== 'enemy' || target.team !== 'player' || target.size >= by.size || target.summoned || divinePresence(target)) return null;
   target.cdPitPending = true;
   return { line: `${by.name} laughs: "You will be my prisoner — in the Pit!"`, heal: 0 };
 }
@@ -432,6 +433,7 @@ export function cdTargets(b: Battle, u: Unit, def: AbilityDef): Unit[] {
   const inR = (x: Unit) => { const d = unitDist(u, x); return d >= lo && d <= hi; };
   if (aim.target === 'foe') {
     let list = foesOf(b, u).filter((e) => inR(e) && !e.hidden);
+    if (def.id === 'thePitCDI' || def.id === 'swallowCDI') list = list.filter((e) => !divinePresence(e));
     if (def.id === 'thePitCDI') list = list.filter((e) => !e.isBoss && !e.isCommander && e.size < u.size && e.hp <= e.stats.hp / 2);
     if (def.id === 'swallowCDI') list = list.filter((e) => !e.isBoss && !e.isCommander && e.size === 1 && e.hp <= e.stats.hp / 3);
     if (def.id === 'acrobaticStrike') list = list.filter((e) => e.size === 1 && u.size === 1);
