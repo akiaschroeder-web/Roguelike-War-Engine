@@ -34,7 +34,7 @@ export const TEMPLATES: UnitTemplate[] = [
     stats: st(32, 5, 30, 17, 12, 9, 27, 5, 6, 6, 20, 75), weapons: ['wizzrosOrb'], skill: 'cursedRing',
     abilities: ['darkOrbHW', 'phantomHand', 'possessionHW', 'soulDrain', 'darkEnergyCyclone'],
     bio: 'A ring that drank the soul of the sorcerer who wore it, now wearing a body of robes and spite. It giggles. It feeds on magic. It would very much like to be in charge.' }),
-  u({ id: 'dragonVolga', name: 'Volga, Dragon Form', title: 'Fire Dragon', race: 'fireDragon', classId: 'fireDragonHW', size: 4, home: 'valleyOfSeersHW', glyph: 'DV', rare: true,
+  u({ id: 'dragonVolga', name: 'Volga, Dragon Form', title: 'Fire Dragon', race: 'fireDragon', classId: 'fireDragonHW', size: 4, home: 'valleyOfSeersHW', glyph: 'DV', rare: true, formOf: 'volga',
     stats: st(115, 36, 30, 19, 15, 30, 25, 8, 40, 8, 60, 70), weapons: ['dragonVolgaFangs', 'dragonVolgaFire'], skill: 'dragonInferno', extraSkills: ['dragonsBlood'],
     abilities: ['dragonfire', 'wingGustHW', 'crushingClaw', 'infernalDive'],
     bio: 'Volga\'s true shape: a great red dragon whose every step leaves the ground burning. He recruits on his own, and Volga can take this form in battle (Dragon Transformation).' }),

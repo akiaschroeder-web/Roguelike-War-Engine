@@ -43,13 +43,13 @@ const SOOGA = ['sooga', 'soogaBoss'];
 
 export const ABILITIES: AbilityDef[] = [
   // ── Lana ──
-  q('sorceryWall', 'Sorcery Wall', 8, 'Raise a destructible barrier of light on an open space within 3 (a fixed construct: 22 HP, 12 DEF and RES) for 4 turns.', ['lana', 'lanaBoss'], { cooldown: 1, grantedBy: { templates: ['lana', 'lanaBoss'], weapons: ['bookOfSorcery'] } }),
-  p('lightningBurstHW', 'Lightning Burst', 10, 'Electrifies surrounding enemies: every foe within 2 takes MAG + 4 lightning vs RES (Shock 30%).', ['lana', 'lanaBoss'],
+  q('sorceryWall', 'Sorcery Wall', 8, 'Raise a destructible barrier of light on an open space within 3 (a fixed construct: 22 HP, 12 DEF and RES) for 4 turns.', ['lana'], { cooldown: 1, grantedBy: { templates: ['lana'], weapons: ['bookOfSorcery'] } }),
+  p('lightningBurstHW', 'Lightning Burst', 10, 'Electrifies surrounding enemies: every foe within 2 takes MAG + 4 lightning vs RES (Shock 30%).', ['lana'],
     { target: 'foes', radius: 2, dmg: { stat: 'mag', base: 4, vs: 'res', element: 'lightning' }, status: { kind: 'shock', turns: 1, chance: 30 }, tags: ['lightning'] }, { cooldown: 2 }),
-  q('summoningGateSpell', 'Summoning Gate', 15, 'Open a gate: a monster (a Moblin, Lizalfos or Darknut) steps out next to you and fights for you for 3 turns.', ['lana', 'lanaBoss'],
-    { cooldown: 4, grantedBy: { templates: ['lana', 'lanaBoss'], weapons: ['summoningGateHW'] } }),
-  q('dekuSpear', 'Deku Spear', 6, 'Grow an offensive plant construct on an open space within 3: a rooted Deku Spear (reach 1–2) that fights for you for 3 turns.', ['lana', 'lanaBoss'], { cooldown: 2 }),
-  q('shatteringMagic', 'Shattering Magic', 12, 'Detonate your barriers and plant constructs: each explodes, dealing MAG + 6 vs RES to every foe within 1 of it.', ['lana', 'lanaBoss'], { cooldown: 2 }),
+  q('summoningGateSpell', 'Summoning Gate', 15, 'Open a gate: a monster (a Moblin, Lizalfos or Darknut) steps out next to you and fights for you for 3 turns.', ['lana'],
+    { cooldown: 4, grantedBy: { templates: ['lana'], weapons: ['summoningGateHW'] } }),
+  q('dekuSpear', 'Deku Spear', 6, 'Grow an offensive plant construct on an open space within 3: a rooted Deku Spear (reach 1–2) that fights for you for 3 turns.', ['lana'], { cooldown: 2 }),
+  q('shatteringMagic', 'Shattering Magic', 12, 'Detonate your barriers and plant constructs: each explodes, dealing MAG + 6 vs RES to every foe within 1 of it.', ['lana'], { cooldown: 2 }),
   // ── Cia ──
   p('darkScepter', 'Dark Scepter', 6, 'A bolt of darkness at a foe within 3 (MAG + 3 dark vs RES).', ['cia', 'ciaBoss'], { target: 'foe', range: [1, 3], dmg: { stat: 'mag', base: 3, vs: 'res', element: 'dark' } }),
   q('shadowHeroSummoning', 'Shadow Hero Summoning', 18, 'A shadow reflection of a foe within 5 rises beside you and fights for you for 3 turns (70% of its strength).', ['cia', 'ciaBoss'], { cooldown: 4 }),

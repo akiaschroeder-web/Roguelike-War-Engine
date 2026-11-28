@@ -14,12 +14,13 @@ import { SUPPORT_REGISTRY_FOURSWORDS } from './registryFourSwords';
 import { SUPPORT_REGISTRY_LORULE } from './registryLorule';
 import { SUPPORT_REGISTRY_ECHOES } from './registryEchoes';
 import { SUPPORT_REGISTRY_TRIFORCE } from './registryTriforce';
+import { SUPPORT_REGISTRY_WARRIORS } from './registryWarriors';
 import { CONVOS as EXAMPLES } from './convos/examples';
 import { WRITTEN } from './written';
 
 export type { SupportPairDef };
 /** Every registered pairing, all packs. */
-export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE];
+export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS];
 
 export type SupportLine = ['a' | 'b' | 'n', string];
 export type SupportRankKey = 'C' | 'B' | 'A' | 'S';
@@ -49,6 +50,8 @@ export const SUPPORT_CANON: Record<string, string> = {
   vaatiWindMage: 'vaatiHylian',
   nayruPossessed: 'nayru', onoxDragon: 'onox', veranFairy: 'veran', veranTurtle: 'veran', veranSpider: 'veran', veranBee: 'veran',
   lightDragon: 'zeldaWild', demonDragon: 'ganondorfWild', darkBeastGanonWild: 'calamityGanon', mineruConstruct: 'mineru',
+  // Hyrule Warriors & Cadence of Hyrule: Dragon Volga is Volga's other shape; the villains' boss forms
+  dragonVolga: 'volga', ciaBoss: 'cia', volgaBoss: 'volga', wizzroBoss: 'wizzro', astorBoss: 'astor', harbingerGanonBoss: 'harbingerGanon', octavoBoss: 'octavo',
 };
 export const canonOf = (id: string) => SUPPORT_CANON[id] ?? id;
 export const pairKey = (a: string, b: string) => { const x = canonOf(a), y = canonOf(b); return x < y ? `${x}|${y}` : `${y}|${x}`; };
@@ -204,6 +207,17 @@ export const GROUP_SUPPORTS: GroupSupport[] = [
   { id: 'multicoloredCourage', name: 'Multicolored Courage', members: ['linkALBW', 'blueHero', 'redHero', 'greenLink', 'redLink', 'blueLink', 'purpleLink'], text: 'Cooperative commands (Totem actions) cost 25% less CP.' },
   { id: 'mastersOfTransformation', name: 'Masters of Transformation', members: ['ladyMaud', 'yuga', 'veran'], text: 'Negative magical transformations they inflict (Fashion Curse, Grand Curse, curses) last 1 turn longer.' },
   { id: 'demonKings', name: 'The Demon Kings', members: ['demise', 'ganondorf', 'ganondorfWW', 'ganondorfTP', 'ganondorfWild'], text: 'Dark damage +25%.' },
+  // Hyrule Warriors & Cadence of Hyrule (docs/warriors-cadence-pack.md section 7; effects in engine/warriors.ts)
+  { id: 'twoHalves', name: 'Two Halves', members: ['lana', 'cia'], text: '+5 MAG and RES.' },
+  { id: 'armyOfDarkness', name: 'Army of Darkness', members: ['cia', 'volga', 'wizzro'], text: 'Dark and fire damage +25%.' },
+  { id: 'futureRestored', name: 'Future Restored', members: ['terrako', 'zeldaWild', 'heroOfTheWild'], text: 'Temporal and sacred abilities cost 25% less MP.' },
+  { id: 'gloryToTheYiga', name: 'Glory to the Yiga', members: ['sooga', 'kohga'], text: 'Counterattacks deal 25% more; Yiga Teleport reaches 2 spaces further.' },
+  { id: 'prophecyOfCalamity', name: 'Prophecy of Calamity', members: ['astor', 'harbingerGanon', 'calamityGanonManifested'], text: 'More Malice made and absorbed: Astor gains an extra charge per defeat, and Manifested Ganon heals and strengthens twice as much from Malice ground.' },
+  { id: 'wanderingCompanions', name: 'Wandering Companions', members: ['calamo', 'knightConstruct'], text: '+1 MOV, and Calamo keeps a used fruit half the time.' },
+  { id: 'ancientSagesHW', name: 'The Ancient Sages', members: ['rauruZonai', 'mineru', 'raphica', 'agraston', 'qia', 'ardi'], text: 'Elemental abilities (fire, water, lightning, ice, wind) deal 30% more.' },
+  { id: 'corruptedMachines', name: 'Corrupted Machines', members: ['forbiddenConstruct', 'seizedConstruct', 'harbingerGanon'], text: '+4 DEF and RES; half Gloom.' },
+  { id: 'grandEnsemble', name: 'Grand Ensemble', members: ['cadence', 'octavo', 'frederick'], text: 'Music abilities cost 25% less MP.' },
+  { id: 'masterfulMusicians', name: 'Masterful Musicians', members: ['octavo', 'sharp', 'flat', 'fado'], text: 'Music effects reach 1 space further and last a turn longer (the Golden Lute\'s aura, Enchanted Performance, Rhythmic Summoning).' },
 ];
 
 /** The registered conversation set for a pair (form-specific when `form` is given). */

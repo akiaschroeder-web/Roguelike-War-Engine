@@ -150,6 +150,21 @@ PACKS = {
         'Veran': 'veran', 'Twinrova': 'koume', 'Blizzagia': 'blizzagia', 'Volvagia': 'volvagia', 'Stalchampion': 'stalchampion', 'Stalmaster': 'stalmaster',
         'Margoma': 'margoma', 'Margomill': 'margomill',
     }),
+    'warriors': dict(doc='docs/warriors-cadence-pack.md', start='## 7. Supports', end='### Groups', suffix='Warriors', game='warriors',
+        # Volga × Dragon Volga is "shared": a form, not a pair (SUPPORT_CANON). Deku Link is Termina Link's form.
+        skip={'Morshu'}, forms={'dekuLink': 'terminaLink'}, names={
+        'Lana': 'lana', 'Cia': 'cia', 'Linkle': 'linkle', 'Volga': 'volga', 'Wizzro': 'wizzro', 'Dragon Volga': 'volga', 'Terrako': 'terrako', 'Sooga': 'sooga',
+        'Astor': 'astor', 'Harbinger Ganon': 'harbingerGanon', 'Manifested Ganon': 'calamityGanonManifested', 'Calamo': 'calamo', 'Knight Construct': 'knightConstruct',
+        'Forbidden Construct': 'forbiddenConstruct', 'Raphica': 'raphica', 'Agraston': 'agraston', 'Qia': 'qia', 'Ardi': 'ardi', 'Cadence': 'cadence', 'Octavo': 'octavo',
+        'Yves': 'yves', 'Frederick': 'frederick', 'NecroDancer Ganon': 'necrodancer',
+        'Nayru': 'nayru', 'Zelda (EoW)': 'zeldaEoW', 'Tri': 'tri', 'Veran': 'veran', 'Yuga': 'yuga', 'Ganondorf (OoT)': 'ganondorf', 'Hero of Time': 'link',
+        'Hero of Twilight': 'heroOfTwilight', 'Tetra': 'tetra', 'Volvagia': 'volvagia', 'Darunia': 'darunia', 'Agahnim': 'agahnim', 'Zant': 'zant',
+        'Wild Zelda': 'zeldaWild', 'Robbie': 'robbie', 'Mineru': 'mineru', 'Master Kohga': 'kohga', 'Impa (Wild)': 'impaWild', 'Garo Master': 'garoMaster',
+        'Ganondorf (Wild)': 'ganondorfWild', 'Ghirahim': 'ghirahim', 'Makar': 'makar', 'Hestu': 'hestu', 'Fi': 'fi', 'Wild Link': 'heroOfTheWild', 'Revali': 'revali',
+        'Tulin': 'tulin', 'Daruk': 'daruk', 'Mipha': 'mipha', 'Sidon': 'sidon', 'Urbosa': 'urbosa', 'Riju': 'riju', 'Seized Construct': 'seizedConstruct',
+        'Hero of Legend': 'heroOfLegend', 'Hero of Spirits': 'heroOfSpirits', 'Sharp': 'sharp', 'Flat': 'flat', 'Fado': 'fado', 'Deku Link': 'dekuLink',
+        'Ravio': 'ravio', 'Beedle': 'beedle', 'Tingle': 'tingle', 'Skull Kid': 'skullKid',
+    }),
 }
 SKIP = {'Epona', 'Four Giants', 'OOT Potion Shopkeeper', 'OoT Potion Shopkeeper', 'Cubus Sisters',
         # Four Swords: rows the pack entry expands into concrete pairs
@@ -159,6 +174,7 @@ CANON = {'ghirahimTrue': 'ghirahim', 'imprisonedArmed': 'imprisoned', 'imprisone
 FORMS = {'kingOfRedLions': 'kingDaphnes', 'lightDragon': 'zeldaWild'}
 
 pack = PACKS[sys.argv[1]]
+FORMS.update(pack.get('forms', {}))
 DOC = (ROOT / pack['doc']).read_text()
 body = DOC[DOC.index(pack['start']):DOC.index(pack['end'])] + '\n' + pack.get('extra', '')
 names = {**COMMON, **SS_GLOBAL, **pack['names']}

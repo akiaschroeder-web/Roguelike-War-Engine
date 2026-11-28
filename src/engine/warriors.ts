@@ -115,7 +115,9 @@ function summonHp(b: Battle, owner: Unit, kind: Unit['hwKind']): number {
 
 function place(b: Battle, c: Unit, near: Unit, reach = 3, at?: Pos): boolean {
   const spots = at ? [at] : Array.from({ length: reach }, (_, i) => tilesInRange(b, near, i + 1, i + 1, near.size)).flat();
-  const spot = spots.find((p) => anchorCost(b, c, p.x, p.y) < INF && footprint(p.x, p.y, c.size).every((f) => inBounds(b, f.x, f.y) && !unitAt(b, f.x, f.y)));
+  // Rooted constructs (Sorcery Walls, Deku Spears) can't walk anywhere: they stand wherever their summoner could.
+  const probe = moveTypeOf(c) === 'fixed' ? ({ ...near, size: c.size, mounted: false } as Unit) : c;
+  const spot = spots.find((p) => anchorCost(b, probe, p.x, p.y) < INF && footprint(p.x, p.y, c.size).every((f) => inBounds(b, f.x, f.y) && !unitAt(b, f.x, f.y)));
   if (!spot) return false;
   c.x = spot.x; c.y = spot.y;
   return true;
