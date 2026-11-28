@@ -592,7 +592,9 @@ function treasureRewards(run: Run, rng: RNG, better = false): Reward[] {
     ...Object.values(WEAPONS).filter((w) => rar.includes(w.rarity) && w.type !== 'natural' && !owned.has(w.id) && w.id !== 'fairyLight').map((w) => ({ kind: 'weapon' as const, id: w.id })),
     ...Object.keys(PERMANENT_ITEMS).map((id) => ({ kind: 'permanent' as const, id })),
   ];
-  return rng.shuffle(pool).slice(0, (run.bonus === 'extraTreasure' ? 4 : 3) + (better ? 1 : 0));
+  // Linkle's Compass (Hyrule Warriors): one more reward in every chest.
+  const compass = ownedGear(run).has('linklesCompass') ? 1 : 0;
+  return rng.shuffle(pool).slice(0, (run.bonus === 'extraTreasure' ? 4 : 3) + (better ? 1 : 0) + compass);
 }
 
 export interface BattleSummary {
@@ -1612,6 +1614,7 @@ export function merchantDiscount(run: Run): number {
   if (['beedle', 'malo', 'maskSalesman'].every((t) => run.roster.some((u) => u.templateId === t))) d += 10;
   if (run.questItems?.includes('maloMartCastle')) d += 5;
   if (run.roster.some((u) => u.skills.includes('secretMerchandise'))) d += 15; // the Original Hyrule Merchant
+  if (run.roster.some((u) => u.skills.includes('singingShopkeeper'))) d += 10; // Frederick (Cadence of Hyrule)
   return Math.min(40, d);
 }
 
