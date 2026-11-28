@@ -1602,3 +1602,5 @@ A proper final celebration of the entire project.
 - Charizard + Mega Charizard X received.
 - Never sent: Luma, Blue/White/Purple Pikmin (asked the user).
 - Build only once all art is in (standing rule).
+
+- Master Core art (user confirmed): masterCore.png = Master Core (dark blob with blue eye and yellow blade), masterGiant, masterBeast (jawed quadruped), masterEdges, masterFortress.webp (jawed swarm head), masterCoreHeart.webp = the exposed heart/nucleus (orb), used as its final-phase or alt art. Master Shadow copies the unit it mirrors and has no art of its own.
