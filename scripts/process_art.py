@@ -986,6 +986,26 @@ ENTRIES = {
     "frostare": ("frostare.png", (0.50, 0.55, 0.40)),
     "arrghusFSA": ("arrghusFSA.png", (0.50, 0.55, 0.80)),
     "phantomGanonFSA": ("phantomGanonFSA.png", (0.50, 0.44, 0.75)),
+    # The CD-i mini pack and the DiC micro pack (scripts/prep_cdi_art.py)
+    "linkCDI": ("linkCDI.png", (0.560, 0.260, 0.34)),
+    "zeldaCDI": ("zeldaCDI.png", (0.580, 0.280, 0.50)),
+    "kingHarkinian": ("kingHarkinian.png", (0.430, 0.300, 0.38)),
+    "morshu": ("morshu.png", (0.480, 0.300, 0.45)),
+    "gwonam": ("gwonam.png", (0.520, 0.160, 0.45)),
+    "impaCDI": ("impaCDI.png", (0.380, 0.150, 0.45)),
+    "dukeOnkled": ("dukeOnkled.png", (0.300, 0.300, 0.35)),
+    "ganonCDI": ("ganonCDI.png", (0.650, 0.130, 0.28)),
+    "glutko": ("glutko.png", (0.550, 0.300, 0.50)),
+    "goronu": ("goronu.png", (0.420, 0.300, 0.35)),
+    "militron": ("militron.png", (0.330, 0.180, 0.32)),
+    "hectan": ("hectan.png", (0.250, 0.320, 0.35)),
+    "omfak": ("omfak.png", (0.530, 0.110, 0.30)),
+    "linkDiC": ("linkDiC.png", (0.700, 0.180, 0.32)),
+    "zeldaDiC": ("zeldaDiC.png", (0.270, 0.320, 0.27)),
+    "spryte": ("spryte.png", (0.780, 0.300, 0.40)),
+    "ganonDiC": ("ganonDiC.png", (0.400, 0.340, 0.30)),
+    "sing": ("sing.png", (0.500, 0.360, 0.38)),
+    "harkinianDiC": ("harkinianDiC.png", (0.500, 0.400, 0.40)),
 }
 
 
