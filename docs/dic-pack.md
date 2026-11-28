@@ -109,4 +109,4 @@ Groups:
 ## Art (art_sources/dic/)
 - linkDiC.jpg, zeldaDiC.png, spryte.webp, ganonDiC.jpg, sing.webp: Sing is the black-haired princess.
 - These are TV screen captures with full painted backgrounds, not cut-outs. Cut each character out cleanly with Pillow and NumPy (rembg is not allowed). Mask from colour and edges, with hand-tuned polygons where needed, as was done for earlier screenshots. If a clean cut-out isn't possible, keep the scene but crop tightly and vignette it, and say so.
-- No art came for the alternate animated King Harkinian.
+- harkinianDiC_alt.webp: the animated King Harkinian, an alt art for `kingHarkinian` (screenshot with a background; cut out the same way).
