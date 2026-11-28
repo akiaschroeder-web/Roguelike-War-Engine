@@ -1590,4 +1590,5 @@ A proper final celebration of the entire project.
 ## Build notes (assistant)
 - Areas in this pack are reachable only through rare Wormhole spaces (user instruction, given with the spec).
 - Art batch 1 (13 images) is in art_sources/smash: mario, luigi, peach, daisy, rosalina, drMario, bowser, yoshi, piranhaPlant, bowserJr, kingKRool, diddyKong, donkeyKong.
+- Art batch 2 (14): samus, darkSamus, zeroSuitSamus, kirby, ridley, metaKnight, kingDedede, fox, pikachu, wolf, falco, mewtwo, pichu, jigglypuff.
 - Build only once all art is in (standing rule).
