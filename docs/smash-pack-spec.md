@@ -1599,5 +1599,6 @@ A proper final celebration of the entire project.
 - Master Shadow needs no art: it shows the copied unit with a dark tint.
 - Final batch (3): masterSwarm_final (jawed swarm head; which Master form is it? asked the user), galeem, dharkon.
 - Wario art received (wario.png).
-- Never sent: Charizard, Mega Charizard X, Luma, Blue/White/Purple Pikmin (asked the user).
+- Charizard + Mega Charizard X received.
+- Never sent: Luma, Blue/White/Purple Pikmin (asked the user).
 - Build only once all art is in (standing rule).
