@@ -3,11 +3,13 @@ import { ABILITIES, ART_VARIANTS, BOSSES, COMMANDERS, ENEMIES, EVENTS, GEAR, ITE
 import { CDI_ESCORTS, CDI_IDS, CDI_ROUTE, CDI_ROUTE_BOSSES } from '../src/content/cdi';
 import { DIC_IDS } from '../src/content/dic';
 import { GROUP_SUPPORTS, SUPPORT_REGISTRY, pairDef } from '../src/content/supports';
-import { castAbility, unusableReason } from '../src/engine/abilities';
+import { abilityTargets, abilityTiles, castAbility, enemyAutoTransform, knownAbilities, needsTarget, needsTile, unusableReason } from '../src/engine/abilities';
+import { planAction } from '../src/engine/ai';
+import { checkResult, createBattle, moveUnit } from '../src/engine/battle';
 import { startPhase } from '../src/engine/battle';
 import { cdAfterCombat, cdAfterHit, cdMods, cdMultiplier, cdOnKill, cdOnMiss, cdOnStrike, cdSaveFromDeath, cdState, cdiBeforeFinish, useCdiItem } from '../src/engine/cdi';
 import { cdiAfterBattle, cdiCampOptions, cdiOf, cdiRegionOptions, doCdiCamp, morshuPrice } from '../src/engine/cdiRun';
-import { forecast } from '../src/engine/combat';
+import { forecast, resolveCombat } from '../src/engine/combat';
 import { useItem } from '../src/engine/items';
 import { RNG } from '../src/engine/rng';
 import { merchantDiscount, newRun, TOUR_NAMES, TOUR_ORDER } from '../src/engine/run';
@@ -298,6 +300,59 @@ describe('DiC kits', () => {
     b.bonus = 'princessArchery';
     expect(cdMods(b, link, link, e, true).hit).toBeGreaterThanOrEqual(15);
     expect(forecast(b, link, link, e).attacker.canAttack).toBe(true);
+  });
+});
+
+describe('Every kit in play', () => {
+  it('every CD-i and DiC ability can be cast where it is usable', () => {
+    for (const id of [...CDI_UNITS, ...DIC_UNITS, 'goronuBoss', 'hectanBoss', 'onkledBoss']) {
+      const b = field(14, 10);
+      const u = BOSSES[id] && !TEMPLATES[id] ? place(b, makeEnemy(BOSSES[id], b.world, 6, id, rng()), 5, 4) : place(b, hero(id, id, 8), 5, 4);
+      u.team = 'player';
+      u.pack = [{ id: 'bomb', uses: 2 }, { id: 'redPotion', uses: 1 }];
+      const ally = place(b, hero('hyruleSoldier', 'al'), 4, 4);
+      ally.acted = true;
+      place(b, hero('stalfos', 'sk'), 4, 5);
+      const e1 = place(b, foe('moblin', 'e1'), 5 + u.size, 4, 'enemy');
+      place(b, foe('keese', 'e2'), 9, 7, 'enemy');
+      e1.hp = 4;
+      for (const def of knownAbilities(u)) {
+        u.mp = u.stats.mp; u.sta = u.stats.sta; u.cooldowns = {}; u.usedAbilities = []; u.cdIllusionUsed = true;
+        if (unusableReason(b, u, def)) continue;
+        const t = needsTarget(def) ? abilityTargets(b, u, def)[0] : undefined;
+        const at = needsTile(def) ? abilityTiles(b, u, def)[0] : undefined;
+        expect(() => castAbility(b, u, def.id, rng(), t?.uid, at), `${id}: ${def.id}`).not.toThrow();
+      }
+    }
+  });
+
+  it('battles in every CD-i region set up and play a few rounds (villains casting) without errors', () => {
+    for (const [i, world] of CDI_ROUTE.entries()) {
+      for (const nodeType of ['battle', 'boss'] as const) {
+        const roster = ['linkCDI', 'zeldaCDI', 'morshu', 'spryte', 'linkDiC'].map((id, k) => makeHero(id, `p${k}`, 6, rng(i + k)));
+        const boss = nodeType === 'boss' ? BOSSES[CDI_ROUTE_BOSSES[world][0]] : undefined;
+        const b = createBattle({ world, nodeType, depth: 4 + i, roster, seed: 100 + i, healMult: 1, boss } as never);
+        expect(b.units.some((u) => u.team === 'enemy'), world).toBe(true);
+        const r = rng(i);
+        for (let turn = 0; turn < 3 && !checkResult(b); turn++) {
+          for (const team of ['player', 'enemy'] as const) {
+            startPhase(b, team);
+            for (const u of b.units.filter((x) => x.team === team)) {
+              if (!b.units.includes(u) || u.acted) continue;
+              if (team === 'enemy' && enemyAutoTransform(b, u, r)) { u.acted = true; continue; }
+              const plan = planAction(b, u);
+              moveUnit(u, plan.dest.x, plan.dest.y, plan.path.length - 1);
+              const t = plan.action && b.units.find((x) => x.uid === plan.action!.target);
+              if (t && plan.action!.type === 'attack') resolveCombat(b, u, t, r, plan.action!.weaponId);
+              u.acted = true;
+              if (checkResult(b)) break;
+            }
+          }
+          b.turn++;
+        }
+        cdiBeforeFinish(b);
+      }
+    }
   });
 });
 

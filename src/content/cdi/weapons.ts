@@ -37,10 +37,10 @@ export const WEAPONS: WeaponDef[] = [
   w('boneStaffBoss', 'Bone Wand', 'magic', 'rare', 8, 85, 0, 3, 1, 2, sig({ element: 'dark', desc: 'A lesser wand of bone, carried by Koridai\'s necromancers.' })),
   w('phantomBoltCDI', 'Phantom Bolt', 'magic', 'rare', 8, 85, 0, 2, 1, 2, sig({ element: 'dark', desc: 'A bolt of illusion, thrown by Ganon\'s magicians.' })),
   // ── Natural weapons ──
-  nat('darkEnergyBolt', 'Dark Energy', 10, 85, 0, 1, 3, { magicContact: true, element: 'dark' }),
-  nat('ganonCDIClaws', 'Demon Claws', 12, 80, 5, 1, 1),
+  nat('darkEnergyBolt', 'Dark Energy', 6, 85, 0, 1, 3, { magicContact: true, element: 'dark' }),
+  nat('ganonCDIClaws', 'Demon Claws', 8, 80, 5, 1, 1),
   nat('glutkoMaw', 'Gaping Maw', 8, 80, 5, 1, 1),
   nat('militronsBlade', 'Burning Blade', 10, 85, 5, 1, 1, { element: 'fire' }),
-  nat('omfaksClaws', 'Wolf Claws', 10, 85, 10, 1, 1),
+  nat('omfaksClaws', 'Wolf Claws', 7, 85, 10, 1, 1),
   nat('omfaksBolt', 'Shrine Bolt', 8, 85, 0, 2, 3, { magicContact: true, element: 'light' }),
 ];

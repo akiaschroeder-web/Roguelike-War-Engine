@@ -105,7 +105,7 @@ export const ABILITIES: AbilityDef[] = [
   p('curseCDI', 'Curse', 8, 'Curse a foe within 3 (Cursed for 3 turns).', GORONU, { target: 'foe', range: [1, 3], status: { kind: 'curse', turns: 3 } }, { cooldown: 2 }),
   // ── Militron ──
   q('armoredChargeCDI', 'Armored Charge', 0, 'Charge to an open space 2–3 away: every foe next to where you land takes STR + 4 and is knocked back.', ['militron'], { ...sta(10), cooldown: 3 }),
-  p('heavyStrike', 'Heavy Strike', 0, 'A crushing blow on an adjacent foe (weapon + STR + 5).', ['militron'], { target: 'foe', range: [1, 1], dmg: { stat: 'str', base: 5, weapon: true } }, { ...sta(8), cooldown: 2 }),
+  p('heavyStrike', 'Heavy Strike', 0, 'A crushing blow on an adjacent foe (STR + 6 vs DEF).', ['militron'], { target: 'foe', range: [1, 1], dmg: { stat: 'str', base: 6 } }, { ...sta(8), cooldown: 2 }),
   p('burningBlade', 'Burning Blade', 0, 'A flaming cut on an adjacent foe (STR + 4 fire; Burn 40%).', ['militron'],
     { target: 'foe', range: [1, 1], dmg: { stat: 'str', base: 4, element: 'fire' }, status: { kind: 'burn', turns: 2, chance: 40 }, tags: ['fire'] }, { ...sta(6), cooldown: 1 }),
   p('ironDefense', 'Iron Defense', 0, '+6 DEF and +3 RES for 2 turns.', ['militron'], { target: 'self', buff: { id: 'ironDefense', name: 'Iron Defense', turns: 2, stats: { def: 6, res: 3 } } }, { ...sta(6), cooldown: 3 }),

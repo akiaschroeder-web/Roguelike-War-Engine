@@ -39,10 +39,11 @@ export const BOSSES: BossDef[] = [
     quote: '"Welcome to my lair. Ha ha ha ha! You will be my prisoner — in the Pit!"', drops: ['ganonsDarkRobes', 'bookOfKoridai'] }),
 ];
 
-/** Each region's final boss, in route order (the Koridai and Tolemac bosses are the DiC series' returning monsters). */
+/** Each region's final boss, in route order (Koridai's is the DiC series' returning Aquamentus; Tolemac's is Manhandla — the
+ *  DiC Gleeok waits in Tolemac's elite pool, as a route boss it killed commanders in one exchange). */
 export const ROUTE_BOSSES: Record<string, string[]> = {
   koridaiCDI: ['aquamentus'], goronuCDI: ['goronuBoss'], glutkoCDI: ['glutko'], militronCDI: ['militron'], gamelonCDI: ['ganonDiC'], dodomaiCDI: ['onkledBoss'],
-  tolemacCDI: ['gleeokFlame'], shrineOfStrengthCDI: ['omfak'], ganonsLairCDI: ['ganonCDI'],
+  tolemacCDI: ['manhandla'], shrineOfStrengthCDI: ['omfak'], ganonsLairCDI: ['ganonCDI'],
 };
 /** Route bosses' escorts (Hectan stands with Ganon in his Lair: user-approved). */
 export const ESCORTS: Record<string, string[]> = {

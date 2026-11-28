@@ -98,7 +98,8 @@ export function cdiBattleSetup(run: Run, b: Battle, rng: RNG) {
   const main = b.units.find((u) => u.isBoss && u.team === 'enemy');
   if (!main) return;
   const i = CDI_ROUTE.indexOf(b.world);
-  const f = i === 0 ? 0.7 : i === 1 ? 0.8 : i === 2 ? 0.85 : i === 3 ? 0.9 : i === 4 ? 0.9 : 1;
+  // Route bosses fight below full strength early on, and wherever a boss would otherwise kill a commander in one exchange.
+  const f = [0.7, 0.8, 0.85, 0.9, 0.9, 1, 1, 0.9, 0.8][i] ?? 1;
   if (f < 1) soften(main, f);
   if (b.world === 'ganonsLairCDI' && celestialSigns(run) >= 7) { soften(main, 0.85); b.log.push('The seven Celestial Signs blaze: Ganon is weakened!'); }
   for (const id of CDI_ESCORTS[main.bossId ?? ''] ?? []) {
