@@ -23,6 +23,7 @@ import { hwAbilityBoost, hwGloomMult } from './warriors';
 import { cdAbilityBoost } from './cdi';
 import { gdAbilityBoost, gdAbilityHit } from './gods';
 import { tgAbilityBoost } from './tingle';
+import { smAbilityBoost, smOnAbilityHit, smOnKill, smOnStrike } from './smash';
 import type { AbilityDef, Battle, Element, Pos, StatusKind, Terrain, Unit, WeaponDef } from './types';
 
 declare module './types' {
@@ -1234,7 +1235,8 @@ export function wildTiles(b: Battle, u: Unit, def: AbilityDef): Pos[] {
     case 'deployTroops': { const c = u.cargo?.[0]; if (c) for (const p of tilesInRange(b, u, 1, 1, u.size)) if (free(b, c, p.x, p.y)) out.push(p); break; }
     case 'autobuild': for (const p of tilesInRange(b, u, 1, 1, u.size)) if (tileAt(b, p.x, p.y) === 'plain' && !unitAt(b, p.x, p.y)) out.push(p); break;
     case 'rockBreaker': case 'mineOre': for (const p of tilesInRange(b, u, 1, 1, u.size)) if (['cracked', 'oreDeposit', 'rareOre', 'luminousOre', 'zonaiteDeposit', 'explosiveBarrel', ...(def.id === 'rockBreaker' ? ['wall', 'iceBlock'] : [])].includes(tileAt(b, p.x, p.y) ?? '')) out.push(p); break;
-    default: for (const p of inRange) out.push(p);
+    // A tile ability that moves its user needs an open space to land on.
+    default: for (const p of inRange) if (!s.move || free(b, u, p.x, p.y)) out.push(p);
   }
   return out;
 }
@@ -1341,7 +1343,7 @@ function abilityBoost(b: Battle, u: Unit, def: AbilityDef): number {
   if (tags.includes('wind') && hasTrait(u, 'secret:wind')) m *= 1.25;
   if (sacred && hasTrait(u, 'secret:light')) m *= 1.25;
   if (tags.includes('gloom') && hasTrait(u, 'secret:dark')) m *= 1.25;
-  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def) * gdAbilityBoost(b, u, def) * tgAbilityBoost(b, u, def);
+  return m * hwAbilityBoost(b, u, def) * cdAbilityBoost(b, u, def) * gdAbilityBoost(b, u, def) * tgAbilityBoost(b, u, def) * smAbilityBoost(b, u, def);
 }
 
 export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?: Unit, at?: Pos): WildOutcome | null {
@@ -1357,16 +1359,18 @@ export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?:
     if (e.buffs.some((x) => x.barrier)) dmg = 0;
     if (dmg > 0) { const os = wildOnStrike(b, u, e, dmg, w, rng); dmg = os.dmg; if (os.line) out.lines.push(os.line); }
     if (dmg > 0) { const gh = gdAbilityHit(b, u, e, dmg, def); dmg = gh.dmg; if (gh.line) out.lines.push(gh.line); }
+    if (dmg > 0) { const so = smOnStrike(b, u, e, dmg, s.dmg?.vs === 'res'); dmg = so.dmg; if (so.line) out.lines.push(so.line); }
     if (dmg >= e.hp && e.hp > 0) { const sv = wildSaveFromDeath(b, e, u) ?? lgSaveFromDeath(b, e); if (sv) { dmg = e.hp - 1; out.lines.push(sv.line); e.hp -= dmg; e.hp = Math.min(e.stats.hp, e.hp + sv.heal); dmg = -1; } }
     if (dmg >= 0) e.hp -= dmg;
     const killed = e.hp <= 0;
     const statuses: StatusKind[] = [];
     if (!killed && status && rng.chance(status.chance ?? 100)) { addStatus(e, status.kind, status.turns); statuses.push(status.kind); }
     out.hits.push({ uid: e.uid, dmg: Math.max(0, dmg), hp: e.hp, killed, statuses });
-    if (dmg > 0) { e.lastHitBy = u.uid; if (e.team === 'player') st.alliesHurt++; }
+    if (dmg > 0) { e.lastHitBy = u.uid; if (e.team === 'player') st.alliesHurt++; out.lines.push(...smOnAbilityHit(b, u, e, dmg)); }
     if (killed) {
       u.kills++;
       wildOnKill(b, u, e, rng);
+      smOnKill(b, u, e);
       b.units = b.units.filter((x) => x !== e);
       if (!e.summoned) b.fallen.push(e);
       b.log.push(`${u.name} defeated ${e.name}.`);

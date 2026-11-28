@@ -18,6 +18,7 @@ import { SUPPORT_REGISTRY_WARRIORS } from './registryWarriors';
 import { SUPPORT_REGISTRY_CDI } from './registryCdi';
 import { SUPPORT_REGISTRY_GODS } from './registryGods';
 import { SUPPORT_REGISTRY_TINGLE } from './registryTingle';
+import { SUPPORT_REGISTRY_SMASH } from './registrySmash';
 import { CONVOS as EXAMPLES } from './convos/examples';
 import { WRITTEN } from './written';
 
@@ -29,7 +30,7 @@ const GANONDORFS_ALL = ['ganondorf', 'ganondorfWW', 'ganondorfTP', 'ganondorfWil
 
 export type { SupportPairDef };
 /** Every registered pairing, all packs. */
-export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI, ...SUPPORT_REGISTRY_GODS, ...SUPPORT_REGISTRY_TINGLE];
+export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI, ...SUPPORT_REGISTRY_GODS, ...SUPPORT_REGISTRY_TINGLE, ...SUPPORT_REGISTRY_SMASH];
 
 export type SupportLine = ['a' | 'b' | 'n', string];
 export type SupportRankKey = 'C' | 'B' | 'A' | 'S';
@@ -63,6 +64,13 @@ export const SUPPORT_CANON: Record<string, string> = {
   dragonVolga: 'volga', ciaBoss: 'cia', volgaBoss: 'volga', wizzroBoss: 'wizzro', astorBoss: 'astor', harbingerGanonBoss: 'harbingerGanon', octavoBoss: 'octavo',
   // The CD-i villains' boss forms
   goronuBoss: 'goronu', hectanBoss: 'hectan', onkledBoss: 'dukeOnkled',
+  // The Super Smash Bros. forms and boss forms
+  megaLucario: 'lucario', megaCharizardX: 'charizard', megaMewtwoY: 'mewtwo', superSonic: 'sonic', oneWingedSephiroth: 'sephiroth', devilKazuya: 'kazuya',
+  superPacMan: 'pacMan', giganticKirby: 'kirby', masterGiant: 'masterCore', masterBeast: 'masterCore', masterEdges: 'masterCore', masterShadow: 'masterCore',
+  masterFortress: 'masterCore', masterCoreHeartBoss: 'masterCore', galeemFinalBoss: 'galeem',
+  ...Object.fromEntries(['bowser', 'kingKRool', 'ridley', 'kingDedede', 'metaKnight', 'wolf', 'mewtwo', 'ike', 'chrom', 'palutena', 'ness', 'shulk', 'joker', 'sephiroth', 'simon',
+    'sonic', 'megaMan', 'steve', 'sora', 'masterHand', 'crazyHand', 'wario', 'gigaBowser', 'tabuu', 'galeem', 'dharkon'].map((id) => [`${id}Boss`, id])),
+  oneWingedSephirothBoss: 'sephiroth', masterGiantBoss: 'masterCore', masterBeastBoss: 'masterCore', masterEdgesBoss: 'masterCore', masterShadowBoss: 'masterCore', masterFortressBoss: 'masterCore',
 };
 export const canonOf = (id: string) => SUPPORT_CANON[id] ?? id;
 export const pairKey = (a: string, b: string) => { const x = canonOf(a), y = canonOf(b); return x < y ? `${x}|${y}` : `${y}|${x}`; };
@@ -265,6 +273,33 @@ export const GROUP_SUPPORTS: GroupSupport[] = [
   { id: 'scarecrowBrothers', name: 'Scarecrow Brothers', members: ['pierre', 'bonooru'], text: '+3 MAG, SKL and LCK; the Scarecrow\'s Song costs (almost) no MP; both regain 5 STA a turn.' },
   { id: 'menOfStraw', name: 'Men of Straw', members: ['pierre', 'bonooru', 'kakashi'], text: '+5 SPD and RES; projectiles deal 40% less; Restuff heals double; Straw Bundles are kept half the time.' },
   { id: 'unforgettablePerformance', name: 'Unforgettable Performance', members: ['pierre', 'bonooru', 'link'], text: 'Songs cost 25% less MP; Grappling Assistance reaches 2 further; music buffs last 1 turn longer.' },
+  // Super Smash Bros. (docs/smash-pack-spec.md section 26; effects in engine/smash.ts). Forms count as their character.
+  { id: 'superMarioBros', name: 'Super Mario Bros.', members: ['mario', 'luigi'], text: '+5 STR and SPD.' },
+  { id: 'mushroomRoyalty', name: 'Mushroom Kingdom Royalty', members: ['mario', 'luigi', 'peach', 'daisy'], text: 'Healing +25% (the Mushroom Kingdom\'s morale): allies recover 25% more from healing.' },
+  { id: 'koopaRoyalFamily', name: 'Koopa Royal Family', members: ['bowser', 'bowserJr'], text: '+8 DEF; fire damage +25%.' },
+  { id: 'kongFamily', name: 'Kong Family', members: ['donkeyKong', 'diddyKong'], text: '+1 MOV (mobility and grappling).' },
+  { id: 'dreamLandDefenders', name: 'Dream Land Defenders', members: ['kirby', 'metaKnight', 'kingDedede'], text: '+5 STR, MAG and RES.' },
+  { id: 'teamStarFox', name: 'Team Star Fox', members: ['fox', 'falco'], text: 'Ranged attacks deal 30% more and have +30 Hit.' },
+  { id: 'pokemonChampions', name: 'Pokémon Champions', members: ['pikachu', 'lucario', 'greninja', 'charizard'], text: 'Elemental abilities cost 25% less MP.' },
+  { id: 'trainersTeam', name: "Pokémon Trainer's Team", members: ['pokemonTrainer', 'squirtle', 'ivysaur', 'charizard'], text: 'The Pokémon recover 5% HP a turn.' },
+  { id: 'heroKings', name: 'Hero-Kings', members: ['marth', 'chrom', 'lucina'], text: '+5 STR and SKL.' },
+  { id: 'tacticalLegends', name: 'Tactical Legends', members: ['robin', 'byleth', 'ike'], text: 'Experience +20%.' },
+  { id: 'angelsOfSkyworld', name: 'Angels of Skyworld', members: ['pit', 'darkPit', 'palutena'], text: '+1 MOV; light damage +15%.' },
+  { id: 'psychicChildren', name: 'Psychic Children', members: ['ness', 'lucas'], text: 'PSI abilities cost 30% less MP.' },
+  { id: 'aegisTrinity', name: 'Aegis Trinity', members: ['shulk', 'pyra', 'mythra'], text: '+5 STR, MAG and SPD.' },
+  { id: 'iceClimbers', name: 'Ice Climbers', members: ['popo', 'nana'], text: '+1 MOV for both (and Climbing Partner\'s bonuses).' },
+  { id: 'streetFighters', name: 'Street Fighters', members: ['ryu', 'ken'], text: 'Martial arts abilities cost 25% less.' },
+  { id: 'fightingLegends', name: 'Fighting Legends', members: ['ryu', 'ken', 'terry', 'kazuya'], text: 'Physical damage +10%, +10 Crit.' },
+  { id: 'belmontClan', name: 'Belmont Clan', members: ['simon', 'richter'], text: 'Sacred (light) damage against the undead and demons doubled.' },
+  { id: 'mechanicalLegends', name: 'Mechanical Legends', members: ['megaMan', 'rob', 'terrako', 'knightConstruct'], text: 'They regain 8% MP and STA a turn.' },
+  { id: 'legendarySwordsmen', name: 'Legendary Swordsmen', members: ['cloud', 'ike', 'heroOfTwilight'], text: 'Heavy sword attacks (Might 20+) deal 10% more.' },
+  { id: 'championsOfLight', name: 'Champions of Light', members: ['mario', 'kirby', 'link', 'sora'], text: 'Light damage +15%.' },
+  { id: 'ultimateVillains', name: 'Ultimate Villains', members: ['bowser', 'ganondorf', 'ridley', 'kingKRool', 'sephiroth'], text: '+5 STR, MAG and DEF.' },
+  { id: 'theTwoHands', name: 'The Two Hands', members: ['masterHand', 'crazyHand'], text: 'Their coordinated attacks: +10% damage while both are on the field (Masters of Smash: terrain-making abilities cost 25% less).' },
+  { id: 'mastersOfSmash', name: 'Masters of Smash', members: ['masterHand', 'crazyHand', 'masterCore'], text: 'Swarm Transformation and terrain-making abilities cost 25% less.' },
+  { id: 'subspaceLords', name: 'Subspace Lords', members: ['tabuu', 'masterHand', 'masterCore'], text: 'Magic +15%.' },
+  { id: 'eternalConflict', name: 'Eternal Conflict', members: ['galeem', 'dharkon'], text: 'Unlocks The End of Everything (Galeem and Dharkon within 5 of each other; 100 MP from each, once per battle).' },
+  { id: 'creatorsAndDestroyers', name: 'Creators and Destroyers', members: ['goddessDin', 'goddessNayru', 'goddessFarore', 'galeem', 'dharkon'], text: 'Divine abilities cost 30% less MP.' },
 ];
 
 /** The registered conversation set for a pair (form-specific when `form` is given). */

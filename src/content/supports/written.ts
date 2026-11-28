@@ -49,5 +49,8 @@ import { CONVOS as GODS1 } from './convos/gods1';
 import { CONVOS as GODS2 } from './convos/gods2';
 import { CONVOS as TINGLE1 } from './convos/tingle1';
 import { CONVOS as TINGLE2 } from './convos/tingle2';
+import { CONVOS as SMASH1 } from './convos/smash1';
+import { CONVOS as SMASH2 } from './convos/smash2';
+import { CONVOS as SMASH3 } from './convos/smash3';
 
-export const WRITTEN: Record<string, ConvoSet> = { ...OOT, ...MM, ...WW, ...TP1, ...TP2, ...CROSS1, ...CROSS2, ...MONSTERS, ...SS1, ...SS2, ...SS3, ...SS4, ...WILD1, ...WILD2, ...WILD3, ...WILD4, ...ORIGINAL, ...AOL, ...LEGEND1, ...LEGEND2, ...PHANTOM1, ...PHANTOM2, ...SPIRIT1, ...SPIRIT2, ...SPIRIT3, ...MINISH1, ...MINISH2, ...MINISH3, ...FOURSWORDS1, ...FOURSWORDS2, ...FOURSWORDS3, ...LORULE1, ...LORULE2, ...LORULE3, ...ECHOES1, ...ECHOES2, ...ECHOES3, ...ECHOES4, ...TRIFORCE1, ...TRIFORCE2, ...WARRIORS1, ...WARRIORS2, ...WARRIORS3, ...CDI1, ...DIC1, ...GODS1, ...GODS2, ...TINGLE1, ...TINGLE2 };
+export const WRITTEN: Record<string, ConvoSet> = { ...OOT, ...MM, ...WW, ...TP1, ...TP2, ...CROSS1, ...CROSS2, ...MONSTERS, ...SS1, ...SS2, ...SS3, ...SS4, ...WILD1, ...WILD2, ...WILD3, ...WILD4, ...ORIGINAL, ...AOL, ...LEGEND1, ...LEGEND2, ...PHANTOM1, ...PHANTOM2, ...SPIRIT1, ...SPIRIT2, ...SPIRIT3, ...MINISH1, ...MINISH2, ...MINISH3, ...FOURSWORDS1, ...FOURSWORDS2, ...FOURSWORDS3, ...LORULE1, ...LORULE2, ...LORULE3, ...ECHOES1, ...ECHOES2, ...ECHOES3, ...ECHOES4, ...TRIFORCE1, ...TRIFORCE2, ...WARRIORS1, ...WARRIORS2, ...WARRIORS3, ...CDI1, ...DIC1, ...GODS1, ...GODS2, ...TINGLE1, ...TINGLE2, ...SMASH1, ...SMASH2, ...SMASH3 };

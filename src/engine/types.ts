@@ -187,7 +187,10 @@ export type Terrain = BaseTerrain | 'cracked' | 'timeBlock' | 'timeGap' | 'bridg
   // Tri Force Heroes battlefield spaces (engine/triforce.ts)
   | 'elevatedSwitch' | 'totemPlatform' | 'triforceGateway' | 'gripshotTarget' | 'waterPillar' | 'outfitPedestal'
   // Gods and Goddesses battlefield spaces (engine/gods.ts; the Temporal Rift is the Echoes Unstable Rift)
-  | 'divineGround' | 'sacredGrove' | 'sacredSand' | 'stasisField' | 'essenceWell' | 'divineBarrier' | 'goldenSanctuary';
+  | 'divineGround' | 'sacredGrove' | 'sacredSand' | 'stasisField' | 'essenceWell' | 'divineBarrier' | 'goldenSanctuary'
+  // Super Smash Bros. battlefield spaces (engine/smash.ts; Blast Zones only on Smash stages)
+  | 'smashPlatform' | 'movingPlatform' | 'breakablePlatform' | 'launchSpring' | 'warpPipe' | 'questionBlock' | 'brickBlock' | 'inkedGround' | 'phazonPool'
+  | 'miningDeposit' | 'craftedBlock' | 'subspaceRift' | 'radiantGround' | 'abyssalGround' | 'swarmTerrain' | 'trophyPrison' | 'blastZone';
 
 export type Team = 'player' | 'enemy';
 
@@ -420,6 +423,8 @@ export interface WeaponDef {
   gd?: string[];
   /** Tingle pack effects handled by engine/tingle.ts. */
   tg?: string[];
+  /** Super Smash Bros. pack effects handled by engine/smash.ts. */
+  sm?: string[];
 }
 
 /** Era of the Wild weapon effects (section 13). */
@@ -500,6 +505,8 @@ export interface GearDef {
   gd?: string[];
   /** Tingle pack effects handled by engine/tingle.ts. */
   tg?: string[];
+  /** Super Smash Bros. pack effects handled by engine/smash.ts. */
+  sm?: string[];
 }
 
 export type GearEffect =
@@ -689,7 +696,7 @@ export interface WorldDef {
   terrainNames: Record<BaseTerrain, string>;
   terrainColors: Record<BaseTerrain, string>;
   /** Regions of the Termina campaign (with the three-day cycle). */
-  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi';
+  campaign?: 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'cdi' | 'smash';
   /** Era of the Wild: which layer of the three-layer map. */
   layer?: 'surface' | 'sky' | 'depths';
   /** Battles here are fought at sea (vessels, wind, islands). */
@@ -849,7 +856,13 @@ export type CommanderBonus = 'extraTreasure' | 'healing' | 'forging' | 'postBatt
   // The Gods and Goddesses
   | 'powerOfDin' | 'wisdomOfNayru' | 'courageOfFarore' | 'eternalHourglass' | 'forbiddenBargain' | 'desertMatriarch'
   // The Tingle pack (Tingle's three loadouts and Uncle Rupee)
-  | 'rosyRupeelandCmd' | 'balloonTripCmd' | 'familyBusiness' | 'rupeeDemonCmd';
+  | 'rosyRupeelandCmd' | 'balloonTripCmd' | 'familyBusiness' | 'rupeeDemonCmd'
+  // Super Smash Bros. — The Final Crossover Pack
+  | 'smJumpFire' | 'smKoopaDefense' | 'smKongMight' | 'smEnergyThrift' | 'smCopyHealing' | 'smStarFoxAim' | 'smPokemonLeague' | 'smSwordAccuracy'
+  | 'smTactician' | 'smProfessorXp' | 'smAngelFlight' | 'smDivineProtection' | 'smPsiThrift' | 'smMonadoEnhance' | 'smFalconCharge' | 'smPikminPower'
+  | 'smStealthTraps' | 'smArmySpeed' | 'smMechRegen' | 'smMartialThrift' | 'smHeavyBlades' | 'smPhantomCrit' | 'smCrafting' | 'smKeybladeLight'
+  | 'smOneWingedMagic' | 'smDevilCounter' | 'smTerrainMaster' | 'smDestruction' | 'smStructural' | 'smDimensional' | 'smSwarmThrift' | 'smLightPuppets'
+  | 'smDarkCorruption';
 
 export type SkillId = string;
 
@@ -1262,7 +1275,9 @@ export type EventEffect =
   /** The Gods and Goddesses (engine/godsRun.ts): divine trials, a deity's bargain, the Golden Realm. */
   | { kind: 'gods'; op: string; id?: string; amount?: number }
   /** The Tingle pack (engine/tingleRun.ts): Uncle Rupee's Tower, the Balloon Trip, Tingle Island, the scarecrows. */
-  | { kind: 'tingle'; op: string; id?: string; amount?: number };
+  | { kind: 'tingle'; op: string; id?: string; amount?: number }
+  /** The Smash pack (engine/smashRun.ts): the Wormhole, the stages' items and trophies. */
+  | { kind: 'smash'; op: string; id?: string; amount?: number };
 
 /** Conditions for an event or a single choice. */
 export interface EventRequires {

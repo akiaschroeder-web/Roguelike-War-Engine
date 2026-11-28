@@ -62,6 +62,9 @@ const SPECIAL = (open: number, water = INF, rough = 2, gap = INF) => ({
   elevatedSwitch: open, totemPlatform: open, triforceGateway: INF, gripshotTarget: INF, waterPillar: open, outfitPedestal: open,
   // Gods and Goddesses (Stasis Fields and Divine Barriers block until they fade or are dispelled)
   divineGround: open, sacredGrove: open, sacredSand: rough, stasisField: INF, essenceWell: open, divineBarrier: INF, goldenSanctuary: open,
+  // Super Smash Bros. (? Blocks, Brick Blocks, Mining Deposits and Crafted Blocks are solid; Swarm Terrain and Blast Zones are hard going)
+  smashPlatform: open, movingPlatform: open, breakablePlatform: open, launchSpring: open, warpPipe: open, questionBlock: INF, brickBlock: INF, inkedGround: open,
+  phazonPool: open, miningDeposit: INF, craftedBlock: INF, subspaceRift: open, radiantGround: open, abyssalGround: open, swarmTerrain: rough, trophyPrison: open, blastZone: rough,
 });
 export const MOVE_COSTS: Record<MoveType, Record<Terrain, number>> = {
   foot:    { plain: 1, forest: 2, mountain: 3, water: INF, wall: INF, fort: 1, lava: 2, ...SPECIAL(1) },
@@ -287,6 +290,12 @@ export const TERRAIN_BONUS: Record<Terrain, { avoid: number; def: number; heal: 
   // Gods and Goddesses (their healing lives in engine/gods.ts: it depends on who stands there)
   divineGround: { avoid: 0, def: 0, heal: 0 }, sacredGrove: { avoid: 15, def: 0, heal: 0 }, sacredSand: { avoid: 0, def: 0, heal: 0 }, stasisField: { avoid: 0, def: 0, heal: 0 },
   essenceWell: { avoid: 0, def: 0, heal: 0 }, divineBarrier: { avoid: 0, def: 0, heal: 0 }, goldenSanctuary: { avoid: 10, def: 2, heal: 0 },
+  // Super Smash Bros. (the rest of their effects live in engine/smash.ts)
+  smashPlatform: { avoid: 15, def: 0, heal: 0 }, movingPlatform: { avoid: 10, def: 0, heal: 0 }, breakablePlatform: { avoid: 10, def: 0, heal: 0 }, launchSpring: { avoid: 0, def: 0, heal: 0 },
+  warpPipe: { avoid: 5, def: 1, heal: 0 }, questionBlock: { avoid: 0, def: 0, heal: 0 }, brickBlock: { avoid: 0, def: 0, heal: 0 }, inkedGround: { avoid: 0, def: 0, heal: 0 },
+  phazonPool: { avoid: 0, def: 0, heal: 0 }, miningDeposit: { avoid: 0, def: 0, heal: 0 }, craftedBlock: { avoid: 0, def: 0, heal: 0 }, subspaceRift: { avoid: 0, def: 0, heal: 0 },
+  radiantGround: { avoid: 0, def: 0, heal: 0 }, abyssalGround: { avoid: 0, def: 0, heal: 0 }, swarmTerrain: { avoid: 0, def: 0, heal: 0 }, trophyPrison: { avoid: 0, def: 0, heal: 0 },
+  blastZone: { avoid: -10, def: 0, heal: 0 },
 };
 
 /** Water-like spaces: swimmers move through them, others can't. */
@@ -556,6 +565,23 @@ export const SPECIAL_TERRAIN: Record<Exclude<Terrain, BaseTerrain>, { name: stri
   essenceWell: { name: 'Essence Well', color: '#7a3a8a' },
   divineBarrier: { name: 'Divine Barrier', color: '#fff6c8' },
   goldenSanctuary: { name: 'Golden Sanctuary', color: '#f0d050' },
+  smashPlatform: { name: 'Smash Platform', color: '#9aa6c8' },
+  movingPlatform: { name: 'Moving Platform', color: '#8aa0d8' },
+  breakablePlatform: { name: 'Breakable Platform', color: '#b0987a' },
+  launchSpring: { name: 'Launch Spring', color: '#e05a5a' },
+  warpPipe: { name: 'Warp Pipe', color: '#3aa04a' },
+  questionBlock: { name: '? Block', color: '#f0c030' },
+  brickBlock: { name: 'Brick Block', color: '#b0603a' },
+  inkedGround: { name: 'Inked Ground', color: '#e070c0' },
+  phazonPool: { name: 'Phazon Pool', color: '#3a8ae0' },
+  miningDeposit: { name: 'Mining Deposit', color: '#7a7a8a' },
+  craftedBlock: { name: 'Crafted Block', color: '#9a7a4a' },
+  subspaceRift: { name: 'Subspace Rift', color: '#6a3a9a' },
+  radiantGround: { name: 'Radiant Ground', color: '#f8f0c0' },
+  abyssalGround: { name: 'Abyssal Ground', color: '#4a1a5a' },
+  swarmTerrain: { name: 'Swarm Terrain', color: '#2a2a3a' },
+  trophyPrison: { name: 'Trophy Prison', color: '#d0b060' },
+  blastZone: { name: 'Blast Zone', color: '#5a2a2a' },
 };
 
 /** Lava damage at the start of a unit's turn (as % of max HP). */

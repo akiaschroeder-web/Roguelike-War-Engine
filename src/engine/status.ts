@@ -11,6 +11,7 @@ import { spImmune } from './spirit';
 import { eoImmune } from './echoes';
 import { gdImmune } from './gods';
 import { tgImmune, tgStatusTurns } from './tingle';
+import { smImmune } from './smash';
 import { divineStatusTurns } from './divine';
 import type { Battle, Element, StatusKind, Unit } from './types';
 
@@ -82,6 +83,7 @@ export function immuneTo(u: Unit, kind: StatusKind): boolean {
   if (eoImmune(u, kind)) return true;
   if (gdImmune(u, kind)) return true;
   if (tgImmune(u, kind)) return true;
+  if (smImmune(u, kind)) return true;
   return false;
 }
 

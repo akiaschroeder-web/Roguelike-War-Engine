@@ -34,6 +34,9 @@ import { applyGodsEffect, godsAfterBattle, godsBattleSetup, godsCampVisit, godsE
 import { godsBeforeFinish } from './gods';
 import { applyTingleEffect, tingleAfterBattle, tingleBattleSetup, tingleEventAllowed, tingleExtraTreasure, tingleLoadout, tingleMerchantDiscount, tingleRepairMult, tingleRupeeMult, tingleStart } from './tingleRun';
 import { tingleBeforeFinish } from './tingle';
+import { applySmashEffect, isSmashRegion, notSmash, smashAdvance, smashAfterBattle, smashBattleSetup, smashBossFor, smashDecorateMap, smashEventAllowed, smashForcedEvent, smashRecruitable, smashRegionOptions, smashStart } from './smashRun';
+import { smashBeforeFinish } from './smash';
+import { SMASH_HOME } from '../content/smash';
 import { fitSlots, slotsOf } from './divine';
 import { applyWildEffect, returnBoss, wildAfterBattle, wildBattleSetup, wildCampVisit, wildDecorateMap, wildOnRecruit, wildRecruitWeight, wildRegionOptions, wildRestBonus, wildStart } from './wildRun';
 import { canWield, type LevelUp } from './combat';
@@ -84,12 +87,14 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   const rng = new RNG(seed);
   // Tingle's loadouts (the Balloon Trip, the Island Crew) are alternatives for his one commander entry.
   const cmd = tingleLoadout(triforceLoadout(COMMANDERS.find((c) => c.heroId === commanderId) ?? COMMANDERS[0], campaign), loadout);
-  const first: TourCampaign = (cmd.campaign as TourCampaign | undefined) ?? 'hyrule';
+  // Smash commanders start in an existing campaign that suits them (content/smash SMASH_HOME).
+  const homeCamp = cmd.campaign ?? SMASH_HOME[cmd.heroId];
+  const first: TourCampaign = (homeCamp as TourCampaign | undefined) ?? 'hyrule';
   const tour = campaign === 'worldTour' ? { legs: [first, ...TOUR_ORDER.filter((c) => c !== first)], leg: 0, legStartAct: 1, per: Math.max(1, Math.min(5, tourActs)) } : undefined;
-  const camp = tour ? first : campaign ?? cmd.campaign ?? 'hyrule';
+  const camp = tour ? first : campaign ?? homeCamp ?? 'hyrule';
   const home = TEMPLATES[cmd.heroId].home;
   // Hyrule campaigns start in the commander's home region; Termina always starts in Clock Town.
-  const region = camp === 'random' ? rng.pick(REGION_IDS.filter((r) => r !== 'moon')) : startRegionFor(camp, home, { commanderId: cmd.heroId, regionsVisited: [] });
+  const region = camp === 'random' ? rng.pick(REGION_IDS.filter((r) => r !== 'moon' && !isSmashRegion(r))) : startRegionFor(camp, home, { commanderId: cmd.heroId, regionsVisited: [] });
   const run: RunWithEvent = {
     seed, rngState: 0, act: 1, region, regionsVisited: [region], map: { rows: 0, nodes: [] }, currentNodeId: null,
     roster: [], fallen: [], rupees: 200, convoy: [], commanderId: cmd.heroId, bonus: cmd.bonus,
@@ -131,6 +136,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   if (camp === 'cdi') withRng(run, (r2) => cdiStart(run, r2));
   godsStart(run);
   tingleStart(run);
+  withRng(run, (r2) => smashStart(run, r2));
   if (camp === 'greatSea') {
     run.sea = newSea();
     run.questItems = [];
@@ -151,7 +157,7 @@ let REGION_RANK: WorldId[] | undefined;
 function randomizeWorlds(run: Run, rng: RNG): void {
   if (run.campaign !== 'random') return;
   const p = (st: Partial<Record<string, number>> | undefined, d: number) => (st?.hp ?? d) + 2 * Math.max(st?.str ?? 6, st?.mag ?? 6);
-  REGION_RANK ??= REGION_IDS.filter((r) => r !== 'moon').map((r) => {
+  REGION_RANK ??= REGION_IDS.filter((r) => r !== 'moon' && !isSmashRegion(r)).map((r) => {
     const ro = rosterFor(r), bs = bossPool(r);
     const monsters = ro.reduce((t, x) => t + p(x.stats, 20), 0) / Math.max(1, ro.length);
     const bosses = bs.reduce((t, x) => t + p(x.stats, 50), 0) / Math.max(1, bs.length);
@@ -278,7 +284,7 @@ function bossPower(b: BossDef): number {
 
 function bossFor(run: Run, rng: RNG, node: MapNode): BossDef {
   // Original Hyrule: every Level has its own boss (the Second Quest moves them around).
-  const level = originalBossFor(run, node) ?? legendBossFor(run, node) ?? phantomBossFor(run, node) ?? spiritBossFor(run, node) ?? minishBossFor(run, node) ?? fourswordsBossFor(run, node) ?? loruleBossFor(run, node) ?? echoesBossFor(run, node, rng) ?? triforceBossFor(run, node) ?? warriorsBossFor(run, node) ?? cdiBossFor(run, node);
+  const level = smashBossFor(run, node) ?? originalBossFor(run, node) ?? legendBossFor(run, node) ?? phantomBossFor(run, node) ?? spiritBossFor(run, node) ?? minishBossFor(run, node) ?? fourswordsBossFor(run, node) ?? loruleBossFor(run, node) ?? echoesBossFor(run, node, rng) ?? triforceBossFor(run, node) ?? warriorsBossFor(run, node) ?? cdiBossFor(run, node);
   if (level) return level;
   // Not canon: anyone can be a boss, even someone already in your army.
   // After the free-for-all point, bosses come from every region.
@@ -398,8 +404,11 @@ export function enterNode(run: RunWithEvent, nodeId: string): void {
       case 'event': {
         // A full Vessel of Light: the Light Spirit's spring comes first.
         if (run.twilight?.pending && EVENTS.lightSpiritSpring) { run.event = { type: 'event', eventId: 'lightSpiritSpring' }; break; }
+        // A Wormhole node opens its Wormhole.
+        const forced = smashForcedEvent(node);
+        if (forced) { (run.eventsSeen ??= []).push(forced); run.event = { type: 'event', eventId: forced }; break; }
         // The Random campaign draws events from every region.
-        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires) && godsEventAllowed(run, e, node) && tingleEventAllowed(run, e, node));
+        const pool = Object.values(EVENTS).filter((e) => (run.campaign === 'random' || !e.regions || e.regions.includes(node.world)) && meetsRequires(run, e.requires) && godsEventAllowed(run, e, node) && tingleEventAllowed(run, e, node) && smashEventAllowed(run, e, node));
         const fresh = pool.filter((e) => !(run.eventsSeen ?? []).includes(e.id));
         const ev = rng.pick(fresh.length ? fresh : pool);
         (run.eventsSeen ??= []).push(ev.id);
@@ -479,6 +488,7 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
     cdiBattleSetup(run, run.battle, rng);
     godsBattleSetup(run, run.battle, rng);
     tingleBattleSetup(run, run.battle, rng);
+    smashBattleSetup(run, run.battle, rng);
     if (run.questItems?.includes('piratesCharm') && run.battle.cp !== undefined) { run.battle.cp++; run.battle.cpMax = (run.battle.cpMax ?? 0) + 1; }
   });
 }
@@ -493,16 +503,16 @@ export const FREE_FOR_ALL_REGION = 4;
 
 export function isFreeForAll(run: Run): boolean {
   // The World Tour keeps each campaign's own enemies.
-  return !run.tour && run.act >= FREE_FOR_ALL_REGION && !inOriginalLevels(run) && !inLegendRoutes(run) && !inPhantomRoute(run) && !inSpiritRoute(run) && !inMinishRoute(run) && !inFourSwordsRoute(run) && !inLoruleRoute(run) && !inEchoesRoute(run) && !inTriforceRoute(run) && !inWarriorsRoute(run) && !inCdiRoute(run);
+  return !run.tour && run.act >= FREE_FOR_ALL_REGION && !isSmashRegion(run.region) && !inOriginalLevels(run) && !inLegendRoutes(run) && !inPhantomRoute(run) && !inSpiritRoute(run) && !inMinishRoute(run) && !inFourSwordsRoute(run) && !inLoruleRoute(run) && !inEchoesRoute(run) && !inTriforceRoute(run) && !inWarriorsRoute(run) && !inCdiRoute(run);
 }
 
 /** A force drawn from the entire cast: any monster, soldier, hero, villain or boss. */
 function freeForAll(rng: RNG, kind: NodeType): EnemyForce {
   const ships = (t: UnitTemplate) => !!RACES[t.race]?.tags?.includes('vessel');
-  const named = TEMPLATE_LIST.filter((t) => !t.generic && !ships(t)).map((t) => t.id);
+  const named = TEMPLATE_LIST.filter((t) => !t.generic && !ships(t) && notSmash(t.id)).map((t) => t.id);
   return {
     name: 'Free-for-All', desc: 'The war has scattered everyone across Hyrule. Anyone could be on the other side.',
-    templates: TEMPLATE_LIST.filter((t) => !ships(t)).map((t) => t.id), monsters: true, anyMonsters: true,
+    templates: TEMPLATE_LIST.filter((t) => !ships(t) && notSmash(t.id)).map((t) => t.id), monsters: true, anyMonsters: true,
     heroes: rng.shuffle([...named]).slice(0, rng.int(0, 3)),
     leader: (kind === 'elite' || kind === 'siege') && rng.chance(60) ? rng.pick(named) : undefined,
   };
@@ -520,9 +530,9 @@ function armyFor(_run: Run, rng: RNG, node: MapNode, withLeader: boolean): Enemy
   // Duplicates are fine: rivals and leaders can be characters you already have.
   const free = (id: string) => !!TEMPLATES[id];
   if (rng.chance(12) && FACTIONS.rivals) {
-    const pool = TEMPLATE_LIST.filter((t) => !t.generic && !t.rare && free(t.id) && !RACES[t.race]?.tags?.includes('vessel')).map((t) => t.id);
+    const pool = TEMPLATE_LIST.filter((t) => !t.generic && !t.rare && free(t.id) && !RACES[t.race]?.tags?.includes('vessel') && notSmash(t.id)).map((t) => t.id);
     const heroes = rng.shuffle(pool).slice(0, 4);
-    const generics = TEMPLATE_LIST.filter((t) => t.generic && !t.monster).map((t) => t.id);
+    const generics = TEMPLATE_LIST.filter((t) => t.generic && !t.monster && notSmash(t.id)).map((t) => t.id);
     return { name: FACTIONS.rivals.name, desc: FACTIONS.rivals.desc, templates: generics, heroes, monsters: false,
       leader: withLeader ? rng.shuffle(pool.filter((id) => !heroes.includes(id)))[0] : undefined };
   }
@@ -552,7 +562,7 @@ export function recruitOffers(run: Run, rng: RNG, world: WorldId): string[] {
   const shipOk = (t: UnitTemplate) => !RACES[t.race]?.tags?.includes('vessel') || fleetRoom;
   const available = TEMPLATE_LIST.filter((t) => !t.generic && !have.has(t.id) && shipOk(t)
     && !run.fallen.some((f) => f.templateId === t.id) && !conflicts(run, t)
-    && (!day || !TERMINA_SCHEDULE[t.id] || TERMINA_SCHEDULE[t.id].includes(day)));
+    && (!day || !TERMINA_SCHEDULE[t.id] || TERMINA_SCHEDULE[t.id].includes(day)) && smashRecruitable(t.id, world));
   const fresh = available.filter((t) => !run.seenHeroes.includes(t.id));
   const pool = fresh.length >= 2 ? fresh : available;
   const heroes = pool.filter((t) => !t.rare);
@@ -565,7 +575,7 @@ export function recruitOffers(run: Run, rng: RNG, world: WorldId): string[] {
     if (offers.length >= 2) offers[1] = rares[0].id;
     else offers.push(rares[0].id);
   }
-  const generics = TEMPLATE_LIST.filter((t) => t.generic && shipOk(t) && t.race !== 'zonaiVehicle');
+  const generics = TEMPLATE_LIST.filter((t) => t.generic && shipOk(t) && t.race !== 'zonaiVehicle' && smashRecruitable(t.id, world));
   const monsterWeight = run.bonus === 'monsters' || run.bonus === 'forsaken' ? 3 : 1;
   const holding = (id: string) => run.convoy.filter((x) => x === id).length + run.roster.reduce((n, u) => n + u.pack.filter((p) => p.id === id).reduce((m, p) => m + p.uses, 0), 0);
   if (holding('joyPendant') >= 3 && generics.length) offers.push(rng.pick(generics).id);
@@ -669,6 +679,8 @@ export interface BattleSummary {
   gods?: string[];
   /** The Tingle pack: Rupees spent, hired foes, Uncle Rupee's challenge and the Balloon Trip. */
   tingle?: string[];
+  /** The Smash pack: the stages' recruits, unlocks and spoils. */
+  smash?: string[];
   /** Support ranks reached this battle. */
   supportUps: { a: string; b: string; aUid: string; bUid: string; rank: SupportRank }[];
 }
@@ -690,6 +702,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   cdiBeforeFinish(b);
   godsBeforeFinish(b);
   tingleBeforeFinish(b);
+  smashBeforeFinish(b);
   microBeforeFinish(b);
   const won = b.result === 'won';
   const kills = b.fallen.filter((u) => u.team === 'enemy').length;
@@ -879,7 +892,8 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const cdiLines = withRng(run, (rng) => cdiAfterBattle(run, b, won, rng));
   const godsLines = withRng(run, (rng) => godsAfterBattle(run, b, won, rng));
   const tingleLines = withRng(run, (rng) => tingleAfterBattle(run, b, won, rng));
-  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines, gods: godsLines, tingle: tingleLines };
+  const smashLines = withRng(run, (rng) => smashAfterBattle(run, b, won, rng));
+  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines, cdi: cdiLines, gods: godsLines, tingle: tingleLines, smash: smashLines };
 }
 
 export interface ArmyReport {
@@ -1114,6 +1128,8 @@ function applyEffect(run: Run, e: EventEffect, rng: RNG): string | null {
       return applyGodsEffect(run, e, rng);
     case 'tingle':
       return applyTingleEffect(run, e, rng);
+    case 'smash':
+      return applySmashEffect(run, e, rng);
     case 'support': {
       const s = (run.supports ??= {});
       for (let i = 0; i < run.roster.length; i++)
@@ -1165,6 +1181,13 @@ export const TOUR_NAMES: Record<TourCampaign, string> = {
 };
 
 export function offerRegions(run: RunWithEvent): void {
+  offerCampaignRegions(run);
+  // The Smash pack: a Wormhole leads onto the Smash stages, and the stages lead on (or back).
+  const ev = run.event;
+  if (ev?.type === 'region' && !run.tour?.next) withRng(run, (rng) => { const t = smashRegionOptions(run, rng, ev.options); if (t?.length) ev.options = t; });
+}
+
+function offerCampaignRegions(run: RunWithEvent): void {
   withRng(run, (rng) => {
     // World Tour: after this campaign's regions, travel on to the next campaign's starting region.
     const next = tourNext(run, rng);
@@ -1237,7 +1260,7 @@ export function offerRegions(run: RunWithEvent): void {
     const recent = run.regionsVisited.slice(-2);
     // Hyrule's war stays in Hyrule until the Free-for-All, when Termina's regions join in.
     // On the World Tour each campaign stays in its own regions.
-    const pool = REGION_IDS.filter((r) => !recent.includes(r) && r !== 'moon' && (run.tour ? (WORLDS[r]?.campaign ?? 'hyrule') === run.campaign
+    const pool = REGION_IDS.filter((r) => !recent.includes(r) && r !== 'moon' && !isSmashRegion(r) && (run.tour ? (WORLDS[r]?.campaign ?? 'hyrule') === run.campaign
       : run.campaign === 'random' || run.act + 1 >= FREE_FOR_ALL_REGION || !WORLDS[r]?.campaign));
     const options = rng.shuffle(pool).slice(0, 3);
     run.event = { type: 'region', options };
@@ -1393,6 +1416,7 @@ function enterTourCampaign(run: RunWithEvent, camp: TourCampaign): void {
     minishDecorateMap(run, run.map, rng);
     loruleDecorateMap(run, run.map, rng);
     echoesDecorateMap(run, run.map, rng);
+    smashDecorateMap(run, run.map, rng);
   });
 }
 
@@ -1420,7 +1444,8 @@ export function advanceRegion(run: RunWithEvent, region: WorldId): void {
   run.regionsVisited.push(region);
   run.currentNodeId = null;
   run.event = undefined;
-  withRng(run, (rng) => { run.map = generateRegionMap(rng, run.act, region); randomizeWorlds(run, rng); wildDecorateMap(run, run.map, rng); phantomDecorateMap(run, run.map, rng); spiritDecorateMap(run, run.map, rng); minishDecorateMap(run, run.map, rng); loruleDecorateMap(run, run.map, rng); echoesDecorateMap(run, run.map, rng); });
+  smashAdvance(run, region);
+  withRng(run, (rng) => { run.map = generateRegionMap(rng, run.act, region); randomizeWorlds(run, rng); wildDecorateMap(run, run.map, rng); phantomDecorateMap(run, run.map, rng); spiritDecorateMap(run, run.map, rng); minishDecorateMap(run, run.map, rng); loruleDecorateMap(run, run.map, rng); echoesDecorateMap(run, run.map, rng); smashDecorateMap(run, run.map, rng); });
   run.rupees += 150;
 }
 
@@ -1663,6 +1688,7 @@ export function merchantDiscount(run: Run): number {
   if (run.roster.some((u) => u.skills.includes('rupeesOnly'))) d += 20; // Morshu (CD-i)
   if (['morshu', 'ravio', 'beedle'].every((t) => run.roster.some((u) => u.templateId === t))) d += 25; // Rupees Only (group)
   d += tingleMerchantDiscount(run); // Pinkle (Tingle)
+  if (run.roster.some((u) => u.skills.includes('smPublicService'))) d += 5; // Isabelle (Smash)
   return Math.min(40, d);
 }
 

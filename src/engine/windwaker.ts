@@ -181,7 +181,9 @@ function buff(u: Unit, id: string, name: string, turns: number, stats: Record<st
 
 // ───────────────────────── Forced movement ─────────────────────────
 
-const unmovable = (u: Unit) => hasEffect(u, 'unmovable') || u.isBoss || u.size >= 4 || u.skills.includes('armsOfCreation');
+const unmovable = (u: Unit) => hasEffect(u, 'unmovable') || u.isBoss || u.size >= 4 || u.skills.includes('armsOfCreation')
+  // The Smash pack's heavyweights and the Hands
+  || u.skills.includes('smToughGuy') || u.skills.includes('smRoyalEndurance') || u.skills.includes('smGigaArmor') || u.skills.includes('smMasterOfTheBattlefield');
 
 export function pushAway(b: Battle, u: Unit, from: { x: number; y: number; size: number }, steps: number): boolean {
   // Skyward Sword: the Imprisoned can't be knocked back.

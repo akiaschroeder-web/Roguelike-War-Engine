@@ -14,6 +14,7 @@ import { EO_FREE_ITEMS, eoHealItemMult, eoOnBlast, useEchoesItem } from './echoe
 import { hwAdjustItem, hwKeepsItem } from './warriors';
 import { cdAdjustItem, useCdiItem } from './cdi';
 import { tgKeepsItem, useTingleItem } from './tingle';
+import { useSmashItem } from './smash';
 import { tfAdjustItem, tfCanUseItem, tfHealItemMult, useTriforceItem } from './triforce';
 import { ITEMS, TEMPLATES } from '../data/registry';
 import { useFairy, type LevelUp } from './combat';
@@ -282,6 +283,8 @@ function useSpecial(b: Battle, u: Unit, def: ItemDef, rng: RNG, res: ItemResult,
   if (cdLine !== null) { res.lines.push(cdLine); return; }
   const tgLine = useTingleItem(b, u, def.id);
   if (tgLine !== null) { res.lines.push(tgLine); return; }
+  const smLine = useSmashItem(b, u, def.id, at);
+  if (smLine !== null) { res.lines.push(smLine); return; }
   const tpLine = useTwilightItem(b, u, def.id, rng, tpTarget, at);
   if (tpLine !== null) { res.lines.push(tpLine); return; }
   const ssLine = useSkywardItem(b, u, def.id, rng, tpTarget, at);

@@ -201,6 +201,36 @@ PACKS = {
         'Linebeck': 'linebeck', 'Salvatore': 'salvatore', 'Hero of Winds': 'heroOfWinds', 'Hero of Time': 'link', 'Young Link': 'youngLink',
         'Termina Link': 'terminaLink', 'Dampé': 'dampe', 'Saria': 'saria', 'Kass': 'kass', 'Octavo': 'octavo', 'Sharp': 'sharp', 'Flat': 'flat', 'Fado': 'fado',
     }),
+    # Super Smash Bros. (section 25's tables: tab-separated pairs). "Ice Climbers" pairs expand into Popo's and Nana's;
+    # Bunny Hood Link is the Hero of Time in the hood; Fierce Deity Link and Wolf Link are forms. Guru-Guru has no entry.
+    'smash': dict(doc='docs/smash-pack-spec.md', start='25. Support Conversations', end='26. Group Supports', suffix='Smash', game='smash', tabs=True,
+        forms={'fierceDeityLink': 'terminaLink', 'wolfLink': 'heroOfTwilight'}, skip={'Ice Climbers', 'Guru-Guru'},
+        extra='\n'.join(['- Popo × Yeto S', '- Nana × Yeto S', '- Popo × Yeta S', '- Nana × Yeta S']) + '\n', names={
+        'Mario': 'mario', 'Luigi': 'luigi', 'Peach': 'peach', 'Daisy': 'daisy', 'Bowser': 'bowser', 'Bowser Jr.': 'bowserJr', 'Rosalina': 'rosalina', 'Luma': 'luma',
+        'Yoshi': 'yoshi', 'Donkey Kong': 'donkeyKong', 'Diddy Kong': 'diddyKong', 'King K. Rool': 'kingKRool', 'Samus': 'samus', 'Dark Samus': 'darkSamus', 'Ridley': 'ridley',
+        'Kirby': 'kirby', 'Meta Knight': 'metaKnight', 'King Dedede': 'kingDedede', 'Fox': 'fox', 'Falco': 'falco', 'Wolf': 'wolf', 'Pikachu': 'pikachu', 'Pichu': 'pichu',
+        'Jigglypuff': 'jigglypuff', 'Pokémon Trainer': 'pokemonTrainer', 'Squirtle': 'squirtle', 'Ivysaur': 'ivysaur', 'Charizard': 'charizard', 'Mewtwo': 'mewtwo',
+        'Lucario': 'lucario', 'Greninja': 'greninja', 'Incineroar': 'incineroar', 'Marth': 'marth', 'Lucina': 'lucina', 'Chrom': 'chrom', 'Robin': 'robin', 'Roy': 'roy',
+        'Ike': 'ike', 'Corrin': 'corrin', 'Byleth': 'byleth', 'Pit': 'pit', 'Dark Pit': 'darkPit', 'Palutena': 'palutena', 'Ness': 'ness', 'Lucas': 'lucas',
+        'Villager': 'villager', 'Isabelle': 'isabelle', 'Shulk': 'shulk', 'Pyra': 'pyra', 'Mythra': 'mythra', 'Popo': 'popo', 'Nana': 'nana', 'Captain Falcon': 'captainFalcon',
+        'Mr. Game & Watch': 'mrGameAndWatch', 'Olimar': 'olimar', 'R.O.B.': 'rob', 'Wii Fit Trainer': 'wiiFitTrainer', 'Little Mac': 'littleMac', 'Duck Hunt Dog': 'duckHuntDog',
+        'Inkling': 'inkling', 'Min Min': 'minMin', 'Snake': 'snake', 'Sonic': 'sonic', 'Mega Man': 'megaMan', 'Pac-Man': 'pacMan', 'Ryu': 'ryu', 'Ken': 'ken', 'Cloud': 'cloud',
+        'Sephiroth': 'sephiroth', 'Bayonetta': 'bayonetta', 'Simon': 'simon', 'Richter': 'richter', 'Joker': 'joker', 'Hero': 'dqHero', 'Banjo': 'banjo', 'Kazooie': 'kazooie',
+        'Terry': 'terry', 'Kazuya': 'kazuya', 'Steve': 'steve', 'Sora': 'sora', 'Master Hand': 'masterHand', 'Crazy Hand': 'crazyHand', 'Master Core': 'masterCore',
+        'Tabuu': 'tabuu', 'Galeem': 'galeem', 'Dharkon': 'dharkon',
+        'Hero of Time': 'link', 'Bunny Hood Link': 'link', 'Young Link': 'youngLink', 'OOT Zelda': 'zelda', 'Wild Zelda': 'zeldaWild', 'Sheik': 'sheik', 'Ganondorf': 'ganondorf',
+        'Tingle': 'tingle', 'Riju': 'riju', 'Goddess of Time': 'goddessOfTime', 'Nayru': 'goddessNayru', 'Din': 'goddessDin', 'Farore': 'goddessFarore', 'Hylia': 'hylia',
+        'Horned Demon': 'hornedDemon', 'Dimitri': 'dimitri', 'Darunia': 'darunia', 'Skull Kid': 'skullKid', 'Tetra': 'tetra', 'Purah': 'purah', 'Mineru': 'mineru',
+        'Seized Construct': 'seizedConstruct', 'Volvagia': 'volvagia', 'Tri': 'tri', 'Queen of Fairies': 'queenOfFairies', 'Fierce Deity Link': 'fierceDeityLink',
+        'King Harkinian': 'kingHarkinian', 'Revali': 'revali', 'Tulin': 'tulin', 'Wolf Link': 'wolfLink', 'Urbosa': 'urbosa', 'Bonooru': 'bonooru', 'Vaati': 'vaatiHylian',
+        'Ruto': 'ruto', 'Makar': 'makar', 'Dinraal': 'dinraal', "Hero's Shade": 'herosShade', 'Hero’s Shade': 'herosShade', 'Darbus': 'darbus', 'King Daphnes': 'kingDaphnes', 'Biggoron': 'biggoron',
+        'Light Dragon': 'lightDragon', 'Dark Link': 'darkLink', 'Kafei': 'kafei', 'Hudson': 'hudson', 'Pinkle': 'pinkle', 'Fi': 'fi', 'Yeto': 'yeto', 'Yeta': 'yeta',
+        'Ravio': 'ravio', 'Great Deku Tree': 'dekuTree', 'Ezlo': 'ezloMinish', 'Terrako': 'terrako', 'Knight Construct': 'knightConstruct', 'Gor Coron': 'gorCoron',
+        'Barkle': 'barkle', 'Mucktorok': 'mucktorok', 'Impa': 'impa', 'Sooga': 'sooga', 'Scrapper': 'scrapper', 'Morshu': 'morshu', 'Volga': 'volga',
+        'Hero of Twilight': 'heroOfTwilight', 'Cia': 'cia', 'Veran': 'veran', 'Sharp': 'sharp', 'Ghirahim': 'ghirahim', 'Phantom Ganon': 'phantomGanon',
+        'Hero of Legend': 'heroOfLegend', 'Moosh': 'moosh', 'Medli': 'medli', 'King Bulblin': 'kingBulblin', 'Melari': 'melari', 'Demise': 'demise',
+        'Hero of Winds': 'heroOfWinds', 'Majora': 'majorasMask', 'Null': 'nullEoW', 'Zant': 'zant',
+    }),
 }
 SKIP = {'Epona', 'Four Giants', 'OOT Potion Shopkeeper', 'OoT Potion Shopkeeper', 'Cubus Sisters',
         # Four Swords: rows the pack entry expands into concrete pairs
@@ -213,6 +243,8 @@ pack = PACKS[sys.argv[1]]
 FORMS.update(pack.get('forms', {}))
 DOC = (ROOT / pack['doc']).read_text()
 body = DOC[DOC.index(pack['start']):DOC.index(pack['end'])] + '\n' + pack.get('extra', '')
+if pack.get('tabs'):
+    body = body.replace('\t', ' ')
 names = {**COMMON, **SS_GLOBAL, **pack['names']}
 
 
