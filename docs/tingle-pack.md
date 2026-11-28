@@ -238,3 +238,80 @@ Tingle's options are alternative starting loadouts for the one Tingle entry, lik
 - knuckle.webp: blue suit.
 - davidJr.webp: white suit.
 - All art is in.
+
+# Ocarina of Time Scarecrow Add-On (built with the Tingle pack)
+Pierre and Bonooru are now real units, so the Kakashi × Pierre and Kakashi × Bonooru pairs are no longer skipped. Pierre also covers his Majora's Mask appearance. Both are utility units, not strong fighters.
+
+## Units (both size 1, Rare, ground, nature)
+- **Pierre**, Wandering Scarecrow (mobility and battlefield utility).
+  - Personal skill, Wandering Scarecrow:
+    - Counts as a valid Hookshot, Longshot, Clawshot and Gripshot target for allies; allies grappling toward him spend −50% STA.
+    - Immune to poison, bleeding and sleep; takes +50% fire.
+  - Straw Strike (3 STA): basic attack.
+  - Scarecrow's Song (5 MP): an allied instrument user summons Pierre to a free space within 6 of themselves.
+  - Pop-Up (5 STA): burrows and emerges up to 4 spaces away.
+  - Grappling Assistance (4 STA): pulls a compatible ally to him without using their action.
+  - Scarecrow Dance (6 STA): nearby allies +4 SPD, +15 Avoid for 2 turns.
+  - Dance the Night Away (12 MP): advances allied status durations and cooldowns by 1 turn, without advancing the battle clock.
+  - Restuff (8 STA): heals 30% HP.
+  - Best on maps with gaps, height changes and otherwise unreachable platforms.
+- **Bonooru**, Musical Scarecrow (musical support and ability enhancement).
+  - Personal skill, Unforgettable Melody:
+    - Allied music within 4 costs −20% MP; music buffs on Bonooru last 2 more turns.
+    - Immune to poison, bleeding and sleep; takes +50% fire.
+  - Straw Swing (3 STA): basic attack.
+  - Memorize Melody (8 MP): memorises the last compatible musical ability an ally within 4 performed. He holds one melody at a time, and can't memorise ultimates or abilities that copy other abilities.
+  - Repeat Melody (variable): performs the memorised ability at 75%.
+  - Musical Instruction (6 MP): an ally +5 MAG/SKL on music abilities for 3 turns.
+  - Familiar Tune (5 MP): removes confusion, fear and silence from an ally.
+  - Scarecrow Chorus (12 MP): extends positive music effects on nearby allies by 2 turns.
+  - Restuff (8 STA): heals 30% HP.
+
+## Stats (HP STR MAG SKL SPD DEF RES LCK CON MOV STA MP)
+- Pierre 28 8 12 16 19 6 10 20 4 7 35 40
+- Bonooru 30 7 18 21 9 8 15 22 5 4 30 65
+
+## Equipment
+Both can use Kakashi's Scarecrow Hat, Straw Body and Straw Bundles.
+- Pierre's Straw Arms: main, Rare; 12 Might; grappling assistance +2 range.
+- Bonooru's Straw Arms: main, Rare; 10 Might; music support +1 range.
+- Wandering Scarecrow Charm: accessory, Rare; +1 MOV, +10 Avoid.
+- Melody Keeper's Charm: accessory, Epic; music buffs +1 turn.
+
+## Scarecrow's Song (learnable musical ability)
+- Usable with ocarinas and other melodic instruments; costs 5 MP.
+- Moves Pierre to a free space within 6 of the performer. Pierre must be deployed and alive, and the song can be used once per turn across the whole army.
+- Learned in the encounter with Bonooru or Pierre.
+
+## Encounter: Lakeside Scarecrows (Lake Hylia)
+- Performing a song with an eligible instrument unlocks Bonooru.
+- Learning the Scarecrow's Song unlocks Pierre.
+- Coming back with the song already learned guarantees both.
+
+## Supports
+Pairs:
+- Pierre × Bonooru S
+- Pierre × Hero of Time S
+- Pierre × Young Link S
+- Pierre × Termina Link S
+- Pierre × Kakashi S
+- Pierre × Tingle A
+- Pierre × Dampé A
+- Bonooru × Hero of Time S
+- Bonooru × Young Link S
+- Bonooru × Kakashi S
+- Bonooru × Saria S
+- Bonooru × Kass S
+- Bonooru × Octavo S (Warriors pack)
+- Bonooru × Sharp A
+- Bonooru × Flat A
+- Bonooru × Fado A
+
+Groups:
+- **Scarecrow Brothers** (Pierre, Bonooru): +3 MAG/SKL/LCK; Scarecrow's Song costs no MP; both regain 5 STA a turn.
+- **Men of Straw** (Pierre, Bonooru, Kakashi): +5 SPD/RES; projectile damage taken −40%; Restuff heals double; Straw Bundles have a 50% chance not to be used up.
+- **Unforgettable Performance** (Pierre, Bonooru, Hero of Time): ocarina abilities −25% MP; grappling +2 range; music buffs +1 turn.
+
+## Art
+- pierre.webp: transparent.
+- bonooru_patternbg.png: the same scarecrow model on a navy, crest-patterned background. Key out the navy, keeping only the scarecrow. Both images were given in the list's order.
