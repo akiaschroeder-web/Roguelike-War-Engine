@@ -11,6 +11,7 @@ import { MN_FREE_ITEMS, mnOnBlast, useMinishItem } from './minish';
 import { fsAdjustItem, fsCanUseItem, fsOnBlast, useFourSwordsItem } from './fourswords';
 import { lrOnBlast, useLoruleItem } from './lorule';
 import { EO_FREE_ITEMS, eoHealItemMult, eoOnBlast, useEchoesItem } from './echoes';
+import { hwAdjustItem, hwKeepsItem } from './warriors';
 import { tfAdjustItem, tfCanUseItem, tfHealItemMult, useTriforceItem } from './triforce';
 import { ITEMS, TEMPLATES } from '../data/registry';
 import { useFairy, type LevelUp } from './combat';
@@ -144,7 +145,7 @@ function consume(u: Unit, index: number) {
 export function useItem(b: Battle, u: Unit, index: number, rng: RNG, at?: Pos): ItemResult | null {
   const slot = u.pack[index];
   // The Bombardier's Military Explosives: bigger, wider bombs.
-  const def = slot && fsAdjustItem(u, tfAdjustItem(u, ITEMS[slot.id]));
+  const def = slot && hwAdjustItem(u, fsAdjustItem(u, tfAdjustItem(u, ITEMS[slot.id])));
   if (!def || !canUseHere(b, u, index)) return null;
   if (isTargeted(def) && (!at || !inBounds(b, at.x, at.y) || !targetTiles(b, u, def).some((t) => t.x === at.x && t.y === at.y))) return null;
 
@@ -263,7 +264,8 @@ export function useItem(b: Battle, u: Unit, index: number, rng: RNG, at?: Pos): 
   if (at && (def.kind === 'fruit' || def.kind === 'cloud')) res.lines.push(...wildItemReaction(b, u, def.id, at));
   // Link's Quick Item: once per battle, an item costs no action.
   if (!res.free && ogQuickItem(u)) { res.free = true; res.lines.push(`${u.name} uses it in a flash (Quick Item).`); }
-  consume(u, index);
+  if (hwKeepsItem(b, u, def)) res.lines.push(`${u.name} saves the fruit for later (Resourceful Korok).`);
+  else consume(u, index);
   if (u.team === 'player' && xp) {
     for (const gains of gainXp(u, Math.min(60, xp), rng)) res.levelUps.push({ uid: u.uid, name: u.name, level: u.level, gains });
   }

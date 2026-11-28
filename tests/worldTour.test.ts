@@ -15,7 +15,8 @@ describe('World Tour', () => {
     expect(run.tour?.legs[0]).toBe('twilight');
     expect(new Set(run.tour?.legs)).toEqual(new Set(TOUR_ORDER));
     const seen: string[] = [run.campaign!];
-    for (let i = 0; i < 16; i++) {
+    const n = TOUR_ORDER.length;
+    for (let i = 0; i < n; i++) {
       offerRegions(run);
       const opt = (run.event as { options: string[] }).options;
       expect(opt.length).toBe(1);
@@ -27,9 +28,9 @@ describe('World Tour', () => {
       if (b) expect(b.units.some((u) => u.team === 'enemy')).toBe(true);
       run.battle = undefined; run.event = undefined;
     }
-    expect(seen.slice(0, 15)).toEqual(run.tour!.legs);
-    expect(seen[15]).not.toBe(seen[14]);
-    expect(run.tour!.legs).toContain(seen[15]);
+    expect(seen.slice(0, n)).toEqual(run.tour!.legs);
+    expect(seen[n]).not.toBe(seen[n - 1]);
+    expect(run.tour!.legs).toContain(seen[n]);
   });
 
   it('stays in the current campaign until its regions are done', () => {

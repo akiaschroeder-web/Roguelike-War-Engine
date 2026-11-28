@@ -19,6 +19,7 @@ import { disarm, pullToward, pushAway } from './windwaker';
 import { activeGroups } from './supports';
 import { hasTrait, traitCount, wildTraits } from './wildGear';
 import { lgSaveFromDeath } from './legend';
+import { hwAbilityBoost, hwGloomMult } from './warriors';
 import type { AbilityDef, Battle, Element, Pos, StatusKind, Terrain, Unit, WeaponDef } from './types';
 
 declare module './types' {
@@ -134,6 +135,7 @@ export function addGloom(b: Battle | undefined, u: Unit, n: number, by?: Unit): 
   let mult = 1;
   if (tr.includes('gloomRes2')) mult *= 0.4; else if (tr.includes('gloomRes')) mult *= 0.7;
   if (hasBuff(u, 'wt:gloomWard')) mult *= 0.4;
+  mult *= hwGloomMult(b, u);
   if (b?.wild && u.team === 'player') mult *= 1 - Math.min(0.5, b.wild.gloomRes * 0.1);
   if (by && b?.bonus === 'demonKingsGloom' && by.team === 'player') mult *= 2;
   const original = u.stats.hp + (u.gloom ?? 0);
@@ -1336,7 +1338,7 @@ function abilityBoost(b: Battle, u: Unit, def: AbilityDef): number {
   if (tags.includes('wind') && hasTrait(u, 'secret:wind')) m *= 1.25;
   if (sacred && hasTrait(u, 'secret:light')) m *= 1.25;
   if (tags.includes('gloom') && hasTrait(u, 'secret:dark')) m *= 1.25;
-  return m;
+  return m * hwAbilityBoost(b, u, def);
 }
 
 export function castWild(b: Battle, u: Unit, def: AbilityDef, rng: RNG, target?: Unit, at?: Pos): WildOutcome | null {
