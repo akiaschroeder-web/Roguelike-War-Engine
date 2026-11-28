@@ -328,3 +328,8 @@ Batch 3 (final):
 - calamityGanonManifested.webp: small.
 - The user confirmed ganondorfHW_alt.webp is an alt art for the existing Ganondorf (OoT `ganondorf`).
 - All art is in.
+
+## User decisions after the build
+1. Sooga uses the doc's Warriors stats (50 30 12 29 21 19 14 12 20 7 55 35) everywhere, including his Wild-pack appearances.
+2. Warriors Ganon keeps the Swords of Valiance drop.
+3. Fado is the Wind Waker violinist Sage.

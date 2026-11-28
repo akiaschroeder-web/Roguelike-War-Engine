@@ -112,7 +112,7 @@ export const NAMED: UnitTemplate[] = [
     stats: st(38, 10, 18, 13, 10, 10, 15, 14, 12, 6, 26, 35), weapons: ['yigaSeal', 'demonCarver'], skill: 'gloryToMasterKohga', rare: true,
     bio: 'The Yiga Clan\'s round, dramatic, endlessly scheming leader. Fell into a chasm once. Built a lot of vehicles down there.' }),
   u({ id: 'sooga', name: 'Sooga', title: 'Yiga Lieutenant', race: 'sheikah', classId: 'yigaLieutenant', size: 2, home: 'kakarikoWild', glyph: 'SG',
-    stats: st(40, 17, 6, 18, 16, 12, 9, 6, 14, 7, 32, 10), weapons: ['demonCarver', 'viciousSickle'], skill: 'unwaveringLoyalty', rare: true,
+    stats: st(50, 30, 12, 29, 21, 19, 14, 12, 20, 7, 55, 35), weapons: ['demonCarver', 'viciousSickle'], skill: 'unwaveringLoyalty', rare: true,
     bio: 'Master Kohga\'s right hand, a red-masked swordsman with twin blades and no sense of humour. (Optional: Age of Calamity.)' }),
   u({ id: 'teba', name: 'Teba', title: 'Veteran Archer', race: 'rito', classId: 'veteranArcher', size: 1, home: 'hebra', glyph: 'TB',
     stats: st(32, 12, 3, 18, 16, 7, 7, 8, 9, 9, 30, 8), weapons: ['falconBow', 'travelersSword'], skill: 'aerialVeteran', bio: 'Rito Village\'s finest warrior, Tulin\'s father, who flew at Vah Medoh with a hero on his back.' }),
