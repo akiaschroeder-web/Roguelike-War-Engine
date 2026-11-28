@@ -19,6 +19,7 @@ import { fsAfterHit, fsMods, fsMultiplier, fsOnKill } from './fourswords';
 import { eoAfterHit, eoCannotAttack, eoMods, eoMultiplier, eoOnKill } from './echoes';
 import { spAfterCombat, spAfterHit, spCannotAttack, spHealMult, spInterceptor, spMods, spMultiplier, spOnKill, spSaveFromDeath } from './spirit';
 import { lrAfterCombat, lrAfterHit, lrCannotAttack, lrInterceptor, lrMods, lrMultiplier, lrOnKill, lrSaveFromDeath } from './lorule';
+import { hwAfterCombat, hwAfterHit, hwCannotAttack, hwMods, hwMultiplier, hwOnKill, hwSaveFromDeath } from './warriors';
 import { tfAfterCombat, tfAfterHit, tfCannotAttack, tfHealMult, tfMods, tfMultiplier, tfOnKill, tfRangeBonus, tfSaveFromDeath } from './triforce';
 
 const rangeBonus = (u: Unit, w: WeaponDef) => wwRangeBonus(u, w) + tpRangeBonus(u, w) + ssRangeBonus(u, w) + wildRangeBonus(u, w) + ogRangeBonus(u, w) + lgRangeBonus(u, w) + phRangeBonus(u, w) + tfRangeBonus(u, w);
@@ -237,6 +238,9 @@ export function situational(b: Battle, u: Unit, pos: Pos, foe: Unit, initiating:
   // Tri Force Heroes: the heroes, Totems, outfits and Hytopians.
   const tfm = tfMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += tfm[k];
+  // Hyrule Warriors & Cadence of Hyrule: the character kits, the exclusive equipment and the groups.
+  const hwm = hwMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
+  for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += hwm[k];
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) ww[k] += tp[k] + ss[k] + wd[k] + og[k] + lg[k] + ph[k] + sp[k] + mn[k];
   // Echoes of Wisdom: formations, desert and river commanders, platforms, groups.
   const eo = eoMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
@@ -259,7 +263,7 @@ function sideStats(
   const d = unitDist({ ...atk, ...atkPos }, { ...def, ...defPos });
   const helpless = !initiating && isHelpless(atk);
   const beaming = !!weapon?.beam && d > 1;
-  if (!weapon || weapon.type === 'staff' || weapon.type === 'instrument' || !canReach(weapon, d, atk) || helpless || (beaming && atk.mp < weapon.beam!) || tpCannotAttack(atk, weapon) || ssCannotAttack(b, atk, weapon, initiating) || wildCannotAttack(b, atk, weapon, initiating, def, foeWeapon) || ogCannotAttack(atk) || lgCannotAttack(atk, def, d) || phCannotAttack(b, atk, def, d, initiating) || spCannotAttack(atk, weapon) || mnCannotAttack(b, atk, def, weapon) || lrCannotAttack(b, atk, def, weapon, d) || tfCannotAttack(b, atk, def, weapon, d)) {
+  if (!weapon || weapon.type === 'staff' || weapon.type === 'instrument' || !canReach(weapon, d, atk) || helpless || (beaming && atk.mp < weapon.beam!) || tpCannotAttack(atk, weapon) || ssCannotAttack(b, atk, weapon, initiating) || wildCannotAttack(b, atk, weapon, initiating, def, foeWeapon) || ogCannotAttack(atk) || lgCannotAttack(atk, def, d) || phCannotAttack(b, atk, def, d, initiating) || spCannotAttack(atk, weapon) || mnCannotAttack(b, atk, def, weapon) || lrCannotAttack(b, atk, def, weapon, d) || tfCannotAttack(b, atk, def, weapon, d) || hwCannotAttack(b, atk)) {
     return { uid: atk.uid, weaponId: weapon?.id ?? null, canAttack: false, dmg: 0, hit: 0, crit: 0, attacks: 0, triangle: 0, effective: false, block: 0, arrowId: null };
   }
   if (eoCannotAttack(b, atk, weapon)) return { uid: atk.uid, weaponId: weapon.id, canAttack: false, dmg: 0, hit: 0, crit: 0, attacks: 0, triangle: 0, effective: false, block: 0, arrowId: null };
@@ -316,6 +320,7 @@ function sideStats(
   dmg = Math.floor(dmg * lrMultiplier(b, atk, atkPos, def, magical, weapon, d, element));
   dmg = Math.floor(dmg * eoMultiplier(b, atk, def, magical, weapon, element));
   dmg = Math.floor(dmg * tfMultiplier(b, atk, atkPos, def, magical, weapon, d, element));
+  dmg = Math.floor(dmg * hwMultiplier(b, atk, def, magical, weapon, element, initiating));
   // Micro vs Normal: 25% unless a weak point is open.
   dmg = Math.floor(dmg * mcMultiplier(b, atk, def, weapon));
   if (adj.finish) dmg = Math.max(dmg, def.hp);
@@ -537,7 +542,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       const line = tpSaveFromDeath(b, target);
       if (line) { dmg = target.hp - 1; saved = 'triforce'; b.log.push(line); }
       else {
-        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target);
+        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target) ?? hwSaveFromDeath(b, target);
         if (ws) { dmg = target.hp - 1; saved = 'triforce'; graceHeal = ws.heal; b.log.push(ws.line); }
       }
     }
@@ -580,6 +585,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit) lrAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
     if (hit) eoAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
     if (hit) tfAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
+    if (hit) b.log.push(...hwAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element));
     if (killed) {
       by.kills++;
       deaths.push(target.uid);
@@ -597,6 +603,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       lrOnKill(b, by, target, rng);
       eoOnKill(b, by, target);
       tfOnKill(b, by, target);
+      hwOnKill(b, by, target);
       killUnit(b, target);
       onKillEffects(b, by, weaponDef(side.weaponId));
       break;
@@ -659,7 +666,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     }
   }
   const landed2 = { atk: strikes.filter((s) => s.by === attacker.uid && !s.splash).reduce((n, s) => n + s.dmg, 0), def: strikes.filter((s) => s.by === defender.uid && !s.splash).reduce((n, s) => n + s.dmg, 0) };
-  for (const x of [...wwAfterCombat(b, attacker, defender), ...tpAfterCombat(b, attacker, defender), ...ssAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...wildAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...ogAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...lgAfterCombat(b, attacker, defender, landed2, rng), ...phAfterCombat(b, attacker, defender, landed2), ...spAfterCombat(b, attacker, defender, landed2), ...mnAfterCombat(b, attacker, defender, landed2), ...lrAfterCombat(b, attacker, defender, landed2), ...tfAfterCombat(b, attacker, defender, landed2)]) {
+  for (const x of [...wwAfterCombat(b, attacker, defender), ...tpAfterCombat(b, attacker, defender), ...ssAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...wildAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...ogAfterCombat(b, attacker, defender, fc.attacker.arrowId, landed2), ...lgAfterCombat(b, attacker, defender, landed2, rng), ...phAfterCombat(b, attacker, defender, landed2), ...spAfterCombat(b, attacker, defender, landed2), ...mnAfterCombat(b, attacker, defender, landed2), ...lrAfterCombat(b, attacker, defender, landed2), ...tfAfterCombat(b, attacker, defender, landed2), ...hwAfterCombat(b, attacker, defender, landed2)]) {
     strikes.push({ by: x.by, target: x.uid, hit: true, crit: false, dmg: x.dmg, heal: 0, targetHp: x.hp, byHp: 0, killed: x.killed, blocked: false, splash: true });
     if (x.killed && !deaths.includes(x.uid)) deaths.push(x.uid);
   }
