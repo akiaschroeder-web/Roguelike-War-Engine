@@ -818,7 +818,9 @@ export type CommanderBonus = 'extraTreasure' | 'healing' | 'forging' | 'postBatt
   // Echoes of Wisdom
   | 'echoCapacity' | 'riftHunter' | 'formationCommand' | 'clockworkArmy' | 'goronObstacles' | 'desertMarch' | 'riverZoraMight' | 'aquaticHealing' | 'falseEchoes' | 'voidReflection'
   // Tri Force Heroes
-  | 'triforceHeroes' | 'hytopianCrafting' | 'fashionTyranny';
+  | 'triforceHeroes' | 'hytopianCrafting' | 'fashionTyranny'
+  // Hyrule Warriors & Cadence of Hyrule
+  | 'whiteSorcery' | 'darkSorcery' | 'crossbowCorps' | 'unseeingBlades' | 'maliceProphecy' | 'zonaiDevices' | 'rhythmOfTheDungeon' | 'maestro';
 
 export type SkillId = string;
 
