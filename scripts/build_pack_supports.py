@@ -176,6 +176,17 @@ PACKS = {
         'DiC Link': 'linkDiC', 'DiC Zelda': 'zeldaDiC', 'Spryte': 'spryte', 'Sing': 'sing', 'EoW Zelda': 'zeldaEoW', 'Navi': 'navi', 'Tatl': 'tatl', 'Ciela': 'ciela',
         'Kass': 'kass', 'Octavo': 'octavo', 'DiC Ganon': 'ganonDiC', 'Wizzro': 'wizzro',
     }),
+    'gods': dict(doc='docs/gods-pack.md', start='## 13. Supports', end='### Groups', suffix='Gods', game='gods',
+        # "Goddess Din, Nayru and Farore × their Oracles, each S" expands into its three pairs. Fierce Deity Link is Termina Link's form.
+        extra='- Din × Oracle Din S\n- Nayru × Oracle Nayru S\n- Farore × Oracle Farore S\n', forms={'fierceDeityLink': 'terminaLink'}, names={
+        'Din': 'goddessDin', 'Nayru': 'goddessNayru', 'Farore': 'goddessFarore', 'Goddess of Time': 'goddessOfTime', 'Horned Demon': 'hornedDemon',
+        'Gerudo Goddess': 'gerudoGoddess', 'Hylia': 'hylia', 'Oracle Din': 'din', 'Oracle Nayru': 'nayru', 'Oracle Farore': 'farore',
+        'OoT Ganondorf': 'ganondorf', 'Ganondorf': 'ganondorf', 'Demise': 'demise', 'Darunia': 'darunia', 'Eldin (Light Spirit)': 'eldin', 'Dinraal': 'dinraal',
+        'OoT Zelda': 'zelda', 'Wild Zelda': 'zeldaWild', 'Rauru (OoT)': 'rauru', 'Zonai Rauru': 'rauruZonai', 'Naydra': 'naydra', 'Hero of Time': 'link',
+        'Great Deku Tree': 'dekuTree', 'Makar': 'makar', 'Hestu': 'hestu', 'Farosh': 'farosh', 'Termina Link': 'terminaLink', 'Fierce Deity Link': 'fierceDeityLink',
+        'Terrako': 'terrako', 'Ciela': 'ciela', 'Majora': 'majorasMask', 'Cia': 'cia', 'Wild Link': 'heroOfTheWild', 'Morshu': 'morshu', 'Ravio': 'ravio',
+        'Malanya': 'malanya', 'Nabooru': 'nabooru', 'Urbosa': 'urbosa', 'Riju': 'riju', 'Ardi': 'ardi', 'Twinrova': 'koume', 'Dohna': 'dohna', 'Null': 'nullEoW',
+    }),
 }
 SKIP = {'Epona', 'Four Giants', 'OOT Potion Shopkeeper', 'OoT Potion Shopkeeper', 'Cubus Sisters',
         # Four Swords: rows the pack entry expands into concrete pairs

@@ -9,6 +9,8 @@ import { lgImmune } from './legend';
 import { phImmune } from './phantom';
 import { spImmune } from './spirit';
 import { eoImmune } from './echoes';
+import { gdImmune } from './gods';
+import { divineStatusTurns } from './divine';
 import type { Battle, Element, StatusKind, Unit } from './types';
 
 export const STATUS_INFO: Record<StatusKind, { name: string; icon: string; desc: string; good?: boolean }> = {
@@ -77,6 +79,7 @@ export function immuneTo(u: Unit, kind: StatusKind): boolean {
   if (phImmune(u, kind)) return true;
   if (spImmune(u, kind)) return true;
   if (eoImmune(u, kind)) return true;
+  if (gdImmune(u, kind)) return true;
   return false;
 }
 
@@ -87,6 +90,7 @@ export function hasComposer(u: Unit): boolean {
 
 export function addStatus(u: Unit, kind: StatusKind, turns: number) {
   if (immuneTo(u, kind)) return;
+  turns = divineStatusTurns(u, kind, turns, !!STATUS_INFO[kind]?.good);
   const cur = u.statuses.find((s) => s.kind === kind);
   if (cur) cur.turns = Math.max(cur.turns, turns);
   else u.statuses.push({ kind, turns });

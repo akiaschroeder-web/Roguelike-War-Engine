@@ -11,6 +11,7 @@
 import { BOSSES, ENEMIES, GEAR, WEAPONS } from '../data/registry';
 import { GREAT_PALACE, GREAT_PALACE_SHADOW, Z2_SPELLS } from '../content/original';
 import { anchorCost, footDist, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { divinePresence } from './divine';
 import { RNG } from './rng';
 import { INF, isMagical } from './rules';
 import { restoreForm, transformInto } from './transform';
@@ -384,7 +385,7 @@ export function aolCostMult(b: Battle | undefined, u: Unit, def: AbilityDef): nu
 }
 
 const fallenAlly = (b: Battle, u: Unit) => [...b.fallen].reverse().find((f) => f.team === u.team && !f.summoned && !f.npc && !f.isBoss);
-const ordinaryNear = (b: Battle, u: Unit, r: number) => foesOf(b, u).filter((e) => !e.isBoss && !e.originalForm && unitDist(u, e) <= r && !e.hidden);
+const ordinaryNear = (b: Battle, u: Unit, r: number) => foesOf(b, u).filter((e) => !e.isBoss && !e.originalForm && !divinePresence(e) && unitDist(u, e) <= r && !e.hidden);
 
 export function aolTiles(b: Battle, u: Unit, def: AbilityDef): Pos[] {
   if (def.id !== 'rideElevator') return [];

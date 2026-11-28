@@ -27,6 +27,8 @@ export interface MetaProgress {
   figurines?: string[];
   enemiesSeen: string[];
   itemsSeen: string[];
+  /** The Gods and Goddesses: deities permanently unlocked (their commanders become available). */
+  divine?: string[];
 }
 
 export function emptyProgress(): MetaProgress {

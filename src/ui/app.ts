@@ -17,6 +17,10 @@ import { doEchoesCamp, ECHOES_FACILITIES, echoesCampOptions, echoesStatus } from
 import { doTriforceCamp, TF_FACILITIES, triforceCampOptions, triforceStatus } from '../engine/triforceRun';
 import { ALT_LOADOUTS } from '../content/triforce';
 import { warriorsStatus } from '../engine/warriorsRun';
+import { deploySlots, slotsOf } from '../engine/divine';
+import { doGodsCamp, godsCampOptions, GODS_FACILITIES, godsStatus } from '../engine/godsRun';
+import { reshape } from '../engine/gods';
+import { COMMANDERS as GODS_COMMANDERS } from '../content/gods/commanders';
 import { CDI_FACILITIES, cdiCampOptions, cdiStatus, doCdiCamp } from '../engine/cdiRun';
 import { canWield, type LevelUp } from '../engine/combat';
 import { randomSeed } from '../engine/rng';
@@ -71,6 +75,9 @@ const NODE_INFO: Record<NodeType, { icon: string; label: string; desc: string }>
 type EventOf<T extends RunEvent['type']> = Extract<RunEvent, { type: T }>;
 const VESSEL_SLOT_SET = new Set<string>(VESSEL_SLOTS);
 
+/** The divine commanders (locked until the deity is unlocked for good). */
+const DIVINE_CMD = new Set(GODS_COMMANDERS.map((c) => c.heroId));
+
 export class App {
   private run: RunWithEvent | null = loadRun();
   private meta: Meta = loadMeta();
@@ -88,6 +95,17 @@ export class App {
 
   private save() {
     saveRun(this.run);
+    this.syncDivine();
+  }
+
+  /** Deities unlocked this campaign are unlocked for good (their commanders appear on the commander screen). */
+  private syncDivine() {
+    const got = this.run?.gods?.unlocked ?? [];
+    if (!got.length) return;
+    const have = (this.meta.divine ??= []);
+    let n = 0;
+    for (const id of got) if (!have.includes(id)) { have.push(id); n++; }
+    if (n) saveMeta(this.meta);
   }
 
   private setScreen(html: string, cls = '') {
@@ -328,13 +346,14 @@ export class App {
         <div class="page">
           <div class="page-head"><button class="btn" data-nav="back">← Back</button><h1>Choose your Commander</h1><span></span></div>
           <p class="dim center-text">Each commander brings their own army and a special bonus. If the commander falls, the campaign is over.</p>
-          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi'] as const).map((pack) => `<h2 class="pack-head">${pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
-          <div class="card-grid">${[...COMMANDERS.filter((c) => (c.campaign ?? 'hyrule') === pack), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
+          ${(['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors', 'cdi', 'gods'] as const).map((pack) => `<h2 class="pack-head">${pack === 'gods' ? 'The Gods and Goddesses · Divine commanders (unlock a deity through a divine encounter, or the Golden Realm)' : pack === 'cdi' ? 'The CD-i Games & the DiC Series · Koridai, Gamelon and Tolemac' : pack === 'warriors' ? 'Hyrule Warriors & Cadence of Hyrule · The Four Wars' : pack === 'echoes' ? 'Echoes of Wisdom · Hyrule and the Still World' : pack === 'triforce' ? 'Tri Force Heroes · Hytopia and the Drablands' : pack === 'lorule' ? 'A Link Between Worlds · Hyrule and Lorule' : pack === 'fourswords' ? 'Four Swords & Four Swords Adventures · The Four Sword Sanctuary' : pack === 'minish' ? 'The Minish Cap · Hyrule in the Era of the Minish' : pack === 'spirit' ? 'Spirit Tracks · New Hyrule' : pack === 'phantom' ? 'Phantom Hourglass · The World of the Ocean King' : pack === 'hyrule' ? 'Ocarina of Time · Hyrule' : pack === 'termina' ? "Majora's Mask · Termina" : pack === 'greatSea' ? 'The Wind Waker · The Great Sea' : pack === 'twilight' ? 'Twilight Princess · Twilight Hyrule' : pack === 'skyward' ? 'Skyward Sword · The Sky' : pack === 'wild' ? 'Era of the Wild · Hyrule Reborn' : pack === 'legend' ? 'Era of Legend · Hyrule, Koholint, Holodrum and Labrynna' : 'The Legend of Zelda & Zelda II · Original Hyrule'}</h2>
+          <div class="card-grid">${[...COMMANDERS.filter((c) => (pack === 'gods' ? DIVINE_CMD.has(c.heroId) : (c.campaign ?? 'hyrule') === pack && !DIVINE_CMD.has(c.heroId))), ...(pack === 'triforce' ? ALT_LOADOUTS as typeof COMMANDERS : [])].map((c) => {
+            const locked = DIVINE_CMD.has(c.heroId) && !p.divine?.includes(c.heroId);
             const alt = ALT_LOADOUTS.includes(c);
             const isChosen = chosen === c.heroId && (alt ? choices.campaign === 'triforce' : !(choices.campaign === 'triforce' && ALT_LOADOUTS.some((a) => a.heroId === c.heroId)));
             const t = TEMPLATES[c.heroId];
             const army = c.units.map((id) => TEMPLATES[id]);
-            return `<div class="pick ${isChosen ? 'chosen' : ''}" data-nav="pick" data-id="${c.heroId}"${alt ? ' data-camp="triforce"' : ''}>${templateCard(t, `
+            return `<div class="pick ${isChosen ? 'chosen' : ''} ${locked ? 'locked' : ''}" ${locked ? 'title="Locked: recruit this deity through a divine encounter (the Golden Goddesses: win the Golden Realm)"' : `data-nav="pick" data-id="${c.heroId}"`}${alt ? ' data-camp="triforce"' : ''}>${locked ? '<div class="badge">🔒 Locked</div>' : ''}${templateCard(t, `
               <div class="army-box"><div class="small"><b>${esc(c.armyName)}</b></div>
                 <div class="army-tokens">${army.map((a) => `<span title="${esc(a.name)}">${token({ home: a.home, glyph: a.glyph, team: 'player', portraitId: a.id }, 30)}</span>`).join('')}
                   <span class="dim small">${army.map((a) => esc(a.name)).join(', ')}</span></div>
@@ -466,6 +485,7 @@ export class App {
           return `<div class="tb-res" title="${esc(s.line)} · the kingdom you are in · Baby Maiamai rescued (every 10: a Nice upgrade at the Maiamai Nursery) · Nice tools · Ravio's rentals out · Sages freed · Master Ore"><span class="dim small">${esc(s.line)} · ${esc(s.kingdom)}</span> <span class="dim small">Maiamai</span> <b>🐙${s.maiamai}/100</b>${s.niceReady ? ` <b title="Nice upgrades ready">✨${s.niceReady}</b>` : ''} <span class="dim small">Nice</span> <b>${s.nice}</b> <span class="dim small">Rentals</span> <b>🐰${s.rentals}</b> <span class="dim small">Sages</span> <b>${s.sages}/7</b> <span class="dim small">Ore</span> <b>${s.ore}</b></div>`; })() : ''}
         ${run.campaign === 'triforce' ? (() => { const s = triforceStatus(run);
           return `<div class="tb-res" title="${esc(s.line)} · the three heroes in the army · crafting materials · outfits owned · Totem drill (Command Points) · Lady Maud's Fashion Curse · the Challenge Board modifier for the next battle"><span class="dim small">${esc(s.line)}</span> <span class="dim small">Heroes</span> <b>${s.heroes}/3</b> <span class="dim small">Materials</span> <b>🧵${s.mats}</b> <span class="dim small">Outfits</span> <b>👗${s.outfits}</b> <span class="dim small">Drill</span> <b>${s.drill}/3</b>${s.cursed ? ' <b title="Lady Maud\'s Fashion Curse holds over Hytopia">☂ cursed</b>' : ''}${s.challenge ? ` <span class="dim small">Challenge</span> <b>${esc(s.challenge)}</b>` : ''}</div>`; })() : ''}
+        ${godsStatus(run) ? `<div class="tb-res" title="The Gods and Goddesses: a pending divine trial (your next ordinary battle) and the Horned Demon's Essence"><b>🔺 ${esc(godsStatus(run)!)}</b></div>` : ''}
         ${run.campaign === 'cdi' ? (() => { const s = cdiStatus(run);
           return `<div class="tb-res" title="The CD-i route: Koridai's Faces of Evil, Gamelon and Dodomai, Tolemac's shrines, then Ganon's Lair. Each region's boss recruits itself and the next heroes. Celestial Signs come from Tolemac's shrines: all seven weaken Ganon."><span class="dim small">CD-i</span> <b>🪔 ${esc(s.line)}</b> <span class="dim small">Celestial Signs</span> <b>✦${s.signs}/7</b></div>`; })() : ''}
         ${run.campaign === 'warriors' ? (() => { const s = warriorsStatus(run);
@@ -874,6 +894,7 @@ export class App {
         ${summary.fourswords?.length ? `<div class="res-drops"><div class="dim small">Four Swords</div>${summary.fourswords.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.lorule?.length ? `<div class="res-drops"><div class="dim small">Hyrule and Lorule</div>${summary.lorule.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.cdi?.length ? `<div class="res-drops"><div class="dim small">Koridai, Gamelon and Tolemac</div>${summary.cdi.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
+        ${summary.gods?.length ? `<div class="res-drops"><div class="dim small">The Gods and Goddesses</div>${summary.gods.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.warriors?.length ? `<div class="res-drops"><div class="dim small">The Four Wars</div>${summary.warriors.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.triforce?.length ? `<div class="res-drops"><div class="dim small">Hytopia</div>${summary.triforce.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         ${summary.spirit?.length ? `<div class="res-drops"><div class="dim small">Spirit Tracks</div>${summary.spirit.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
@@ -1015,9 +1036,10 @@ export class App {
     const chosen = new Set(run.roster.filter((u) => u.isCommander).map((u) => u.uid));
     const node = currentNode(run);
     const naval = !!node && isNavalNode(run, node);
-    const landCount = () => run.roster.filter((u) => chosen.has(u.uid) && !isVessel(u)).length;
+    // A deity takes 3 deployment slots (engine/divine.ts).
+    const landCount = () => slotsOf(run.roster.filter((u) => chosen.has(u.uid) && !isVessel(u)));
     const shipCount = () => run.roster.filter((u) => chosen.has(u.uid) && isVessel(u)).length;
-    const room = (u: Unit) => (isVessel(u) ? naval && shipCount() < navalDeployCap(run) : landCount() < deployCap(run));
+    const room = (u: Unit) => (isVessel(u) ? naval && shipCount() < navalDeployCap(run) : landCount() + deploySlots(u) <= deployCap(run));
     // Default: commander plus the healthiest units (and the sturdiest ships at sea).
     for (const u of [...run.roster].sort((a, b) => b.hp / b.stats.hp - a.hp / a.stats.hp)) if (room(u)) chosen.add(u.uid);
     const render = () => {
@@ -1025,11 +1047,11 @@ export class App {
         ${this.topBar()}
         <div class="page">
           <h1>Deployment</h1>
-          <p class="dim center-text">Choose up to <b>${deployCap(run)}</b> units. Benched units recover extra HP. (${landCount()}/${deployCap(run)})
+          <p class="dim center-text">Choose up to <b>${deployCap(run)}</b> deployment slots (a deity takes 3). Benched units recover extra HP. (${landCount()}/${deployCap(run)})
             ${naval ? `<br>⛵ <b>Sea battle</b>: also choose up to <b>${navalDeployCap(run)}</b> ships (${shipCount()}/${navalDeployCap(run)}). Your units start aboard them.` : run.roster.some(isVessel) ? '<br><span class="dim">This fight is on land: your ships wait in the harbour.</span>' : ''}</p>
           <div class="deploy-grid">${run.roster.map((u) => `
             <button class="deploy ${chosen.has(u.uid) ? 'on' : ''}" data-nav="toggle" data-uid="${u.uid}" ${u.isCommander || (isVessel(u) && !naval) ? 'disabled' : ''}>
-              ${token(u, 40)}<div><b>${esc(u.name)}</b><div class="dim small">Lv ${u.level} ${esc(CLASSES[u.classId]?.name ?? '')}${u.size > 1 ? ` · Size ${u.size}` : ''}</div>${hpBar(u.hp, u.stats.hp)}<div class="dim small">HP ${u.hp}/${u.stats.hp}</div></div>
+              ${token(u, 40)}<div><b>${esc(u.name)}</b><div class="dim small">Lv ${u.level} ${esc(CLASSES[u.classId]?.name ?? '')}${u.size > 1 ? ` · Size ${u.size}` : ''}${deploySlots(u) > 1 ? ` · ${deploySlots(u)} slots` : ''}</div>${hpBar(u.hp, u.stats.hp)}<div class="dim small">HP ${u.hp}/${u.stats.hp}</div></div>
             </button>`).join('')}</div>
           <div class="center-text"><button class="btn primary big" data-nav="go">To Battle →</button></div>
         </div>`);
@@ -1309,6 +1331,20 @@ export class App {
 
   /** Era of the Wild camp facilities (section 32), shown as expansions of the camp, shop and blacksmith. */
   private wildFacilitiesHtml(where: 'camp' | 'shop' | 'smith'): string {
+    return this.godsFacilitiesHtml(where) + this.packFacilitiesHtml(where);
+  }
+
+  /** The Horned Demon's command: the Horned Statue at camp (any campaign). */
+  private godsFacilitiesHtml(where: 'camp' | 'shop' | 'smith'): string {
+    const run = this.run!;
+    const opts = godsCampOptions(run, where);
+    if (!opts.length) return '';
+    return `<h3>The Horned Statue <span class="dim small">${esc(godsStatus(run) ?? '')}</span></h3>
+      <details class="wild-facility"><summary><b>${GODS_FACILITIES.hornedStatue.icon} ${esc(GODS_FACILITIES.hornedStatue.name)}</b></summary><div class="shop-list">${opts.map((o) =>
+        `<div class="shop-item"><div>${esc(o.label)}<div class="dim small">${esc(o.desc)}</div></div><span><button class="btn small" data-nav="wildcamp" data-key="${esc(o.key)}" data-sel="" data-where="${where}" ${o.ok ? '' : 'disabled'}>Go</button></span></div>`).join('')}</div></details>`;
+  }
+
+  private packFacilitiesHtml(where: 'camp' | 'shop' | 'smith'): string {
     const run = this.run!;
     if (run.campaign === 'minish') return this.minishFacilitiesHtml(where);
     if (run.campaign === 'fourswords') return this.fourswordsFacilitiesHtml(where);
@@ -1423,6 +1459,18 @@ export class App {
       wildcamp: async (el: HTMLElement) => {
         const key = el.dataset.key!;
         const where = el.dataset.where as 'camp' | 'shop' | 'smith';
+        if (key.startsWith('gods:')) {
+          const go = godsCampOptions(run, where).find((o) => o.key === key);
+          if (!go) return;
+          let guid: string | undefined;
+          if (go.pick) { const picked = await this.unitPicker(esc(go.label), go.pick, (u) => `HP ${u.stats.hp} · STA ${u.stats.sta} · MP ${u.stats.mp} · STR ${u.stats.str} · SPD ${u.stats.spd}`); if (!picked) return; guid = picked; }
+          const gline = doGodsCamp(run, key, guid, reshape);
+          this.save();
+          rerender();
+          const m = modal(`<p>${esc(gline ?? 'The statue does not answer.')}</p><button class="btn primary" data-close>OK</button>`, { dismissable: true }); void m;
+          if (gline) sfx('secret');
+          return;
+        }
         if (run.campaign === 'fourswords') {
           const fo = fourswordsCampOptions(run, where).find((o) => o.key === key);
           if (!fo) return;

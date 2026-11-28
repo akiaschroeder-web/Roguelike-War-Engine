@@ -21,6 +21,7 @@ import { spAfterCombat, spAfterHit, spCannotAttack, spHealMult, spInterceptor, s
 import { lrAfterCombat, lrAfterHit, lrCannotAttack, lrInterceptor, lrMods, lrMultiplier, lrOnKill, lrSaveFromDeath } from './lorule';
 import { hwAfterCombat, hwAfterHit, hwCannotAttack, hwMods, hwMultiplier, hwOnKill, hwSaveFromDeath } from './warriors';
 import { cdAfterCombat, cdAfterHit, cdMods, cdMultiplier, cdOnKill, cdOnMiss, cdOnStrike, cdSaveFromDeath, cdXpMult } from './cdi';
+import { gdAfterHit, gdMods, gdMultiplier, gdOnKill, gdOnStrike, gdPierce, gdSaveFromDeath } from './gods';
 import { tfAfterCombat, tfAfterHit, tfCannotAttack, tfHealMult, tfMods, tfMultiplier, tfOnKill, tfRangeBonus, tfSaveFromDeath } from './triforce';
 
 const rangeBonus = (u: Unit, w: WeaponDef) => wwRangeBonus(u, w) + tpRangeBonus(u, w) + ssRangeBonus(u, w) + wildRangeBonus(u, w) + ogRangeBonus(u, w) + lgRangeBonus(u, w) + phRangeBonus(u, w) + tfRangeBonus(u, w);
@@ -245,6 +246,9 @@ export function situational(b: Battle, u: Unit, pos: Pos, foe: Unit, initiating:
   // The CD-i and DiC packs: the character kits, the exclusive equipment and the groups.
   const cdm = cdMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += cdm[k];
+  // The Gods and Goddesses: the deities' auras, the divine gear, the groups and the laws.
+  const gdm = gdMods(b, u, pos, foe);
+  for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) mn[k] += gdm[k];
   for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'hit', 'avoid', 'crit', 'dmg'] as const) ww[k] += tp[k] + ss[k] + wd[k] + og[k] + lg[k] + ph[k] + sp[k] + mn[k];
   // Echoes of Wisdom: formations, desert and river commanders, platforms, groups.
   const eo = eoMods(b, u, pos, foe, initiating, WEAPONS[u.weapons[0]]);
@@ -267,7 +271,7 @@ function sideStats(
   const d = unitDist({ ...atk, ...atkPos }, { ...def, ...defPos });
   const helpless = !initiating && isHelpless(atk);
   const beaming = !!weapon?.beam && d > 1;
-  if (!weapon || weapon.type === 'staff' || weapon.type === 'instrument' || !canReach(weapon, d, atk) || helpless || (beaming && atk.mp < weapon.beam!) || tpCannotAttack(atk, weapon) || ssCannotAttack(b, atk, weapon, initiating) || wildCannotAttack(b, atk, weapon, initiating, def, foeWeapon) || ogCannotAttack(atk) || lgCannotAttack(atk, def, d) || phCannotAttack(b, atk, def, d, initiating) || spCannotAttack(atk, weapon) || mnCannotAttack(b, atk, def, weapon) || lrCannotAttack(b, atk, def, weapon, d) || tfCannotAttack(b, atk, def, weapon, d) || hwCannotAttack(b, atk)) {
+  if (!weapon || weapon.type === 'staff' || weapon.type === 'instrument' || !canReach(weapon, d, atk) || helpless || (beaming && atk.mp < weapon.beam!) || tpCannotAttack(atk, weapon) || ssCannotAttack(b, atk, weapon, initiating) || wildCannotAttack(b, atk, weapon, initiating, def, foeWeapon) || ogCannotAttack(atk) || lgCannotAttack(atk, def, d) || phCannotAttack(b, atk, def, d, initiating) || spCannotAttack(atk, weapon) || mnCannotAttack(b, atk, def, weapon) || lrCannotAttack(b, atk, def, weapon, d) || tfCannotAttack(b, atk, def, weapon, d) || hwCannotAttack(b, atk) || (!initiating && !!atk.gdManifest)) {
     return { uid: atk.uid, weaponId: weapon?.id ?? null, canAttack: false, dmg: 0, hit: 0, crit: 0, attacks: 0, triangle: 0, effective: false, block: 0, arrowId: null };
   }
   if (eoCannotAttack(b, atk, weapon)) return { uid: atk.uid, weaponId: weapon.id, canAttack: false, dmg: 0, hit: 0, crit: 0, attacks: 0, triangle: 0, effective: false, block: 0, arrowId: null };
@@ -302,6 +306,8 @@ function sideStats(
   const power = offense + might + tri + am.dmg + sa.dmg;
   let defense = magical ? ds.res + dm.res : Math.max(0, ds.def + dm.def + sd.def) + terrain.def;
   if (weapon.pierce) defense = Math.floor(defense * (1 - weapon.pierce));
+  const gp = gdPierce(b, atk, magical);
+  if (gp) defense = Math.floor(defense * (1 - gp));
   const adj = tpSideAdjust(b, atk, def, weapon, arrow, defense, magical);
   const sadj = ssSideAdjust(b, atk, def, weapon, arrow, adj.defense, magical, initiating);
   const wadj = wildSideAdjust(b, atk, def, weapon, arrow, sadj.defense, magical, initiating);
@@ -326,6 +332,7 @@ function sideStats(
   dmg = Math.floor(dmg * tfMultiplier(b, atk, atkPos, def, magical, weapon, d, element));
   dmg = Math.floor(dmg * hwMultiplier(b, atk, def, magical, weapon, element, initiating));
   dmg = Math.floor(dmg * cdMultiplier(b, atk, def, magical, weapon, element, initiating, d));
+  dmg = Math.floor(dmg * gdMultiplier(b, atk, def, magical, weapon, element));
   // Micro vs Normal: 25% unless a weak point is open.
   dmg = Math.floor(dmg * mcMultiplier(b, atk, def, weapon));
   if (adj.finish) dmg = Math.max(dmg, def.hp);
@@ -529,6 +536,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit) { const ss = ssOnStrike(b, by, target, dmg, weaponDef(side.weaponId), rng); dmg = ss.dmg; if (ss.line) b.log.push(ss.line); }
     if (hit && dmg > 0) { const ws = wildOnStrike(b, by, target, dmg, weaponDef(side.weaponId), rng, blocked); dmg = ws.dmg; if (ws.line) b.log.push(ws.line); }
     if (hit && dmg > 0) { const cs = cdOnStrike(b, by, target, dmg); dmg = cs.dmg; if (cs.line) b.log.push(cs.line); }
+    if (hit && dmg > 0) { const gs = gdOnStrike(b, by, target, dmg, side.weaponId); dmg = gs.dmg; if (gs.line) b.log.push(gs.line); }
     if (hit) { const og = ogOnStrike(b, by, target, dmg); dmg = og.dmg; if (og.line) b.log.push(og.line); }
     if (hit && dmg > 0) { const lg = lgOnStrike(b, by, target, dmg, rng); dmg = lg.dmg; if (lg.line) b.log.push(lg.line); }
     // Magic Armor: MP (or Rupees) pay for the damage instead.
@@ -548,7 +556,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       const line = tpSaveFromDeath(b, target);
       if (line) { dmg = target.hp - 1; saved = 'triforce'; b.log.push(line); }
       else {
-        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target) ?? hwSaveFromDeath(b, target) ?? cdSaveFromDeath(b, target, by);
+        const ws = wildSaveFromDeath(b, target, by) ?? ogSaveFromDeath(target) ?? lgSaveFromDeath(b, target) ?? spSaveFromDeath(b, target) ?? mnSaveFromDeath(b, target) ?? lrSaveFromDeath(b, target) ?? tfSaveFromDeath(b, target) ?? hwSaveFromDeath(b, target) ?? cdSaveFromDeath(b, target, by) ?? gdSaveFromDeath(b, target);
         if (ws) { dmg = target.hp - 1; saved = 'triforce'; graceHeal = ws.heal; b.log.push(ws.line); }
       }
     }
@@ -593,6 +601,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
     if (hit) tfAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element);
     if (hit) b.log.push(...hwAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element));
     if (hit) b.log.push(...cdAfterHit(b, by, target, dmg, weaponDef(side.weaponId)));
+    if (hit) b.log.push(...gdAfterHit(b, by, target, dmg, weaponDef(side.weaponId), side.element));
     else b.log.push(...cdOnMiss(b, by));
     if (killed) {
       by.kills++;
@@ -613,6 +622,7 @@ export function resolveCombat(b: Battle, attacker: Unit, defender: Unit, rng: RN
       tfOnKill(b, by, target);
       hwOnKill(b, by, target);
       cdOnKill(b, by, target);
+      gdOnKill(b, by, target);
       killUnit(b, target);
       onKillEffects(b, by, weaponDef(side.weaponId));
       break;

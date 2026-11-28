@@ -60,6 +60,8 @@ const SPECIAL = (open: number, water = INF, rough = 2, gap = INF) => ({
   eoFlyingTile: open, eoCloud: open, eoTrampoline: open, eoWindCannon: INF, eoSign: open, eoCarrot: open, eoMeat: open, eoFish: open,
   // Tri Force Heroes (a Water Pillar stands in water too; the Triforce Gateway opens for three units)
   elevatedSwitch: open, totemPlatform: open, triforceGateway: INF, gripshotTarget: INF, waterPillar: open, outfitPedestal: open,
+  // Gods and Goddesses (Stasis Fields and Divine Barriers block until they fade or are dispelled)
+  divineGround: open, sacredGrove: open, sacredSand: rough, stasisField: INF, essenceWell: open, divineBarrier: INF, goldenSanctuary: open,
 });
 export const MOVE_COSTS: Record<MoveType, Record<Terrain, number>> = {
   foot:    { plain: 1, forest: 2, mountain: 3, water: INF, wall: INF, fort: 1, lava: 2, ...SPECIAL(1) },
@@ -282,6 +284,9 @@ export const TERRAIN_BONUS: Record<Terrain, { avoid: number; def: number; heal: 
   // Tri Force Heroes
   elevatedSwitch: { avoid: 0, def: 0, heal: 0 }, totemPlatform: { avoid: 5, def: 0, heal: 0 }, triforceGateway: { avoid: 0, def: 0, heal: 0 },
   gripshotTarget: { avoid: 0, def: 0, heal: 0 }, waterPillar: { avoid: 5, def: 0, heal: 0 }, outfitPedestal: { avoid: 0, def: 0, heal: 0 },
+  // Gods and Goddesses (their healing lives in engine/gods.ts: it depends on who stands there)
+  divineGround: { avoid: 0, def: 0, heal: 0 }, sacredGrove: { avoid: 15, def: 0, heal: 0 }, sacredSand: { avoid: 0, def: 0, heal: 0 }, stasisField: { avoid: 0, def: 0, heal: 0 },
+  essenceWell: { avoid: 0, def: 0, heal: 0 }, divineBarrier: { avoid: 0, def: 0, heal: 0 }, goldenSanctuary: { avoid: 10, def: 2, heal: 0 },
 };
 
 /** Water-like spaces: swimmers move through them, others can't. */
@@ -544,6 +549,13 @@ export const SPECIAL_TERRAIN: Record<Exclude<Terrain, BaseTerrain>, { name: stri
   gripshotTarget: { name: 'Gripshot Target', color: '#8a8a9a' },
   waterPillar: { name: 'Water Pillar', color: '#6ab0f0' },
   outfitPedestal: { name: 'Outfit Pedestal', color: '#e08ac8' },
+  divineGround: { name: 'Divine Ground', color: '#f4e6a8' },
+  sacredGrove: { name: 'Sacred Grove', color: '#5fbf6a' },
+  sacredSand: { name: 'Sacred Sand', color: '#e8c070' },
+  stasisField: { name: 'Stasis Field', color: '#c8a0f0' },
+  essenceWell: { name: 'Essence Well', color: '#7a3a8a' },
+  divineBarrier: { name: 'Divine Barrier', color: '#fff6c8' },
+  goldenSanctuary: { name: 'Golden Sanctuary', color: '#f0d050' },
 };
 
 /** Lava damage at the start of a unit's turn (as % of max HP). */

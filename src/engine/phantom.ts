@@ -11,6 +11,7 @@ import { BOSSES, ENEMIES, GEAR, ITEMS, TEMPLATES, WEAPONS, worldDef } from '../d
 import { HOURGLASS_COSTS, OCEAN_KING_TEMPLE, PH_FEATURES, PH_SPOILS, SHIP_SETS, PH_CAPACITY } from '../content/phantom';
 import { QUEST_ITEMS as PH_QUEST } from '../content/phantom/items';
 import { anchorCost, footDist, footprint, inBounds, keyOf, tilesInRange, unitAt, unitDist } from './grid';
+import { divinePresence } from './divine';
 import { repairComponent, isVessel } from './naval';
 import { RNG } from './rng';
 import { INF, WATERY } from './rules';
@@ -705,7 +706,7 @@ function raiseWhirlwinds(b: Battle, around: Unit, n: number, turns = 4): number 
   return made;
 }
 function possessionTarget(b: Battle, bel: Unit): Unit | undefined {
-  const list = foesOf(b, bel).filter((e) => !e.isBoss && !e.isCommander && !isVessel(e) && !e.phPossessed && unitDist(bel, e) <= 3);
+  const list = foesOf(b, bel).filter((e) => !e.isBoss && !e.isCommander && !isVessel(e) && !e.phPossessed && !divinePresence(e) && unitDist(bel, e) <= 3);
   return list.find((e) => e.templateId === 'linebeck') ?? list.sort((x, y) => y.stats.str - x.stats.str)[0];
 }
 function possess(b: Battle, bel: Unit, t: Unit) {

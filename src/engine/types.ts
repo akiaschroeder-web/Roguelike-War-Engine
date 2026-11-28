@@ -65,6 +65,9 @@ export interface AbilityDef {
   effective?: string[];
   /** Personal abilities: usable once per battle. */
   oncePerBattle?: boolean;
+  /** A deity's ultimate (engine/divine.ts): once per battle, never refreshed; may also cost stamina (`extraSta`). */
+  ultimate?: boolean;
+  extraSta?: number;
   /** Known automatically by anyone carrying one of these weapons or having this skill. */
   grantedBy?: { weapons?: string[]; skill?: string; gear?: string[]; race?: string; templates?: string[]; everyone?: boolean; skills?: string[]; races?: string[] };
   /** Situational actions (Board, Disembark, Pick Up…): shown as their own button when usable, not in the Abilities menu. */
@@ -182,7 +185,9 @@ export type Terrain = BaseTerrain | 'cracked' | 'timeBlock' | 'timeGap' | 'bridg
   | 'eoTable' | 'eoBox' | 'eoOldBed' | 'eoSoftBed' | 'eoZeldaBed' | 'eoBoulder' | 'eoRock' | 'eoPot' | 'eoIceBlock' | 'eoTorch' | 'eoFlyingTile' | 'eoCloud'
   | 'eoTrampoline' | 'eoWindCannon' | 'eoSign' | 'eoCarrot' | 'eoMeat' | 'eoFish'
   // Tri Force Heroes battlefield spaces (engine/triforce.ts)
-  | 'elevatedSwitch' | 'totemPlatform' | 'triforceGateway' | 'gripshotTarget' | 'waterPillar' | 'outfitPedestal';
+  | 'elevatedSwitch' | 'totemPlatform' | 'triforceGateway' | 'gripshotTarget' | 'waterPillar' | 'outfitPedestal'
+  // Gods and Goddesses battlefield spaces (engine/gods.ts; the Temporal Rift is the Echoes Unstable Rift)
+  | 'divineGround' | 'sacredGrove' | 'sacredSand' | 'stasisField' | 'essenceWell' | 'divineBarrier' | 'goldenSanctuary';
 
 export type Team = 'player' | 'enemy';
 
@@ -411,6 +416,8 @@ export interface WeaponDef {
   hw?: string[];
   /** CD-i and DiC pack effects handled by engine/cdi.ts (the exclusive equipment). */
   cd?: string[];
+  /** Gods and Goddesses pack effects handled by engine/gods.ts (the divine equipment). */
+  gd?: string[];
 }
 
 /** Era of the Wild weapon effects (section 13). */
@@ -487,6 +494,8 @@ export interface GearDef {
   hw?: string[];
   /** CD-i and DiC pack effects handled by engine/cdi.ts (the exclusive equipment). */
   cd?: string[];
+  /** Gods and Goddesses pack effects handled by engine/gods.ts (the divine equipment). */
+  gd?: string[];
 }
 
 export type GearEffect =
@@ -661,6 +670,10 @@ export interface PermanentItemDef {
   stat: keyof Stats;
   amount: number;
   desc: string;
+  /** More permanent stat changes on top of `stat` (the Divine Blessings). */
+  extra?: Partial<Record<keyof Stats, number>>;
+  /** A special effect resolved by engine/gods.ts (the Forbidden Blessing). */
+  special?: string;
 }
 
 export interface WorldDef {
@@ -723,6 +736,8 @@ export interface UnitTemplate {
   exclusiveWith?: string[];
   /** A transformation of another template (shares its progression): never offered at recruitment. */
   formOf?: string;
+  /** A deity (engine/divine.ts): takes 3 deployment slots, resists statuses, can't be copied, has an ultimate. */
+  deity?: boolean;
   /** Art that follows the equipment: the first entry whose ids include the equipped weapon or a worn gear piece wins
    *  (over the random art variant). */
   artByGear?: { ids: string[]; art: string }[];
@@ -826,7 +841,9 @@ export type CommanderBonus = 'extraTreasure' | 'healing' | 'forging' | 'postBatt
   // Hyrule Warriors & Cadence of Hyrule
   | 'whiteSorcery' | 'darkSorcery' | 'crossbowCorps' | 'unseeingBlades' | 'maliceProphecy' | 'zonaiDevices' | 'rhythmOfTheDungeon' | 'maestro'
   // The CD-i games and the DiC animated series
-  | 'sacredMagicCDI' | 'royalFeast' | 'rupeesOnlyCmd' | 'facesOfEvil' | 'swordZapCorps' | 'princessArchery' | 'evilJarMaster';
+  | 'sacredMagicCDI' | 'royalFeast' | 'rupeesOnlyCmd' | 'facesOfEvil' | 'swordZapCorps' | 'princessArchery' | 'evilJarMaster'
+  // The Gods and Goddesses
+  | 'powerOfDin' | 'wisdomOfNayru' | 'courageOfFarore' | 'eternalHourglass' | 'forbiddenBargain' | 'desertMatriarch';
 
 export type SkillId = string;
 
@@ -1235,7 +1252,9 @@ export type EventEffect =
   /** Echoes of Wisdom (engine/echoesRun.ts): Echo learning, Might Crystals, stamps, smoothies, Tri's friends. */
   | { kind: 'echoes'; op: string; id?: string; amount?: number }
   /** Tri Force Heroes (engine/triforceRun.ts): materials, Doppel Dolls, Totem drill, the fashion show. */
-  | { kind: 'triforce'; op: string; id?: string; amount?: number };
+  | { kind: 'triforce'; op: string; id?: string; amount?: number }
+  /** The Gods and Goddesses (engine/godsRun.ts): divine trials, a deity's bargain, the Golden Realm. */
+  | { kind: 'gods'; op: string; id?: string; amount?: number };
 
 /** Conditions for an event or a single choice. */
 export interface EventRequires {

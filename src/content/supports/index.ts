@@ -16,12 +16,19 @@ import { SUPPORT_REGISTRY_ECHOES } from './registryEchoes';
 import { SUPPORT_REGISTRY_TRIFORCE } from './registryTriforce';
 import { SUPPORT_REGISTRY_WARRIORS } from './registryWarriors';
 import { SUPPORT_REGISTRY_CDI } from './registryCdi';
+import { SUPPORT_REGISTRY_GODS } from './registryGods';
 import { CONVOS as EXAMPLES } from './convos/examples';
 import { WRITTEN } from './written';
 
+/** Every Link, Zelda and Ganondorf (the Sacred Triforce group). */
+const LINKS_ALL = ['link', 'terminaLink', 'heroOfWinds', 'heroOfTwilight', 'heroOfTheSky', 'heroOfTheWild', 'heroOfHyrule', 'heroOfLegend', 'heroOfSpirits', 'heroOfMinish',
+  'linkALBW', 'linkEoW', 'linkCDI', 'linkDiC', 'youngLink', 'greenLink', 'redLink', 'blueLink', 'purpleLink'];
+const ZELDAS_ALL = ['zelda', 'zeldaTP', 'zeldaSS', 'zeldaWild', 'zeldaHyrule', 'zeldaLegend', 'zeldaST', 'zeldaMC', 'zeldaFS', 'zeldaALBW', 'zeldaEoW', 'zeldaCDI', 'zeldaDiC', 'sleepingZelda', 'tetra'];
+const GANONDORFS_ALL = ['ganondorf', 'ganondorfWW', 'ganondorfTP', 'ganondorfWild', 'ganondorfHW'];
+
 export type { SupportPairDef };
 /** Every registered pairing, all packs. */
-export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI];
+export const SUPPORT_REGISTRY: SupportPairDef[] = [...BASE_REGISTRY, ...SUPPORT_REGISTRY_SS, ...SUPPORT_REGISTRY_WILD, ...SUPPORT_REGISTRY_ORIGINAL, ...SUPPORT_REGISTRY_AOL, ...SUPPORT_REGISTRY_LEGEND, ...SUPPORT_REGISTRY_PHANTOM, ...SUPPORT_REGISTRY_SPIRIT, ...SUPPORT_REGISTRY_MINISH, ...SUPPORT_REGISTRY_FOURSWORDS, ...SUPPORT_REGISTRY_LORULE, ...SUPPORT_REGISTRY_ECHOES, ...SUPPORT_REGISTRY_TRIFORCE, ...SUPPORT_REGISTRY_WARRIORS, ...SUPPORT_REGISTRY_CDI, ...SUPPORT_REGISTRY_GODS];
 
 export type SupportLine = ['a' | 'b' | 'n', string];
 export type SupportRankKey = 'C' | 'B' | 'A' | 'S';
@@ -101,6 +108,8 @@ export interface GroupSupport {
   members: string[];
   /** All members must be deployed; "any N" groups list a minimum. */
   need?: number;
+  /** Also needs at least one of each of these lists deployed (the Sacred Triforce: any Link, any Zelda, any Ganondorf). */
+  anyOf?: string[][];
   text: string;
 }
 
@@ -231,6 +240,16 @@ export const GROUP_SUPPORTS: GroupSupport[] = [
   { id: 'classicHeroes', name: 'Classic Heroes', members: ['linkDiC', 'linkCDI', 'heroOfHyrule'], text: 'Sword projectiles (Sword Beam, Sword Zap) cost 25% less MP.' },
   { id: 'fairyCompanions', name: 'Fairy Companions', members: ['spryte', 'navi', 'tatl'], text: 'Fairy support abilities +30% (Fairy Dust heals more; Protective Spark lasts a turn longer).' },
   { id: 'evilIncarnate', name: 'Evil Incarnate', members: ['ganonDiC', 'ganonCDI'], text: 'Monster summoning (Monster Summoning, Evil Jar Release, Bone Summoning) costs 25% less MP.' },
+  // The Gods and Goddesses (docs/gods-pack.md section 13; effects in engine/gods.ts)
+  { id: 'goldenGoddesses', name: 'The Golden Goddesses', members: ['goddessDin', 'goddessNayru', 'goddessFarore'], text: '+8 STR, MAG, SKL, SPD, DEF and RES; their divine abilities cost 30% less MP; each recovers 5% HP and MP a turn. Unlocks Genesis (all three within 5 of one another; 50 MP from each, once per battle).' },
+  { id: 'guardiansOfCreation', name: 'Guardians of Creation', members: ['goddessDin', 'goddessNayru', 'goddessFarore', 'hylia'], text: 'Deities +10 DEF and RES; once per battle, a fatal blow on the commander is prevented.' },
+  { id: 'sacredTriforce', name: 'The Sacred Triforce', members: ['goddessDin', 'goddessNayru', 'goddessFarore'], anyOf: [LINKS_ALL, ZELDAS_ALL, GANONDORFS_ALL],
+    text: 'With any Link, any Zelda and any Ganondorf: Link gets Farore\'s Blessing (+5 SPD), Zelda Nayru\'s (+5 MAG, +3 RES), Ganondorf Din\'s (+5 STR, +3 DEF), 50% more with a Triforce piece worn; all six are immune to fear and curses.' },
+  { id: 'threeOracles', name: 'The Three Oracles', members: ['goddessDin', 'goddessNayru', 'goddessFarore', 'din', 'nayru', 'farore'], text: 'The Oracles\' abilities cost 50% less MP, and each Oracle gets +5 to every core stat within 3 of her goddess.' },
+  { id: 'sacredDragons', name: 'Sacred Dragons', members: ['goddessDin', 'goddessNayru', 'goddessFarore', 'dinraal', 'naydra', 'farosh'], text: 'Elemental damage +50%; all six are immune to fire, ice and lightning.' },
+  { id: 'beyondEternity', name: 'Beyond Eternity', members: ['goddessOfTime', 'hylia', 'terrako'], text: 'Temporal abilities cost 30% less MP; once per battle, a non-commander ally who would fall returns to where they stood a turn ago, at 50% HP.' },
+  { id: 'daughtersOfTheDesert', name: 'Daughters of the Desert', members: ['gerudoGoddess', 'nabooru', 'urbosa', 'riju', 'ardi'], text: 'Deployed Gerudo +5 STR, MAG and SPD, +2 MOV; immune to lightning and sandstorms.' },
+  { id: 'forbiddenDivinity', name: 'Forbidden Divinity', members: ['hornedDemon', 'demise', 'nullEoW'], text: 'Darkness damage +40%; their kills heal all three 10% HP and MP and give the Horned Demon 5 more Essence.' },
 ];
 
 /** The registered conversation set for a pair (form-specific when `form` is given). */
