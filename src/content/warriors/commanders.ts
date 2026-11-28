@@ -9,7 +9,7 @@ export const COMMANDERS: CommanderDef[] = [
   { heroId: 'linkle', armyName: 'The Wandering Crossbows', units: ['hyruleArcher', 'hyruleArcher'], bonus: 'crossbowCorps', campaign: 'warriors',
     bonusText: 'Ranged attacks +15 Hit.', startingItems: ['redPotion', 'linklesCompass'] },
   { heroId: 'sooga', armyName: 'The Yiga Vanguard', units: ['yigaFootsoldier', 'yigaFootsoldier'], bonus: 'unseeingBlades', campaign: 'warriors',
-    bonusText: 'More counter damage: the army\'s counterattacks deal 25% more.', startingItems: ['soogasMask'] },
+    bonusText: 'More counter damage: the army\'s counterattacks deal 25% more.', startingItems: ['swordsOfValiance', 'soogasMask'] },
   { heroId: 'astor', armyName: 'The Prophecy of Calamity', units: ['harbingerGanon'], bonus: 'maliceProphecy', campaign: 'warriors',
     bonusText: 'More Malice: Astor gains an extra Malice charge from every defeat, and the army\'s hits corrupt foes with Malice 15% of the time.' },
   { heroId: 'knightConstruct', armyName: 'The Zonai Vanguard', units: ['calamo', 'soldierConstruct1'], bonus: 'zonaiDevices', campaign: 'warriors',

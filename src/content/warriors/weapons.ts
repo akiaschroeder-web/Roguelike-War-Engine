@@ -46,6 +46,9 @@ export const WEAPONS: WeaponDef[] = [
   w('harbingerLaser', 'Malice Laser', 'magic', 'epic', 17, 90, 5, 2, 1, 3, sig({ magicContact: true, element: 'dark', desc: 'A Guardian eye-beam gone pink with Malice.' })),
   w('dekuSlingHW', 'Deku Seed Shooter', 'sling', 'uncommon', 7, 95, 5, 1, 1, 2, sig({ desc: 'Yves\'s seeds, spat at speed.' })),
   w('merchantsCane', "Merchant's Cane", 'hammer', 'rare', 13, 85, 5, 6, 1, 1, sig({ desc: 'A heavy walking cane with a gold knob. It has settled a great many arguments.' })),
+  // ── The villains' boss-form weapons (they drop their real equipment; these keep early route bosses from one-shotting) ──
+  w('shadowScepterHW', 'Shadow Scepter', 'magic', 'rare', 12, 85, 0, 3, 1, 2, sig({ element: 'dark', desc: 'A lesser scepter of shadow, carried into battle by the Valley\'s sorcerers.' })),
+  w('maliceBoltHW', 'Malice Bolt', 'magic', 'rare', 12, 85, 0, 3, 1, 3, sig({ element: 'dark', desc: 'A bolt of raw Malice, hurled by the Calamity\'s servants.' })),
   // ── Natural weapons ──
   nat('dragonVolgaFangs', 'Dragon Fangs', 18, 80, 5, 1, 1, { element: 'fire' }),
   nat('dragonVolgaFire', 'Dragonfire', 15, 85, 0, 2, 3, { magicContact: true, element: 'fire', inflict: { status: 'burn', chance: 25, turns: 2 } }),

@@ -86,13 +86,15 @@ export function warriorsBattleSetup(run: Run, b: Battle, rng: RNG) {
   const main = b.units.find((u) => u.isBoss && u.team === 'enemy');
   if (!main) return;
   const i = HW_ROUTE.indexOf(b.world);
-  // The Valley of Seers is the campaign's first region: Cia (and Wizzro) fight below full strength.
+  // The Valley of Seers is the campaign's first region: Cia (and Wizzro) fight below full strength; Astor and Harbinger
+  // Ganon, the second, a little below.
   const soften = (u: Unit, f: number) => { for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res'] as const) u.stats[k] = Math.round(u.stats[k] * f); u.stats.hp = u.hp = Math.round(u.stats.hp * f); };
   if (i === 0) soften(main, 0.75);
   if (i === 1) soften(main, 0.9);
   for (const id of HW_ESCORTS[main.bossId ?? ''] ?? []) {
     const e = spawnNear(b, id, main, Math.max(1, main.level - (i === 0 ? 2 : 1)), rng);
-    if (e && i === 0) soften(e, 0.7);
+    if (e && i === 0) soften(e, 0.6);
+    if (e && i === 1) soften(e, 0.85);
   }
 }
 

@@ -16,7 +16,7 @@ export const SUMMONS: Record<string, EnemyArchetype> = {
 // Ganon) are their recruitable entries; the size-1 villains fight as sturdier boss forms of their entries.
 export const BOSSES: BossDef[] = [
   b({ id: 'ciaBoss', name: 'Cia', title: 'Dark Sorceress', home: 'valleyOfSeersHW', race: 'hylian', classId: 'darkSorceress', size: 1, glyph: 'CI',
-    weapons: ['ciasScepter'], skill: 'guardianOfTime', abilities: ['darkScepter', 'shadowHeroSummoning', 'temporalPrison', 'darkEnergyBarrage', 'gateOfSouls'],
+    weapons: ['shadowScepterHW'], skill: 'guardianOfTime', abilities: ['darkScepter', 'shadowHeroSummoning', 'temporalPrison', 'darkEnergyBarrage', 'gateOfSouls'],
     stats: st(76, 10, 38, 24, 17, 14, 30, 9, 9, 6, 30, 130),
     quote: '"Link… at last. Every age, I watched you. Now you will look at me."', drops: ['ciasScepter', 'ciasMask'] }),
   b({ id: 'volgaBoss', name: 'Volga', title: 'Dragon Knight', home: 'valleyOfSeersHW', race: 'fireDragon', classId: 'dragonKnight', size: 1, glyph: 'VO',
@@ -24,7 +24,7 @@ export const BOSSES: BossDef[] = [
     stats: st(70, 28, 18, 23, 19, 23, 16, 8, 16, 7, 60, 60),
     quote: '"Show me your strength. If you have none, step aside."', drops: ['dragonKnightsSpear', 'dragonKnightsArmor'] }),
   b({ id: 'wizzroBoss', name: 'Wizzro', title: 'Dark Warlock', home: 'valleyOfSeersHW', race: 'demon', classId: 'darkWarlock', size: 1, glyph: 'WZ',
-    weapons: ['wizzrosOrb'], skill: 'cursedRing', abilities: ['darkOrbHW', 'phantomHand', 'possessionHW', 'soulDrain', 'darkEnergyCyclone'],
+    weapons: ['shadowScepterHW'], skill: 'cursedRing', abilities: ['darkOrbHW', 'phantomHand', 'possessionHW', 'soulDrain', 'darkEnergyCyclone'],
     stats: st(58, 6, 30, 17, 13, 12, 27, 5, 7, 6, 25, 100),
     quote: '"Hee hee hee… your magic smells delicious."', drops: ['wizzrosRing'] }),
   b({ id: 'dragonVolga', name: 'Volga, Dragon Form', title: 'Fire Dragon', home: 'valleyOfSeersHW', race: 'fireDragon', classId: 'fireDragonHW', size: 4, glyph: 'DV',
@@ -32,7 +32,7 @@ export const BOSSES: BossDef[] = [
     stats: st(115, 36, 30, 19, 15, 30, 25, 8, 40, 8, 60, 70),
     quote: '(The knight is gone. In his place a red dragon rises, and the valley floor begins to burn.)', drops: ['dragonKnightsArmor'] }),
   b({ id: 'astorBoss', name: 'Astor', title: 'Prophet of Calamity', home: 'hyruleFieldAoC', race: 'hylian', classId: 'prophetOfCalamity', size: 1, glyph: 'AS',
-    weapons: ['astorsMaliceOrb'], skill: 'prophetOfDestruction', abilities: ['maliceOrbHW', 'prophecyOfRuin', 'malicePuppet', 'sacrificialRestoration', 'blightSummoning'],
+    weapons: ['maliceBoltHW'], skill: 'prophetOfDestruction', abilities: ['maliceOrbHW', 'prophecyOfRuin', 'malicePuppet', 'sacrificialRestoration', 'blightSummoning'],
     stats: st(72, 5, 36, 21, 13, 12, 30, 6, 8, 5, 30, 140),
     quote: '"It is foretold. The Calamity comes, and you are already too late."', drops: ['astorsMaliceOrb', 'heartOfAnnihilation'] }),
   b({ id: 'harbingerGanonBoss', name: 'Harbinger Ganon', title: 'Corrupted Guardian', home: 'hyruleFieldAoC', race: 'guardian', classId: 'corruptedGuardianHW', size: 1, glyph: 'HG',
