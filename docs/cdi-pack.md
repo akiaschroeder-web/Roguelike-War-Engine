@@ -193,3 +193,10 @@ Identified visually; the user confirmed every identity:
 - goronu.png: green-skinned, crowned, in a grey hood.
 - omfak.webp: wolf-headed warrior.
 - The user approved Hectan as an extra boss in Ganon's Lair, alongside Ganon.
+
+## User decisions after the build
+- Manhandla holds Tolemac as its boss: fine.
+- DiC Ganon's starting army stays as in the doc (Moblin and Goriya).
+- Ganon's Pit passive works only on player units: correct.
+- No live-action Zelda art; the animated look stays the only one.
+- Sing's cut-out stays as it is, since no cleaner source exists.
