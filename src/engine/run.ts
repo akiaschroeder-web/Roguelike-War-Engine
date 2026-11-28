@@ -26,6 +26,8 @@ import { applyLoruleEffect, inLoruleRoute, loruleAfterBattle, loruleBattleSetup,
 import { loruleBeforeFinish } from './lorule';
 import { applyTriforceEffect, inTriforceRoute, triforceAfterBattle, triforceBattleSetup, triforceBossFor, triforceCampVisit, triforceLoadout, triforceRegionOptions, triforceStart, triforceStartRegion, triforceTreasure } from './triforceRun';
 import { triforceBeforeFinish } from './triforce';
+import { inWarriorsRoute, warriorsAfterBattle, warriorsBattleSetup, warriorsBossFor, warriorsRegionOptions, warriorsStart, warriorsStartRegion } from './warriorsRun';
+import { hwBattleRupees, warriorsBeforeFinish } from './warriors';
 import { applyWildEffect, returnBoss, wildAfterBattle, wildBattleSetup, wildCampVisit, wildDecorateMap, wildOnRecruit, wildRecruitWeight, wildRegionOptions, wildRestBonus, wildStart } from './wildRun';
 import { canWield, type LevelUp } from './combat';
 import { RNG } from './rng';
@@ -65,11 +67,11 @@ export function commanderOf(run: Run): CommanderDef {
 
 /** Where each campaign begins (Hyrule: the commander's home region). */
 function startRegionFor(camp: string, home: WorldId, run: { commanderId: string; regionsVisited: string[] }): WorldId {
-  return camp === 'termina' ? 'clockTown' : camp === 'greatSea' ? 'outsetIsland' : camp === 'twilight' ? 'ordonProvince' : camp === 'skyward' ? 'skyloft' : camp === 'wild' ? 'greatPlateau' : camp === 'original' ? originalStartRegion(run) : camp === 'legend' ? legendStartRegion(run) : camp === 'phantom' ? phantomStartRegion() : camp === 'spirit' ? spiritStartRegion() : camp === 'minish' ? minishStartRegion() : camp === 'fourswords' ? fourswordsStartRegion() : camp === 'lorule' ? loruleStartRegion() : camp === 'echoes' ? echoesStartRegion() : camp === 'triforce' ? triforceStartRegion() : WORLDS[home]?.campaign || home === 'hyruleCastle' || !WORLDS[home] ? 'hyruleField' : home;
+  return camp === 'termina' ? 'clockTown' : camp === 'greatSea' ? 'outsetIsland' : camp === 'twilight' ? 'ordonProvince' : camp === 'skyward' ? 'skyloft' : camp === 'wild' ? 'greatPlateau' : camp === 'original' ? originalStartRegion(run) : camp === 'legend' ? legendStartRegion(run) : camp === 'phantom' ? phantomStartRegion() : camp === 'spirit' ? spiritStartRegion() : camp === 'minish' ? minishStartRegion() : camp === 'fourswords' ? fourswordsStartRegion() : camp === 'lorule' ? loruleStartRegion() : camp === 'echoes' ? echoesStartRegion() : camp === 'triforce' ? triforceStartRegion() : camp === 'warriors' ? warriorsStartRegion() : WORLDS[home]?.campaign || home === 'hyruleCastle' || !WORLDS[home] ? 'hyruleField' : home;
 }
 
 /** World Tour order: the commander's home campaign first, then the others in release order. */
-export const TOUR_ORDER: TourCampaign[] = ['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce'];
+export const TOUR_ORDER: TourCampaign[] = ['hyrule', 'termina', 'greatSea', 'twilight', 'skyward', 'wild', 'original', 'legend', 'phantom', 'spirit', 'minish', 'fourswords', 'lorule', 'echoes', 'triforce', 'warriors'];
 
 export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 'termina' | 'greatSea' | 'twilight' | 'skyward' | 'wild' | 'original' | 'legend' | 'phantom' | 'spirit' | 'minish' | 'fourswords' | 'lorule' | 'echoes' | 'triforce' | 'warriors' | 'random' | 'worldTour', tourActs = 2): RunWithEvent {
   const rng = new RNG(seed);
@@ -116,6 +118,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
   if (camp === 'lorule') withRng(run, (r2) => { loruleStart(run, r2); loruleDecorateMap(run, run.map, r2); });
   if (camp === 'echoes') withRng(run, (r2) => { echoesStart(run, r2); echoesDecorateMap(run, run.map, r2); });
   if (camp === 'triforce') withRng(run, (r2) => triforceStart(run, r2));
+  if (camp === 'warriors') withRng(run, (r2) => warriorsStart(run, r2));
   if (camp === 'greatSea') {
     run.sea = newSea();
     run.questItems = [];
@@ -263,7 +266,7 @@ function bossPower(b: BossDef): number {
 
 function bossFor(run: Run, rng: RNG, node: MapNode): BossDef {
   // Original Hyrule: every Level has its own boss (the Second Quest moves them around).
-  const level = originalBossFor(run, node) ?? legendBossFor(run, node) ?? phantomBossFor(run, node) ?? spiritBossFor(run, node) ?? minishBossFor(run, node) ?? fourswordsBossFor(run, node) ?? loruleBossFor(run, node) ?? echoesBossFor(run, node, rng) ?? triforceBossFor(run, node);
+  const level = originalBossFor(run, node) ?? legendBossFor(run, node) ?? phantomBossFor(run, node) ?? spiritBossFor(run, node) ?? minishBossFor(run, node) ?? fourswordsBossFor(run, node) ?? loruleBossFor(run, node) ?? echoesBossFor(run, node, rng) ?? triforceBossFor(run, node) ?? warriorsBossFor(run, node);
   if (level) return level;
   // Not canon: anyone can be a boss, even someone already in your army.
   // After the free-for-all point, bosses come from every region.
@@ -456,6 +459,7 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
     loruleBattleSetup(run, run.battle, rng);
     echoesBattleSetup(run, run.battle, rng);
     triforceBattleSetup(run, run.battle, rng);
+    warriorsBattleSetup(run, run.battle, rng);
     if (run.questItems?.includes('piratesCharm') && run.battle.cp !== undefined) { run.battle.cp++; run.battle.cpMax = (run.battle.cpMax ?? 0) + 1; }
   });
 }
@@ -470,7 +474,7 @@ export const FREE_FOR_ALL_REGION = 4;
 
 export function isFreeForAll(run: Run): boolean {
   // The World Tour keeps each campaign's own enemies.
-  return !run.tour && run.act >= FREE_FOR_ALL_REGION && !inOriginalLevels(run) && !inLegendRoutes(run) && !inPhantomRoute(run) && !inSpiritRoute(run) && !inMinishRoute(run) && !inFourSwordsRoute(run) && !inLoruleRoute(run) && !inEchoesRoute(run) && !inTriforceRoute(run);
+  return !run.tour && run.act >= FREE_FOR_ALL_REGION && !inOriginalLevels(run) && !inLegendRoutes(run) && !inPhantomRoute(run) && !inSpiritRoute(run) && !inMinishRoute(run) && !inFourSwordsRoute(run) && !inLoruleRoute(run) && !inEchoesRoute(run) && !inTriforceRoute(run) && !inWarriorsRoute(run);
 }
 
 /** A force drawn from the entire cast: any monster, soldier, hero, villain or boss. */
@@ -633,6 +637,8 @@ export interface BattleSummary {
   echoes?: string[];
   /** Tri Force Heroes: materials, the Challenge Board, the heroes and the Hytopians. */
   triforce?: string[];
+  /** Hyrule Warriors & Cadence of Hyrule: the route's recruits, Frederick's and Linkle's extra Rupees. */
+  warriors?: string[];
   /** Support ranks reached this battle. */
   supportUps: { a: string; b: string; aUid: string; bUid: string; rank: SupportRank }[];
 }
@@ -650,6 +656,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   fourSwordsBeforeFinish(b);
   loruleBeforeFinish(b);
   triforceBeforeFinish(b);
+  warriorsBeforeFinish(b);
   microBeforeFinish(b);
   const won = b.result === 'won';
   const kills = b.fallen.filter((u) => u.team === 'enemy').length;
@@ -704,7 +711,7 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const joined: string[] = [];
   if (won) {
     const badge = ownedGear(run).has('bombersBadge') ? 1.1 : 1;
-    rupees = Math.max(0, Math.round(b.rewardRupees * (run.bonus === 'rupees' || run.bonus === 'piratesSpoils' ? 1.25 : 1) * badge * skywardRupeeMult(run)) + (b.bonusRupees ?? 0));
+    rupees = Math.max(0, Math.round(b.rewardRupees * (run.bonus === 'rupees' || run.bonus === 'piratesSpoils' ? 1.25 : 1) * badge * skywardRupeeMult(run)) + (b.bonusRupees ?? 0) + hwBattleRupees(b));
     run.rupees += rupees;
     // Things found on the field (digging, fishing, spoils, salvage)
     for (const id of b.loot ?? []) { give(run, id, null); found.push(id); }
@@ -835,7 +842,8 @@ export function finishBattle(run: RunWithEvent): BattleSummary {
   const loruleLines = withRng(run, (rng) => loruleAfterBattle(run, b, won, rng));
   const echoesLines = withRng(run, (rng) => echoesAfterBattle(run, b, won, rng));
   const triforceLines = withRng(run, (rng) => triforceAfterBattle(run, b, won, rng));
-  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines };
+  const warriorsLines = withRng(run, (rng) => warriorsAfterBattle(run, b, won, rng));
+  return { won, rupees, fallen, kills, drops, supportUps, sideQuest, retreated: !won && !!b.retreat, dungeon, found, joined, army, twilight: twilightLines, skyward: skywardLines, wild: wildLines, original: originalLines, legend: legendLines, phantom: phantomLines, spirit: spiritLines, minish: minishLines, lorule: loruleLines, fourswords: fourswordsLines, echoes: echoesLines, triforce: triforceLines, warriors: warriorsLines };
 }
 
 export interface ArmyReport {
@@ -1112,6 +1120,7 @@ export const TOUR_NAMES: Record<TourCampaign, string> = {
   lorule: 'Hyrule and Lorule (A Link Between Worlds)',
   echoes: 'Hyrule and the Still World (Echoes of Wisdom)',
   triforce: 'Hytopia and the Drablands (Tri Force Heroes)',
+  warriors: 'The Four Wars (Hyrule Warriors, Age of Calamity, Age of Imprisonment, Cadence of Hyrule)',
 };
 
 export function offerRegions(run: RunWithEvent): void {
@@ -1166,6 +1175,10 @@ export function offerRegions(run: RunWithEvent): void {
     }
     if (run.campaign === 'triforce') {
       const t = triforceRegionOptions(run, rng);
+      if (t.length) { run.event = { type: 'region', options: t }; return; }
+    }
+    if (run.campaign === 'warriors') {
+      const t = warriorsRegionOptions(run, rng);
       if (t.length) { run.event = { type: 'region', options: t }; return; }
     }
     if (run.campaign === 'wild' && legAct(run) + 1 < FREE_FOR_ALL_REGION + 5) {
@@ -1311,6 +1324,7 @@ function enterTourCampaign(run: RunWithEvent, camp: TourCampaign): void {
     if (camp === 'lorule') loruleStart(run, rng);
     if (camp === 'echoes') echoesStart(run, rng);
     if (camp === 'triforce') triforceStart(run, rng);
+    if (camp === 'warriors') warriorsStart(run, rng);
     if (camp === 'greatSea') {
       const sea = (run.sea ??= newSea());
       run.questItems ??= [];
