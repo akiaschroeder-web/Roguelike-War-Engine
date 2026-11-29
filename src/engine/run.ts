@@ -1,4 +1,4 @@
-import { UNIT_STAT_BONUS } from '../data/rebalance';
+import { UNIT_STAT_BONUS, UNIT_STAT_FIX } from '../data/rebalance';
 import { delayLight, isTwilit, restoreLight, teachHiddenSkill, twilightAfterBattle, twilightQuestCheck, twilightRegionOptions, twilightStart } from './twilightRun';
 import {
   EVENTS, FACTIONS, GEAR, QUEST_ITEMS, RACES, WORLDS, ITEMS, MONSTER_CHANCE, BOSSES, bossPool, rosterFor, COMMANDERS, PERMANENT_ITEMS, REGION_IDS, TEMPLATE_LIST, TEMPLATES, WEAPONS,
@@ -148,7 +148,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
     revealAround(run, start.col, start.row);
     run.rngState = rng.state;
   }
-  (run as RunWithEvent & { rebal1?: boolean }).rebal1 = true;
+  Object.assign(run, { rebal1: true, rebal2: true });
   return run;
 }
 
@@ -1927,16 +1927,19 @@ export function migrateRun(run: RunWithEvent): RunWithEvent {
     for (const r of ev.rewards) if ((r.kind as string) === 'accessory') r.kind = 'gear';
   }
   // Early-pack power-creep rebalance: units recruited before it get the same base-stat bonus once.
-  const r1 = run as RunWithEvent & { rebal1?: boolean };
-  if (!r1.rebal1) {
+  // Saves from the first version of it (rebal1) only get the difference (UNIT_STAT_FIX).
+  const r1 = run as RunWithEvent & { rebal1?: boolean; rebal2?: boolean };
+  const table = !r1.rebal1 ? UNIT_STAT_BONUS : !r1.rebal2 ? UNIT_STAT_FIX : undefined;
+  if (table) {
     for (const u of [...run.roster, ...run.fallen]) {
-      const bonus = u.templateId ? UNIT_STAT_BONUS[u.templateId] : undefined;
+      const bonus = u.templateId ? table[u.templateId] : undefined;
       if (!bonus) continue;
-      for (const [k, v] of Object.entries(bonus) as [keyof Unit['stats'], number][]) u.stats[k] += v;
-      if (bonus.hp) u.hp = Math.min(u.stats.hp, u.hp + bonus.hp);
+      for (const [k, v] of Object.entries(bonus) as [keyof Unit['stats'], number][]) u.stats[k] = Math.max(1, u.stats[k] + v);
+      if (bonus.hp) u.hp = Math.max(1, Math.min(u.stats.hp, u.hp + bonus.hp));
     }
-    r1.rebal1 = true;
   }
+  r1.rebal1 = true;
+  r1.rebal2 = true;
   return run;
 }
 

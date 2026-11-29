@@ -129,6 +129,8 @@ export class BattleView {
   private hover: Pos | null = null;
   private inspect = new Set<string>();
   private showDanger = false;
+  /** Auto battle: your units act on their own each player phase until it is switched off. */
+  private auto = false;
   private tile = 48;
   private unitEls = new Map<string, HTMLElement>();
   private tileEls: HTMLElement[] = [];
@@ -462,7 +464,7 @@ export class BattleView {
         <p><b>Tap a unit</b> to select it. Blue shows where it can move; red shows what it can hit.</p>
         <p>Tap an <b>enemy</b> to see its threat range. Swords beat axes, axes beat lances, lances beat swords.</p>
         <p>Large units fill several squares. Lava burns anyone but Gorons and fliers.</p>
-        <p class="kbd">Esc cancel · E end turn · D danger zone</p></div>`;
+        <p class="kbd">Esc cancel · E end turn · A auto · D danger zone</p></div>`;
     }
     if (this.hover) {
       const t = terrainAt(b, this.hover.x, this.hover.y);
@@ -577,11 +579,14 @@ export class BattleView {
     if (m === 'idle') {
       const ready = this.b.units.filter((u) => u.team === 'player' && !u.npc && !u.acted).length;
       html = `<button class="btn primary" data-act="end">End Turn <span class="dim">(${ready} ready)</span></button>
+        <button class="btn ${this.auto ? 'on' : ''}" data-act="auto" title="Your units act on their own every turn until you switch it off">▶ Auto</button>
         ${this.b.orders?.length ? `<button class="btn" data-act="orders">⚑ Orders <span class="dim">${this.b.cp ?? 0}/${this.b.cpMax ?? 0} CP</span></button>` : ''}
         ${(() => { const f = fsStatus(this.b); return f ? `<span class="fs-force small" title="Force Power (shared by the army, reset every battle). Next: ${esc(f.next)}">💎 Force <b>${f.force}</b>${f.formation ? ` · ${esc(f.formation)}` : ''} <span class="dim">${this.b.cp ?? 0} CP</span></span>` : ''; })()}
         <button class="btn ${this.showDanger ? 'on' : ''}" data-act="danger">Danger Zone</button>
         <button class="btn small" data-act="anims" title="Battle animations">🎬 ${animationsEnabled() ? 'On' : 'Off'}</button>
         <button class="btn small" data-act="mute" title="Sound">${audioSettings().muted ? '🔇' : '🔊'}</button>`;
+    } else if (m === 'busy' && this.auto) {
+      html = `<button class="btn on" data-act="auto" title="Stop after the unit that is acting now">⏸ Stop Auto</button><span class="dim small">Auto battle: your units are acting on their own.</span>`;
     } else if (m === 'select') {
       const sel = this.sel;
       const mountBtn = sel && mountOf(sel) && canRide(sel)
@@ -728,6 +733,7 @@ export class BattleView {
     if (document.querySelector('.modal-backdrop')) return;
     if (e.key === 'Escape') this.cancel();
     else if ((e.key === 'e' || e.key === 'E') && this.mode === 'idle') void this.action('end');
+    else if ((e.key === 'a' || e.key === 'A') && this.mode !== 'over') void this.action('auto');
     else if (e.key === 'd' || e.key === 'D') void this.action('danger');
   }
 
@@ -937,6 +943,13 @@ export class BattleView {
 
   private async action(act: string, el?: HTMLElement) {
     const { b } = this;
+    if (act === 'auto' && this.mode !== 'over') {
+      this.auto = !this.auto;
+      this.addLog(this.auto ? '▶ Auto battle on: your units act on their own.' : '⏸ Auto battle off.');
+      this.renderActions();
+      if (this.auto && this.mode === 'idle') await this.autoTurn();
+      return;
+    }
     if (this.mode === 'busy' || this.mode === 'over') return;
     switch (act) {
       case 'end':
@@ -1446,7 +1459,7 @@ export class BattleView {
 
   private async levelUps(ups: LevelUp[]) {
     if (ups.length) sfx('levelUp');
-    if (ups.length) await showLevelUps(ups, this.b.units);
+    if (ups.length) await showLevelUps(ups, this.b.units, this.auto ? 1400 : 0);
   }
 
   private showStartEvents(events: TurnStartEvent[]) {
@@ -1493,6 +1506,45 @@ export class BattleView {
   }
 
   // ───────────────────────── Turn flow ─────────────────────────
+
+  /** Auto battle: every player unit that hasn't acted moves and fights by the AI, then the turn ends.
+   *  The commander holds back (guard), as in the balance sims. */
+  private async autoTurn() {
+    const { b } = this;
+    if (!this.auto || b.phase !== 'player' || this.mode !== 'idle') return;
+    this.sel = null;
+    this.mode = 'busy';
+    this.renderAll();
+    const foes = () => b.units.filter((u) => u.team === 'enemy');
+    const near = (u: Unit) => Math.min(99, ...foes().map((f) => unitDist(u, f)));
+    const order = b.units.filter((u) => u.team === 'player' && !u.npc && !u.acted && !u.captive)
+      .sort((a, c) => Number(!!a.isCommander) - Number(!!c.isCommander) || near(a) - near(c));
+    for (const u of order) {
+      if (!this.auto) break;
+      if (!b.units.includes(u) || u.acted) continue;
+      const ai = u.ai;
+      if (u.isCommander) u.ai = 'guard';
+      const plan = planAction(b, u);
+      u.ai = ai;
+      if (plan.path.length > 1) { await this.walk(u, plan.path); this.afterMove(u); }
+      else moveUnit(u, plan.dest.x, plan.dest.y);
+      const target = plan.action ? b.units.find((x) => x.uid === plan.action!.target) : undefined;
+      if (target && plan.action!.type === 'attack') {
+        const ws = attackWeapons(u, unitDist(u, target));
+        const weapon = ws.find((w) => w.id === plan.action!.weaponId)?.id ?? ws[0]?.id;
+        if (weapon) await this.doCombat(u, target, weapon);
+      } else if (target && plan.action!.type === 'heal') {
+        await this.doHeal(u, target, plan.action!.weaponId);
+      } else if (plan.path.length > 1) await sleep(60);
+      u.acted = true;
+      u.moved = true;
+      this.renderUnits();
+      if (await this.checkEnd()) return;
+    }
+    this.save();
+    if (!this.auto) { this.mode = 'idle'; this.renderAll(); return; }
+    await this.endTurn();
+  }
 
   private async endTurn() {
     if (this.b.phase !== 'player' || this.mode === 'over') return;
@@ -1628,6 +1680,7 @@ export class BattleView {
     this.save();
     await this.banner(`Turn ${b.turn} — Player Phase`, 'player');
     this.showStartEvents(pEvents);
+    if (this.auto) await this.autoTurn();
   }
 
   private async checkEnd(): Promise<boolean> {

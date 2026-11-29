@@ -217,7 +217,8 @@ export function modal(inner: string, opts: { dismissable?: boolean } = {}): { el
   return { el, close };
 }
 
-export function showLevelUps(ups: LevelUp[], units: Unit[]): Promise<void> {
+/** `autoMs`: advance on its own after this long (auto battle). */
+export function showLevelUps(ups: LevelUp[], units: Unit[], autoMs = 0): Promise<void> {
   if (!ups.length) return Promise.resolve();
   return new Promise((resolve) => {
     let i = 0;
@@ -238,11 +239,19 @@ export function showLevelUps(ups: LevelUp[], units: Unit[]): Promise<void> {
         </div>`;
       (m.el.querySelector('[data-next]') as HTMLButtonElement).focus();
     };
+    let timer = 0;
+    const next = () => {
+      clearTimeout(timer);
+      i++;
+      if (i >= ups.length) { m.close(); resolve(); return; }
+      render();
+      if (autoMs) timer = window.setTimeout(next, autoMs);
+    };
     m.el.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('[data-next]')) return;
-      i++;
-      if (i >= ups.length) { m.close(); resolve(); } else render();
+      next();
     });
+    if (autoMs) timer = window.setTimeout(next, autoMs);
     render();
   });
 }

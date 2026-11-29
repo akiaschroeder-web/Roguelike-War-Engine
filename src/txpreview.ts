@@ -1,0 +1,12 @@
+import { newRun, availableNodes, enterNode, startBattle } from './engine/run';
+import { BattleView } from './ui/battleView';
+import { loadArtPacks, loadTextures } from './ui/media';
+await Promise.all([loadArtPacks(), loadTextures()]);
+const run = newRun(7, 'link', 'hyrule' as never);
+const n = availableNodes(run).find((x) => ['battle', 'elite'].includes(x.type)) ?? availableNodes(run)[0];
+enterNode(run, n.id);
+if (!run.battle) startBattle(run, run.roster.map((u) => u.uid));
+const root = document.getElementById('app')!;
+root.innerHTML = '<div></div>';
+(window as any).__done = (r: unknown) => { (window as any).__result = r; };
+await new BattleView(root.firstElementChild as HTMLElement, run as never, () => {}, (r) => (window as any).__done(r)).mount();
