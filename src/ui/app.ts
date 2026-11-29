@@ -53,6 +53,7 @@ import {
 import { RNG } from '../engine/rng';
 import { rollLevelUp } from '../engine/units';
 import { conversationFor, type ConvoRank } from '../content/ocarina/conversations';
+import { buildCost, buildFromScrap, canDismantleHere, dismantle, scrapOf, scrapOffers, scrapValue } from '../engine/scrap';
 import { armyCap, armyOf, barracksPrice, BLESSINGS, cpMax, deployCap, moraleBonus, moraleLabel, ORDERS, ordersFor, repDiscount, supplyCap, useBlessing, xpToNext } from '../engine/army';
 import {
   confirmDialog, esc, hpBar, itemLine, itemName, modal, SLOT_ICONS, SLOT_LABELS, weaponLine, showLevelUps, templateCard, token, unitDetails,
@@ -659,16 +660,62 @@ export class App {
     });
   }
 
+  /** Convoy view settings (per viewer; remembered between visits). */
+  private convoyView: { cat: ConvoyCat; sort: ConvoySort } = (() => {
+    try { const v = JSON.parse(localStorage.getItem('htw-convoy-view') ?? 'null'); if (v?.cat && v?.sort) return v; } catch { /* no storage */ }
+    return { cat: 'all', sort: 'newest' };
+  })();
+
   private convoyModal(rerender: () => void) {
     const run = this.run!;
-    const m = modal(`<h2>Convoy</h2>
-      <p class="dim small">Spare weapons, gear and items. Give them to a unit to use them.</p>
-      <div class="shop-list">${run.convoy.length ? run.convoy.map((id, i) => `<div class="shop-item">${itemLine(id)}<button class="btn small" data-k="give" data-i="${i}">Give…</button></div>`).join('') : '<div class="dim">Empty.</div>'}</div>
+    const view = this.convoyView;
+    const dismantling = canDismantleHere(run as RunWithEvent);
+    // Stack identical entries; each stack remembers its newest index (Give takes that copy).
+    const stacks = new Map<string, { id: string; n: number; last: number }>();
+    run.convoy.forEach((id, i) => { const st = stacks.get(id); if (st) { st.n++; st.last = i; } else stacks.set(id, { id, n: 1, last: i }); });
+    const all = [...stacks.values()];
+    const count = (c: ConvoyCat) => all.filter((x) => c === 'all' || convoyCat(x.id) === c).reduce((a, x) => a + x.n, 0);
+    const RANK: Record<string, number> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+    const rarityOf = (id: string) => RANK[WEAPONS[id]?.rarity ?? GEAR[id]?.rarity ?? ITEMS[id]?.rarity ?? ''] ?? -1;
+    const CAT_ORDER: ConvoyCat[] = ['weapon', 'gear', 'item', 'other'];
+    const shown = all.filter((x) => view.cat === 'all' || convoyCat(x.id) === view.cat).sort((a, b) => {
+      switch (view.sort) {
+        case 'name': return itemName(a.id).localeCompare(itemName(b.id));
+        case 'rarity': return rarityOf(b.id) - rarityOf(a.id) || itemName(a.id).localeCompare(itemName(b.id));
+        case 'type': return CAT_ORDER.indexOf(convoyCat(a.id)) - CAT_ORDER.indexOf(convoyCat(b.id)) || itemName(a.id).localeCompare(itemName(b.id));
+        case 'count': return b.n - a.n || itemName(a.id).localeCompare(itemName(b.id));
+        default: return b.last - a.last;
+      }
+    });
+    const CATS: [ConvoyCat, string][] = [['all', 'All'], ['weapon', 'Weapons'], ['gear', 'Gear'], ['item', 'Items'], ['other', 'Other']];
+    const SORTS: [ConvoySort, string][] = [['newest', 'Newest'], ['type', 'Type'], ['name', 'Name'], ['rarity', 'Rarity'], ['count', 'Most copies']];
+    const row = (x: { id: string; n: number; last: number }) => {
+      const v = scrapValue(x.id);
+      const dis = dismantling && v ? `<button class="btn small" data-k="scrap" data-i="${x.last}" data-n="1" title="Break it down for ${v} scrap">Dismantle +${v}</button>${x.n > 1 ? `<button class="btn small" data-k="scrap" data-i="${x.last}" data-n="${x.n}" title="Dismantle every copy">All ×${x.n} +${v * x.n}</button>` : ''}` : '';
+      return `<div class="shop-item"><div>${x.n > 1 ? `<span class="badge">×${x.n}</span> ` : ''}${itemLine(x.id)}</div><span class="convoy-btns"><button class="btn small" data-k="give" data-i="${x.last}">Give…</button>${dis}</span></div>`;
+    };
+    const m = modal(`<h2>Convoy <span class="dim small">${run.convoy.length} items${dismantling ? ` · Scrap ${scrapOf(run)}` : ''}</span></h2>
+      <p class="dim small">Spare weapons, gear and items. Give them to a unit to use them.${dismantling ? ' You can dismantle spares here for scrap, which the blacksmith turns into new equipment.' : ' Dismantle spares for scrap at a camp or a blacksmith.'}</p>
+      <div class="convoy-bar">
+        <div class="convoy-cats">${CATS.map(([c, label]) => `<button class="btn small ${view.cat === c ? 'primary' : ''}" data-k="cat" data-c="${c}">${label} <span class="dim">${count(c)}</span></button>`).join('')}</div>
+        <label class="small dim">Sort <select id="convoy-sort" data-k="sort">${SORTS.map(([k, label]) => `<option value="${k}" ${view.sort === k ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+      </div>
+      <div class="shop-list">${shown.length ? shown.map(row).join('') : `<div class="dim">${run.convoy.length ? 'Nothing in this category.' : 'Empty.'}</div>`}</div>
       <button class="btn primary" data-close>Close</button>`, { dismissable: true });
+    const reopen = () => { try { localStorage.setItem('htw-convoy-view', JSON.stringify(view)); } catch { /* no storage */ } m.close(); this.convoyModal(rerender); };
+    m.el.querySelector<HTMLSelectElement>('#convoy-sort')?.addEventListener('change', (e) => { view.sort = (e.target as HTMLSelectElement).value as ConvoySort; reopen(); });
     m.el.addEventListener('click', async (e) => {
       const k = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null;
-      if (!k) return;
+      if (!k || k.dataset.k === 'sort') return;
+      if (k.dataset.k === 'cat') { view.cat = k.dataset.c as ConvoyCat; reopen(); return; }
       const i = Number(k.dataset.i);
+      if (k.dataset.k === 'scrap') {
+        // Epic and better ask twice.
+        if (rarityOf(run.convoy[i]) >= 3 && k.dataset.armed !== '1') { k.dataset.armed = '1'; k.textContent = 'Sure? Tap again'; return; }
+        if (dismantle(run as RunWithEvent, i, Number(k.dataset.n) || 1)) { this.save(); rerender(); }
+        reopen();
+        return;
+      }
       const id = run.convoy[i];
       m.close();
       const uid = await this.unitPicker(`Give ${esc(itemName(id))} to…`, (u) => canTake(u, id), (u) => this.itemPreview(u, id));
@@ -1191,6 +1238,7 @@ export class App {
             <button class="choice" data-nav="train"><b>⚔ Train</b><span>One unit trains hard and gains a full level.</span></button>
             <button class="choice" data-nav="drill"><b>⚑ Drill</b><span>The whole army drills together: everyone gains 45 XP.</span></button>
           </div>
+          <div class="center-text"><button class="btn" data-nav="convoy">🔧 Dismantle spares for scrap <span class="dim small">(Scrap ${scrapOf(run)})</span></button></div>
           ${this.workshopHtml()}
           ${this.wildFacilitiesHtml('camp')}
           ${armyOf(run).fairyDust > 0 && run.fallen.length ? `<h3>Infirmary <span class="dim small">${armyOf(run).fairyDust} Fairy Dust</span></h3>
@@ -1661,6 +1709,13 @@ export class App {
               const p = forgePrice(run, id);
               return `<div class="shop-item ${sold ? 'sold' : ''}"><div>${itemLine(id)}</div><button class="btn small" data-nav="forge" data-id="${id}" ${sold || run.rupees < p ? 'disabled' : ''}>${sold ? 'Forged' : `₹${p}`}</button></div>`;
             }).join('')}</div>
+            <h3>Build from scrap <span class="dim small">Scrap: ${scrapOf(run)} · built items go to the convoy</span></h3>
+            <div class="shop-list">${scrapOffers(run as RunWithEvent).map((id) => {
+              const done = ev.built?.includes(id);
+              const c = buildCost(id);
+              return `<div class="shop-item ${done ? 'sold' : ''}"><div>${itemLine(id)}</div><button class="btn small" data-nav="build" data-id="${id}" ${done || scrapOf(run) < c ? 'disabled' : ''}>${done ? 'Built' : `🔧 ${c} scrap`}</button></div>`;
+            }).join('')}</div>
+            <div class="center-text"><button class="btn" data-nav="convoy">🔧 Dismantle spares for scrap</button></div>
             ${this.workshopHtml()}
             ${this.wildFacilitiesHtml('smith')}
             <div class="center-text"><button class="btn primary big" data-nav="leave">Leave</button></div>
@@ -1678,6 +1733,7 @@ export class App {
           const uid = await this.unitPicker(`Who gets the ${esc(itemName(id))}?`, (u) => canTake(u, id), (u) => this.itemPreview(u, id));
           if (uid && forgeWeapon(run, id, uid)) { this.save(); render(); }
         },
+        build: (el) => { if (buildFromScrap(run as RunWithEvent, el.dataset.id!)) { this.save(); render(); } },
         leave: () => this.finishEvent(),
       });
     };
@@ -1720,4 +1776,10 @@ function armyReportHtml(r: { xp: number; levelUps: number; supplies: number; mat
     r.capNote ? `<b class="win">${r.capNote}</b>` : '',
   ].filter(Boolean);
   return `<span class="dim small">${parts.join(' · ')}</span>${r.starving ? '<div class="bad small">Out of supplies! The army goes hungry (less recovery, lower morale).</div>' : ''}`;
+}
+
+type ConvoyCat = 'all' | 'weapon' | 'gear' | 'item' | 'other';
+type ConvoySort = 'newest' | 'type' | 'name' | 'rarity' | 'count';
+function convoyCat(id: string): Exclude<ConvoyCat, 'all'> {
+  return WEAPONS[id] ? 'weapon' : GEAR[id] ? 'gear' : ITEMS[id] ? 'item' : 'other';
 }

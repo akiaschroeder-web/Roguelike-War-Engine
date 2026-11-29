@@ -248,7 +248,7 @@ export type RunEvent =
   | { type: 'fountain' }
   | { type: 'treasure'; rewards: Reward[]; rupees: number }
   | { type: 'region'; options: WorldId[] }
-  | { type: 'blacksmith'; forgeOffers: string[]; sold: string[] }
+  | { type: 'blacksmith'; forgeOffers: string[]; sold: string[]; /** Scrap builds (engine/scrap.ts). */ scrapOffers?: string[]; built?: string[] }
   | { type: 'event'; eventId: string; result?: { text: string; lines: string[] } }
   | { type: 'dungeon'; floor: number; of: number }
   | { type: 'moonfall' };
@@ -263,7 +263,7 @@ export interface RunWithEvent extends Run {
   lastSail?: string[];
 }
 
-const RARITY_BY_REGION: Rarity[][] = [
+export const RARITY_BY_REGION: Rarity[][] = [
   ['common', 'uncommon'],
   ['common', 'uncommon', 'rare'],
   ['uncommon', 'rare', 'epic'],
