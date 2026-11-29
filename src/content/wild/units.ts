@@ -199,7 +199,7 @@ export const VEHICLE_TEMPLATES: UnitTemplate[] = [
     stats: st(80, 14, 0, 11, 4, 18, 8, 3, 30, 4, 40, 0), weapons: ['vehicleCannon', 'vehicleBeam'], skill: 'zonaiVehicle', abilities: ['deployTroops'], generic: true, bio: 'Hover stones under a deck of cannons and eight soldiers.' }),
   u({ id: 'assaultRaft', name: 'Assault Raft', title: 'Aquatic Combat Vehicle', race: 'zonaiVehicle', classId: 'zonaiVehicleClass', size: 3, home: 'lanayruWild', glyph: 'RF',
     stats: st(38, 9, 0, 10, 9, 9, 4, 5, 16, 7, 26, 0), weapons: ['vehicleCannon', 'vehicleRam'], skill: 'zonaiVehicle', abilities: ['deployTroops'], generic: true, bio: 'A raft with fans and a cannon. Swims; walks badly.' }),
-  u({ id: 'homingDrone', name: 'Homing Drone', title: 'Autonomous Assault', race: 'zonaiVehicle', classId: 'zonaiAircraft', size: 1, home: 'greatSkyIsland', glyph: 'HD',
+  u({ id: 'homingDrone', name: 'Homing Drone', title: 'Autonomous Assault', race: 'zonaiVehicle', classId: 'zonaiAircraft', size: 0, home: 'greatSkyIsland', glyph: 'HD',
     stats: st(16, 10, 0, 12, 12, 3, 3, 5, 6, 6, 16, 0), weapons: ['droneBlast'], skill: 'zonaiVehicle', generic: true, bio: 'A construct head on a fan. It picks a target and goes.' }),
   u({ id: 'miningMachine', name: 'Mining Machine', title: 'Ore and Obstacles', race: 'zonaiVehicle', classId: 'zonaiVehicleClass', size: 3, home: 'depthsMines', glyph: 'MM',
     stats: st(46, 12, 0, 9, 4, 14, 5, 4, 22, 4, 30, 0), weapons: ['drillArm', 'vehicleRam'], skill: 'zonaiVehicle', abilities: ['deployTroops'], generic: true, bio: 'Big wheels and a drill. Clears ore deposits, cracked walls and people.' }),

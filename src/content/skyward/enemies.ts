@@ -16,14 +16,14 @@ export const ENEMIES: EnemyArchetype[] = [
   e('pyrup', 'Pyrup', 'fireArtillery', 'fireCreature', ['pyrupFireball'], st(22, 4, 12, 9, 5, 8, 9, 4, 5, 3, 14, 22), { skill: 'shelteredFlame', glyph: 'PY' }),
   e('froak', 'Froak', 'explosiveCreature', 'monster', ['froakPuff'], st(16, 5, 9, 6, 7, 3, 4, 5, 3, 6, 12, 8), { skill: 'volatileBody', glyph: 'FR' }),
   e('ampilus', 'Ampilus', 'electricRoller', 'monster', ['ampilusRoll'], st(28, 10, 10, 8, 12, 12, 8, 4, 10, 7, 24, 20), { skill: 'chargedShell', glyph: 'AM' }),
-  e('ampilusEgg', 'Ampilus Egg', 'electricHatchling', 'monster', ['eggSpark'], st(12, 0, 4, 3, 0, 6, 4, 3, 2, 0, 0, 8), { skill: 'rapidMaturation', glyph: 'AE', ai: 'stationary' }),
+  e('ampilusEgg', 'Ampilus Egg', 'electricHatchling', 'monster', ['eggSpark'], st(12, 0, 4, 3, 0, 6, 4, 3, 2, 0, 0, 8), { size: 0, skill: 'rapidMaturation', glyph: 'AE', ai: 'stationary' }),
   e('aracha', 'Aracha', 'sandScorpion', 'monster', ['arachaSting'], st(18, 7, 0, 9, 12, 5, 3, 4, 3, 6, 16, 0), { skill: 'sandAmbush', glyph: 'AR' }),
   e('magmanos', 'Magmanos', 'magmaConstruct', 'fireCreature', ['magmaFist'], st(42, 16, 12, 7, 4, 14, 12, 3, 18, 4, 24, 22), { size: 2, skill: 'moltenBody', glyph: 'MG' }),
   e('sentrobe', 'Sentrobe', 'missileConstruct', 'ancientRobot', ['sentrobeMissileLauncher'], st(38, 8, 14, 13, 8, 12, 9, 2, 15, 5, 20, 28), { size: 2, skill: 'missileNetwork', glyph: 'SN' }),
   e('watcher', 'Watcher', 'silentRealmSpirit', 'trialSpirit', ['watcherGlare'], st(14, 2, 8, 16, 13, 2, 10, 5, 2, 8, 10, 18), { skill: 'intruderAlert', glyph: 'WA', ai: 'guard' }),
   e('earthGuardian', 'Earth Guardian', 'trialGuardian', 'trialSpirit', ['guardianClubNatural'], st(45, 18, 8, 11, 7, 16, 12, 3, 20, 6, 32, 18), { size: 2, skill: 'relentlessPursuit', glyph: 'EG' }),
   e('skyGuardian', 'Sky Guardian', 'skyTrialGuardian', 'trialSpirit', ['guardianClaws'], st(36, 14, 12, 12, 12, 10, 14, 3, 14, 9, 24, 26), { size: 2, skill: 'spectralPursuit', glyph: 'SG' }),
-  e('remlit', 'Remlit', 'nocturnalBeast', 'monster', ['remlitClaws'], st(18, 5, 2, 9, 14, 3, 4, 10, 3, 7, 16, 4), { skill: 'nightTransformation', glyph: 'RL' }),
+  e('remlit', 'Remlit', 'nocturnalBeast', 'monster', ['remlitClaws'], st(18, 5, 2, 9, 14, 3, 4, 10, 3, 7, 16, 4), { size: 0, skill: 'nightTransformation', glyph: 'RL' }),
 ];
 
 const b = (d: BossDef): BossDef => d;

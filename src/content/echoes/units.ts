@@ -26,7 +26,7 @@ export const TEMPLATES: UnitTemplate[] = [
     stats: st(35, 21, 8, 21, 19, 14, 11, 17, 10, 7, 45, 25), weapons: ['herosSword', 'travelersBow'], skill: 'mysteriousSwordsman',
     abilities: ['mightySlash', 'mightyShot', 'mightyBomb', 'heroicSpin', 'riftBreaker'],
     bio: 'The swordsman who rescued Zelda from Ganon and was swallowed by a Rift for it. Rescued in turn, he fights the Rift\'s creatures and its copies with an old, quiet certainty.' }),
-  u({ id: 'tri', name: 'Tri', title: 'Rift Spirit', race: 'fairy', classId: 'riftSpirit', size: 1, home: 'hyruleCastleEoW', glyph: 'TR',
+  u({ id: 'tri', name: 'Tri', title: 'Rift Spirit', race: 'fairy', classId: 'riftSpirit', size: 0, home: 'hyruleCastleEoW', glyph: 'TR',
     stats: st(20, 0, 35, 22, 20, 5, 35, 20, 2, 8, 10, 100), weapons: ['triLight', 'healStaff'], skill: 'powerOfCreation', abilities: ['eoRestoration', 'triBond'],
     bio: 'A small glowing being from the Still World, the child of the Triforce who lost her friends to Null. She helps Zelda copy the world, and every Rift repaired gives her back a little more of her power.' }),
   u({ id: 'kingEoW', name: 'King of Hyrule', title: 'Royal Commander', race: 'hylian', classId: 'royalCommanderMC', size: 1, home: 'hyruleCastleEoW', glyph: 'KH',
@@ -92,7 +92,7 @@ export const TEMPLATES: UnitTemplate[] = [
   u({ id: 'roboblin', name: 'Roboblin', title: 'Automaton', race: 'automaton', classId: 'automatonSwordsman', size: 2, home: 'eternalForest', glyph: 'RB', generic: true,
     stats: st(50, 32, 0, 21, 12, 24, 9, 3, 25, 5, 50, 0), weapons: ['roboblinKatana'], skill: 'mechanicalSwordmaster',
     bio: 'Dampé\'s masterpiece: a Moblin-sized samurai of iron with an heirloom katana and perfect form.' }),
-  u({ id: 'goldfinch', name: 'Goldfinch', title: 'Automaton', race: 'automaton', classId: 'automatonBird', size: 1, home: 'eternalForest', glyph: 'GF', generic: true,
+  u({ id: 'goldfinch', name: 'Goldfinch', title: 'Automaton', race: 'automaton', classId: 'automatonBird', size: 0, home: 'eternalForest', glyph: 'GF', generic: true,
     stats: st(22, 8, 0, 20, 25, 7, 8, 35, 4, 9, 30, 0), weapons: ['goldfinchBeak'], skill: 'goldenPeck',
     bio: 'A golden clockwork bird. Whatever it pecks drops Rupees, which is why Dampé\'s studio is so nicely furnished.' }),
 ];

@@ -56,7 +56,7 @@ const e = (id: string, name: string, classId: string, race: string, weapons: str
 
 // Section 2 (stats from section 4). Colour variants come from the existing monster progression.
 export const Z2_ENEMIES: EnemyArchetype[] = [
-  e('bit', 'Bit', 'lesserSlime', 'chuchu', ['bitBounce'], st(10, 3, 0, 5, 8, 2, 2, 4, 2, 4, 10, 0), { skill: 'suddenLeap', glyph: 'BI' }),
+  e('bit', 'Bit', 'lesserSlime', 'chuchu', ['bitBounce'], st(10, 3, 0, 5, 8, 2, 2, 4, 2, 4, 10, 0), { size: 0, skill: 'suddenLeap', glyph: 'BI' }),
   e('bot', 'Bot', 'slime', 'chuchu', ['botSlam'], st(18, 6, 0, 7, 10, 4, 3, 4, 4, 5, 16, 0), { skill: 'bouncingAssault', glyph: 'BO' }),
   e('moby', 'Moby', 'divingBird', 'monster', ['mobyTalons'], st(12, 6, 0, 9, 15, 2, 3, 4, 2, 8, 16, 0), { skill: 'diveAttack', glyph: 'MB' }),
   e('deeler', 'Deeler', 'treeSpider', 'monster', ['deelerFangs'], st(18, 7, 0, 10, 9, 4, 4, 5, 4, 5, 18, 0), { skill: 'suspendedAmbush', glyph: 'DE' }),
@@ -64,7 +64,7 @@ export const Z2_ENEMIES: EnemyArchetype[] = [
   e('geru', 'Geru', 'reptilianFighter', 'monster', ['geruMace'], st(26, 10, 0, 10, 9, 9, 5, 5, 8, 5, 22, 0), { skill: 'reptilianGuard', glyph: 'GR' }),
   e('geldarm', 'Geldarm', 'desertCrawler', 'monster', ['geldarmMandibles'], st(34, 12, 0, 8, 6, 10, 4, 3, 15, 5, 26, 0), { size: 2, skill: 'sandEmergence', glyph: 'GD' }),
   e('moa', 'Moa', 'invisibleSpirit', 'phantom', ['moaFlame'], st(22, 4, 14, 11, 13, 3, 14, 6, 3, 7, 14, 30), { skill: 'unseenPresence', glyph: 'MA' }),
-  e('myu', 'Myu', 'spikedCrawler', 'monster', ['myuSpikes'], st(14, 5, 0, 5, 4, 13, 4, 3, 5, 3, 12, 0), { skill: 'spikedBody', glyph: 'MY' }),
+  e('myu', 'Myu', 'spikedCrawler', 'monster', ['myuSpikes'], st(14, 5, 0, 5, 4, 13, 4, 3, 5, 3, 12, 0), { size: 0, skill: 'spikedBody', glyph: 'MY' }),
   e('bagoBago', 'Bago-Bago', 'skeletalFish', 'undead', ['bagoBite', 'bagoBones'], st(16, 7, 4, 8, 12, 4, 6, 3, 3, 6, 16, 8), { skill: 'leapingBones', glyph: 'BB' }),
   e('doomknocker', 'Doomknocker', 'armoredWarrior', 'monster', ['doomknockerHammer'], st(38, 17, 0, 13, 8, 15, 6, 5, 17, 5, 32, 0), { size: 2, skill: 'returningHammer', glyph: 'DK' }),
   e('guma', 'Guma', 'heavyWarrior', 'monster', ['gumaMace'], st(42, 19, 0, 11, 6, 13, 5, 4, 20, 4, 35, 0), { size: 2, skill: 'ironFlail', glyph: 'GU' }),

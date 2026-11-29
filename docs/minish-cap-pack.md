@@ -626,3 +626,19 @@ This supersedes all the provisional p*/q_* names above. Final files:
 3. Gold Kinstones keep their current rewards: a Great Fairy, a treasure and +1 army capacity. No hidden region.
 4. Duplicates can't carry or trade items.
 5. No further tuning for Hero of the Minish or Swiftblade.
+
+## More Micro units (user request)
+The user asked for tiny characters across all packs to be Micro (size 0). Now Micro:
+- **Characters:** Tri, Sheerow, Ooccoo, Veran (Fairy Form), Terrako.
+- **Small machines:** Goldfinch, Homing Drone.
+- **Keese:** Keese, Fire Keese, Ice Keese, Shadow Keese.
+- **Other small creatures:**
+  - Guay, Bombchu, Bombling, Toadpoli, Anti-Fairy, Blupee, Remlit, Crawltula.
+  - Twilit Vermin, Shadow Insect, Poison Mite, Ghoul Rat, Ook's Parasite, Armogohma's Eye, Ampilus Egg.
+  - Bit, Gel, Myu.
+
+Saved recruits pick it up on load (run.ts migration).
+
+Left normal-sized:
+- **Bot**, a bigger slime than Bit.
+- **Spiny Beetle**, which is huge from a Minish's point of view and is the Minish tests' normal-sized foe.

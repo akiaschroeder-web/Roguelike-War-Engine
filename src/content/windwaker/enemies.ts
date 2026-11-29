@@ -21,7 +21,7 @@ export const ENEMIES: EnemyArchetype[] = [
   e('mightyDarknut', 'Mighty Darknut', 'eliteKnight', 'monster', ['mightyDarknutBlade'], st(46, 17, 2, 14, 8, 19, 7, 5, 20, 5, 32, 6), { size: 2, skill: 'masterDuelist', glyph: 'MD' }),
   e('armosKnight', 'Armos Knight', 'heavyConstruct', 'construct', ['armosSlam'], st(40, 15, 4, 6, 5, 18, 8, 2, 20, 4, 24, 10), { size: 2, skill: 'explosiveCore', glyph: 'AK' }),
   e('floorMasterWW', 'Floor Master', 'shadowCreature', 'shadow', ['shadowGrasp'], st(25, 10, 7, 10, 9, 5, 10, 3, 8, 5, 18, 14), { skill: 'abduction', glyph: 'FM' }),
-  e('bombchuMonster', 'Bombchu', 'explosiveRodent', 'monster', ['bombchuBlast'], st(14, 5, 0, 7, 14, 2, 2, 4, 3, 7, 12, 0), { skill: 'livingBomb', glyph: 'BC' }),
+  e('bombchuMonster', 'Bombchu', 'explosiveRodent', 'monster', ['bombchuBlast'], st(14, 5, 0, 7, 14, 2, 2, 4, 3, 7, 12, 0), { size: 0, skill: 'livingBomb', glyph: 'BC' }),
   e('chuchuRed', 'Red ChuChu', 'jellyBlob', 'chuchu', ['chuBody'], st(18, 5, 2, 5, 6, 3, 4, 5, 4, 4, 12, 4), { skill: 'jellyBody', glyph: 'CR' }),
   e('chuchuGreen', 'Green ChuChu', 'jellyBlob', 'chuchu', ['chuBody'], st(22, 5, 3, 5, 5, 4, 6, 5, 5, 4, 12, 6), { skill: 'jellyBody', glyph: 'CG' }),
   e('chuchuBlue', 'Blue ChuChu', 'jellyBlob', 'chuchu', ['chuBody'], st(26, 7, 4, 6, 6, 5, 7, 8, 6, 4, 14, 8), { skill: 'jellyBody', glyph: 'CB' }),

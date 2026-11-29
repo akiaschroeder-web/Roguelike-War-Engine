@@ -7,7 +7,7 @@ const e = (id: string, name: string, classId: string, race: string, weapons: str
 // Section 3's five new monsters, and the Wizzrobe family this pack creates (Wizzrobe, the Boss
 // Wizzrobe — stronger than a Wizzrobe, weaker than Agahnim — and the three elemental Wizzrobes).
 export const ENEMIES: EnemyArchetype[] = [
-  e('antiFairy', 'Anti-Fairy', 'cursedSpirit', 'undead', ['antiFairyTouch'], st(16, 3, 12, 9, 14, 3, 15, 3, 2, 7, 12, 25), { skill: 'magicDrain', glyph: 'AF' }),
+  e('antiFairy', 'Anti-Fairy', 'cursedSpirit', 'undead', ['antiFairyTouch'], st(16, 3, 12, 9, 14, 3, 15, 3, 2, 7, 12, 25), { size: 0, skill: 'magicDrain', glyph: 'AF' }),
   e('buzzBlob', 'Buzz Blob', 'electricSlime', 'chuchu', ['buzzShock'], st(22, 6, 12, 7, 7, 5, 10, 5, 5, 4, 16, 22), { skill: 'electricalBody', glyph: 'BB' }),
   e('cukeman', 'Cukeman', 'strangeSlime', 'chuchu', ['cukemanSlap'], st(24, 5, 14, 11, 6, 5, 12, 12, 5, 4, 15, 25), { skill: 'powderMutationSkill', glyph: 'CU' }),
   e('subterror', 'Subterror', 'burrowingBeast', 'monster', ['subterrorClaws'], st(36, 16, 0, 12, 11, 13, 5, 4, 15, 6, 30, 0), { size: 2, skill: 'undergroundAmbush', glyph: 'ST' }),

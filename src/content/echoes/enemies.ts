@@ -17,7 +17,7 @@ export const ENEMIES: EnemyArchetype[] = [
   e('holmill', 'Holmill', 'burrower', 'monster', ['holmillClaws'], st(23, 12, 0, 13, 14, 7, 5, 6, 7, 6, 30, 0), { skill: 'burrower', glyph: 'HM' }),
   e('platboom', 'Platboom', 'livingPlatform', 'construct', ['platboomSlam'], st(38, 22, 0, 8, 5, 23, 10, 4, 25, 3, 35, 0), { size: 2, skill: 'livingPlatform', glyph: 'PB' }),
   e('strandtula', 'Strandtula', 'silkSpider', 'monster', ['strandtulaFangs'], st(18, 8, 5, 13, 15, 4, 7, 5, 4, 6, 20, 10), { skill: 'silkClimber', glyph: 'ST' }),
-  e('crawltula', 'Crawltula', 'wallCrawler', 'monster', ['crawltulaFangs'], st(22, 12, 0, 14, 18, 6, 5, 5, 6, 7, 28, 0), { skill: 'wallCrawler', glyph: 'CR' }),
+  e('crawltula', 'Crawltula', 'wallCrawler', 'monster', ['crawltulaFangs'], st(22, 12, 0, 14, 18, 6, 5, 5, 6, 7, 28, 0), { size: 0, skill: 'wallCrawler', glyph: 'CR' }),
   e('tweelus', 'Tweelus', 'stoneBody', 'construct', ['tweelusSlam'], st(35, 17, 3, 7, 5, 24, 10, 4, 19, 4, 35, 10), { skill: 'stoneBody', glyph: 'TW' }),
   e('chompfin', 'Chompfin', 'aquaticPredator', 'aquatic', ['chompfinJaws'], st(42, 24, 0, 16, 20, 12, 7, 6, 17, 8, 40, 0), { size: 2, skill: 'aquaticPredator', glyph: 'CF' }),
 ];

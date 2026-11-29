@@ -115,7 +115,7 @@ export const TEMPLATES: UnitTemplate[] = [
   u({ id: 'onoxDragon', name: 'Dark Dragon Onox', title: 'Dragon of Darkness', race: 'demon', classId: 'darkDragon', size: 4, home: 'templeOfSeasons', glyph: 'DO', formOf: 'onox',
     stats: st(95, 30, 20, 15, 9, 24, 18, 5, 36, 6, 45, 35), weapons: ['dragonClaws', 'darkFireBreath'], skill: 'dragonOfDarkness', abilities: ['aerialBombardment'], rare: true,
     bio: 'Onox\'s true shape: a black dragon with a fiery breath who drags Din down into the earth with him.' }),
-  u({ id: 'veranFairy', name: 'Veran (Fairy Form)', title: 'Sorceress of Shadows', race: 'demon', classId: 'shadowFairy', size: 1, home: 'blackTower', glyph: 'VF', formOf: 'veran',
+  u({ id: 'veranFairy', name: 'Veran (Fairy Form)', title: 'Sorceress of Shadows', race: 'demon', classId: 'shadowFairy', size: 0, home: 'blackTower', glyph: 'VF', formOf: 'veran',
     stats: st(45, 5, 32, 20, 18, 8, 28, 9, 6, 8, 20, 75), weapons: ['veransShadowBolt'], skill: 'illusoryFairy', abilities: ['fairyIllusion'], rare: true,
     bio: 'Veran\'s fairy shape, quick and flickering, that flies out of a possessed body when the Mystery Seeds strike.' }),
   u({ id: 'veranTurtle', name: 'Veran (Turtle Form)', title: 'Sorceress of Shadows', race: 'demon', classId: 'shellBeast', size: 3, home: 'blackTower', glyph: 'VT', formOf: 'veran',

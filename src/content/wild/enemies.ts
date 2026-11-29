@@ -53,7 +53,7 @@ export const ENEMIES: EnemyArchetype[] = [
   e('mothGibdo', 'Moth Gibdo', 'flyingUndead', 'undead', ['mothDust'], st(30, 9, 10, 11, 12, 6, 9, 3, 10, 7, 22, 16), { size: 2, skill: 'blindingDust', glyph: 'MG' }),
   e('gloomSpawn', 'Gloom Spawn', 'corruptionSwarm', 'gloomEntity', ['gloomHands'], st(42, 14, 12, 10, 9, 9, 10, 2, 16, 5, 30, 20), { size: 2, skill: 'gloomGrasp', glyph: 'GH' }),
   e('bubbulfrog', 'Bubbulfrog', 'magicalCaveCreature', 'magicalCreature', ['bubbleSpit'], st(18, 4, 8, 10, 14, 4, 10, 18, 4, 6, 16, 14), { skill: 'protectiveBubbles', glyph: 'BF' }),
-  e('blupee', 'Blupee', 'magicalSpirit', 'magicalCreature', ['blupeeHop'], st(12, 2, 6, 12, 18, 3, 10, 25, 3, 8, 14, 10), { skill: 'rupeeSpirit', glyph: 'BP' }),
+  e('blupee', 'Blupee', 'magicalSpirit', 'magicalCreature', ['blupeeHop'], st(12, 2, 6, 12, 18, 3, 10, 25, 3, 8, 14, 10), { size: 0, skill: 'rupeeSpirit', glyph: 'BP' }),
   e('littleFrox', 'Little Frox', 'depthsPredator', 'monster', ['littleFroxBite'], st(22, 8, 0, 8, 10, 6, 3, 4, 8, 6, 18, 0), { skill: 'oreEater', glyph: 'LF' }),
   e('frox', 'Frox', 'subterraneanGiant', 'monster', ['froxMaw'], st(85, 25, 5, 10, 8, 20, 9, 3, 38, 6, 40, 10), { size: 4, skill: 'devouringInhale', glyph: 'FX' }),
   e('stalkoblin', 'Stalkoblin', 'reassemblingUndead', 'stalMonster', ['bokoClub'], st(16, 6, 0, 6, 6, 3, 2, 2, 5, 5, 14, 0), { skill: 'reassemble', glyph: 'SK' }),

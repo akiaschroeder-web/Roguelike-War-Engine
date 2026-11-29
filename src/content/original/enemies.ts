@@ -11,7 +11,7 @@ export const ENEMIES: EnemyArchetype[] = [
   e('goriya', 'Goriya', 'boomerangFighter', 'monster', ['goriyaBoomerang'], st(24, 9, 0, 13, 10, 6, 4, 5, 7, 5, 22, 0), { skill: 'returningStrike', glyph: 'GO' }),
   e('rope', 'Rope', 'serpent', 'monster', ['ropeFangs'], st(15, 7, 0, 8, 14, 2, 3, 4, 3, 7, 18, 0), { skill: 'suddenCharge', glyph: 'RP' }),
   e('zol', 'Zol', 'dividingSlime', 'chuchu', ['slimeSlam'], st(20, 6, 2, 5, 5, 5, 4, 4, 5, 4, 14, 4), { skill: 'division', glyph: 'ZO' }),
-  e('gel', 'Gel', 'lesserSlime', 'chuchu', ['stickyBody'], st(8, 3, 0, 4, 7, 1, 2, 3, 2, 4, 8, 0), { skill: 'clingingBody', glyph: 'GE' }),
+  e('gel', 'Gel', 'lesserSlime', 'chuchu', ['stickyBody'], st(8, 3, 0, 4, 7, 1, 2, 3, 2, 4, 8, 0), { size: 0, skill: 'clingingBody', glyph: 'GE' }),
   e('vire', 'Vire', 'wingedDemon', 'demon', ['vireClaws', 'vireFireball'], st(28, 10, 7, 10, 13, 6, 8, 5, 6, 7, 24, 16), { skill: 'batDivision', glyph: 'VI' }),
   e('polsVoice', 'Pols Voice', 'leapingBeast', 'monster', ['polsLeap'], st(22, 8, 5, 7, 14, 10, 3, 6, 5, 7, 22, 10), { skill: 'sensitiveHearing', glyph: 'PV' }),
   e('ghini', 'Ghini', 'graveyardSpirit', 'phantom', ['spectralTouch'], st(24, 4, 12, 9, 8, 3, 13, 5, 3, 6, 14, 25), { skill: 'graveyardHaunting', glyph: 'GH' }),

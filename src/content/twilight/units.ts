@@ -83,7 +83,7 @@ export const NAMED: UnitTemplate[] = [
     stats: st(18, 2, 6, 8, 9, 3, 8, 15, 4, 5, 10, 14), weapons: ['bugNet', 'goldenBugs'], skill: 'princessOfBugs', bio: 'The self-proclaimed princess of the insect kingdom, who throws balls for her bugs.' }),
   u({ id: 'jovani', name: 'Jovani', title: 'Cursed Treasure Hunter', race: 'hylian', classId: 'cursedTreasureHunter', size: 1, home: 'hyruleFieldTP',
     stats: st(24, 4, 5, 8, 6, 10, 8, 12, 7, 4, 14, 12), weapons: ['jovanisPick'], skill: 'goldenCurse', bio: 'A man who traded his soul for wealth and was turned to gold. Collect enough Poe Souls and he might be free.' }),
-  u({ id: 'ooccoo', name: 'Ooccoo', title: 'Ancient Guide', race: 'oocca', classId: 'ancientGuide', size: 1, home: 'cityInTheSky',
+  u({ id: 'ooccoo', name: 'Ooccoo', title: 'Ancient Guide', race: 'oocca', classId: 'ancientGuide', size: 0, home: 'cityInTheSky',
     stats: st(12, 1, 10, 9, 10, 2, 10, 11, 2, 6, 8, 24), weapons: ['ooccooLight'], skill: 'ancientEscape', abilities: ['ancientEscapeAbility'],
     bio: 'An Oocca with a human face and a bird\'s body, searching the dungeons of Hyrule for her son.' }),
   u({ id: 'kingBulblin', name: 'King Bulblin', title: 'Raider King', race: 'monster', classId: 'raiderKing', size: 2, home: 'hyruleFieldTP', glyph: 'KB',

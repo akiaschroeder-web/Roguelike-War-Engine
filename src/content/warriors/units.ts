@@ -43,7 +43,7 @@ export const TEMPLATES: UnitTemplate[] = [
     abilities: ['demonicCharge', 'beastClaw', 'groundRupture', 'darkLightning', 'colossalRoar'],
     bio: 'The Demon King reborn from the four pieces of his soul that Cia scattered across time: a red-maned beast the size of a keep, who smashes walls and armies alike.' }),
   // ── Age of Calamity ──
-  u({ id: 'terrako', name: 'Terrako', title: 'Temporal Guardian', race: 'guardian', classId: 'temporalGuardian', size: 1, home: 'hyruleFieldAoC', glyph: 'TK', rare: true,
+  u({ id: 'terrako', name: 'Terrako', title: 'Temporal Guardian', race: 'guardian', classId: 'temporalGuardian', size: 0, home: 'hyruleFieldAoC', glyph: 'TK', rare: true,
     stats: st(24, 8, 25, 24, 22, 14, 20, 22, 7, 7, 30, 70), weapons: ['terrakosGear'], skill: 'guardianOfTheFuture',
     abilities: ['guardianLaserHW', 'ancientOrb', 'repairPulse', 'temporalRecall', 'timeGate'],
     bio: 'A tiny white Guardian built by Princess Zelda, who fell a hundred years into the past to warn everyone it loves. It beeps. It is very brave.' }),

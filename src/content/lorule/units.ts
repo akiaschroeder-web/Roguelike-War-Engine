@@ -34,7 +34,7 @@ export const TEMPLATES: UnitTemplate[] = [
   u({ id: 'yuga', name: 'Yuga', title: 'Painting Sorcerer', race: 'lorulean', classId: 'paintingSorcerer', size: 1, home: 'loruleCastle', glyph: 'YU', rare: true,
     stats: st(36, 6, 35, 23, 17, 9, 28, 7, 7, 6, 22, 85), weapons: ['yugasPaintbrush'], skill: 'livingPortrait', abilities: ['paintingPrison', 'wallMerge'],
     bio: 'A vain Lorulean sorcerer and artist who turns the descendants of the Seven Sages into paintings, and wants the most beautiful subject of all: the Demon King.' }),
-  u({ id: 'sheerow', name: 'Sheerow', title: 'Flying Companion', race: 'companionBird', classId: 'flyingCompanionLB', size: 1, home: 'kakarikoLB', glyph: 'SH',
+  u({ id: 'sheerow', name: 'Sheerow', title: 'Flying Companion', race: 'companionBird', classId: 'flyingCompanionLB', size: 0, home: 'kakarikoLB', glyph: 'SH',
     stats: st(15, 4, 0, 15, 25, 2, 8, 18, 2, 9, 25, 0), weapons: ['sheerowPeck'], skill: 'itemRetrieval',
     bio: 'Ravio\'s little white bird. When a renter falls, Sheerow flies off with the rented item. When a friend falls, Sheerow brings their things home.' }),
   u({ id: 'gramps', name: 'Gramps', title: 'Veteran Swordsman', race: 'hylian', classId: 'veteranSwordsman', size: 1, home: 'kakarikoLB', glyph: 'GP',
