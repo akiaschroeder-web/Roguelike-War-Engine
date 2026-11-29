@@ -245,6 +245,11 @@ p { margin: 8px 0; }
 :where(.tile.tx)::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0.5px #0003; }
 :where(.tile.tx.odd)::before { background: #00000012; }
 .tile.tx.tint { background-blend-mode: luminosity; }
+/* Object sprites: the sprite over the region's plain ground. */
+.tile.ob { background-color: var(--tc); background-size: 84% auto, cover; background-position: center; background-repeat: no-repeat; }
+.tile.ob.tint { background-blend-mode: normal, luminosity; }
+:where(.tile.ob)::before { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0.5px #0003; }
+:where(.tile.ob.odd)::before { background: #00000012; }
 .tile .tg { color: #0006; font-size: calc(var(--t) * 0.45); pointer-events: none; }
 .tile.t-forest .tg { color: #0008; } .tile.t-mountain .tg { color: #fff3; }
 .tile.t-water .tg { color: #fff2; animation: ripple 3s infinite; }

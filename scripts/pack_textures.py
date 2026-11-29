@@ -40,8 +40,24 @@ for f in sorted((ROOT / 'art_sources' / 'textures').glob('*/*.png')):
         uri[ids[0] + '@r'] = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
     r, g, b = np.asarray(im).reshape(-1, 3).mean(0)
     avg[ids[0]] = '#%02x%02x%02x' % (int(r), int(g), int(b))
+# Object sprites: art_sources/objects/<Pack>/<Name>.png, mapped to ids by index.tsv. Drawn over the ground.
+obj = {}
+odir = ROOT / 'art_sources' / 'objects'
+if (odir / 'index.tsv').exists():
+    for line in (odir / 'index.tsv').read_text().splitlines():
+        rel, tid = line.split('\t')
+        f = odir / rel
+        if not f.exists():
+            missing.append(f'object {rel} (not made yet)'); continue
+        im = Image.open(f).convert('RGBA')
+        bbox = im.getchannel('A').getbbox()
+        if bbox: im = im.crop(bbox)
+        im.thumbnail((128, 128), Image.LANCZOS)
+        sq = Image.new('RGBA', (128, 128)); sq.paste(im, ((128 - im.width) // 2, (128 - im.height) // 2), im)
+        buf = io.BytesIO(); sq.save(buf, 'WEBP', quality=85, method=6)
+        obj[tid] = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
 out = ROOT / 'public' / 'textures'
 out.mkdir(parents=True, exist_ok=True)
-(out / 'textures.json').write_text(json.dumps({'uri': uri, 'avg': avg}))
-print(len(avg), 'textures;', sum(map(len, uri.values())) // 1024, 'KB')
+(out / 'textures.json').write_text(json.dumps({'uri': uri, 'avg': avg, 'obj': obj}))
+print(len(avg), 'textures,', len(obj), 'objects;', (sum(map(len, uri.values())) + sum(map(len, obj.values()))) // 1024, 'KB')
 for m in missing: print('UNMATCHED', m)

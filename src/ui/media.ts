@@ -24,18 +24,27 @@ const TEXTURE_AVG: Record<string, string> = {};
 
 export async function loadTextures(): Promise<void> {
   try {
-    const data: { uri: Record<string, string>; avg: Record<string, string> } = await (await fetch('textures/textures.json')).json();
+    const data: { uri: Record<string, string>; avg: Record<string, string>; obj?: Record<string, string> } = await (await fetch('textures/textures.json')).json();
+    for (const id of Object.keys(data.obj ?? {})) OBJECTS.add(id);
     Object.assign(TEXTURE_AVG, data.avg);
     for (const id of Object.keys(data.uri)) if (id.endsWith('@r')) ROTATABLE.add(id.slice(0, -2));
     const style = document.createElement('style');
     style.textContent = Object.entries(data.uri).map(([id, u]) => id.endsWith('@r')
       ? `.tile.tx.rot.t-${id.slice(0, -2)}{background-image:url("${u}")}`
-      : `.tile.tx.t-${id}{background-image:url("${u}")}`).join('\n');
+      : `.tile.tx.t-${id}{background-image:url("${u}")}`).join('\n')
+      + (data.uri.plain ? `\n:root{--tx-plain:url("${data.uri.plain}")}` : '')
+      + Object.entries(data.obj ?? {}).map(([id, u]) => `\n.tile.ob.t-${id}{background-image:url("${u}"),var(--tx-plain,none)}`).join('');
     document.head.appendChild(style);
   } catch { /* no textures: flat colours */ }
 }
 
 const ROTATABLE = new Set<string>();
+const OBJECTS = new Set<string>();
+
+/** Object spaces with a sprite (drawn over the region's plain ground). */
+export function hasObjectSprite(t: string): boolean {
+  return OBJECTS.has(t);
+}
 
 /** Paths (rails, bridges, tightropes) whose texture runs top to bottom have a sideways copy. */
 export function canRotateTexture(t: string): boolean {

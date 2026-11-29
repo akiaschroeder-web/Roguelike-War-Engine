@@ -33,7 +33,7 @@ import {
 import { computeMoves, footprint, keyOf, posOf, terrainAt, tilesInRange, unitAt, unitDist, type Moves } from '../engine/grid';
 import { RNG } from '../engine/rng';
 import { audioSettings, setAudio, sfx } from './audio';
-import { canRotateTexture, hasTexture, textureNeedsTint } from './media';
+import { canRotateTexture, hasObjectSprite, hasTexture, textureNeedsTint } from './media';
 import { issueOrder, ORDERS, orderTargets, orderUnusable } from '../engine/army';
 import { TERRAIN_BONUS } from '../engine/rules';
 import type { RunWithEvent } from '../engine/run';
@@ -214,6 +214,11 @@ export class BattleView {
       const color = terrainLook(b.world, t).color;
       const base = t in BASE_TERRAIN;
       const tx = hasTexture(t) ? ` tx${base && textureNeedsTint(t, color) ? ' tint' : ''}${canRotateTexture(t) && runsSideways(b, x, y) ? ' rot' : ''}` : '';
+      if (!tx && hasObjectSprite(t)) {
+        // Object sprite on the region's plain ground (tinted like a plain tile would be).
+        const ground = terrainLook(b.world, 'plain').color;
+        return `<div class="tile t-${t} ${(x + y) % 2 ? 'odd' : ''} ob${textureNeedsTint('plain', ground) ? ' tint' : ''}" data-x="${x}" data-y="${y}" style="--tc:${ground}"><span class="tg"></span></div>`;
+      }
       return `<div class="tile t-${t} ${(x + y) % 2 ? 'odd' : ''}${tx}" data-x="${x}" data-y="${y}" style="--tc:${color}"><span class="tg">${tx ? '' : TERRAIN_GLYPH[t] ?? ''}</span></div>`;
     }).join('');
     this.tileEls = [...this.els.tiles.children] as HTMLElement[];
@@ -425,7 +430,7 @@ export class BattleView {
     if (this.hover) add(keyOf(b, this.hover.x, this.hover.y), 'hov');
 
     this.tileEls.forEach((el, i) => {
-      const base = el.className.split(' ').filter((c) => c === 'tile' || c.startsWith('t-') || c === 'odd' || c === 'tx' || c === 'tint' || c === 'rot');
+      const base = el.className.split(' ').filter((c) => c === 'tile' || c.startsWith('t-') || c === 'odd' || c === 'tx' || c === 'tint' || c === 'rot' || c === 'ob');
       el.className = [...base, ...cls[i].join(' ').split(' ').filter(Boolean)].join(' ');
     });
   }
