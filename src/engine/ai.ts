@@ -43,6 +43,12 @@ export function planAction(b: Battle, unit: Unit): AIPlan {
   const taunted = eoTauntFilter(unit, foes);
   if (taunted !== foes) foes.splice(0, foes.length, ...taunted);
   const lavaPenalty = (k: number) => (b.tiles[k] === 'lava' && !isLavaImmune(unit) ? LAVA_DAMAGE_PCT / 4 : 0);
+  // Micro units stay with a normal-sized ally when they can (sheltered there: foes can't target them).
+  const hosts = unit.micro ? friends.filter((a) => !a.micro && a.hp > 0 && !a.captive) : [];
+  const sheltered = (k: number) => {
+    const p = posOf(b, k);
+    return hosts.some((a) => p.x >= a.x && p.y >= a.y && p.x < a.x + a.size && p.y < a.y + a.size);
+  };
 
   // Healing
   let bestHeal: { score: number; dest: number; target: Unit; w: string } | null = null;
@@ -78,6 +84,7 @@ export function planAction(b: Battle, unit: Unit): AIPlan {
         let score = dealt * 2 - taken + (lethal ? 30 : 0) + terrain.avoid / 10 + terrain.def - lavaPenalty(k);
         if (foe.isCommander) score += 8;
         if (fc.defender.attacks === 0) score += 5;
+        if (hosts.length && sheltered(k)) score += 8;
         if (!best || score > best.score) best = { score, dest: k, target: foe, w: w.id };
       }
     }
@@ -102,6 +109,21 @@ export function planAction(b: Battle, unit: Unit): AIPlan {
   // Guards hold position, but march once the battle drags on or their side is nearly beaten.
   const restless = b.turn >= 6 || friends.length <= 1;
   if (unit.ai === 'stationary' || (unit.ai === 'guard' && !restless)) return { unit: unit.uid, path: [stay], dest: stay, action: null };
+  // A Micro unit with nothing to hit rides along with a normal-sized ally: the reachable ally space
+  // nearest the foes, or else it heads for the nearest ally.
+  if (hosts.length && !unit.vip) {
+    // Already riding someone (Hitch Ride carries it along): stay aboard.
+    if (unit.mcRide && hosts.some((a) => a.uid === unit.mcRide!.host) && sheltered(keyOf(b, unit.x, unit.y))) return { unit: unit.uid, path: [stay], dest: stay, action: null };
+    const field = foes.length ? distanceField(b, unit, foes) : undefined;
+    let bestK = -1, bestScore = Infinity;
+    for (const [k, info] of moves.reach) {
+      if (!sheltered(k)) continue;
+      const score = (field ? field[k] : 0) + info.cost * 0.01;
+      if (score < bestScore) { bestScore = score; bestK = k; }
+    }
+    if (bestK >= 0) return { unit: unit.uid, path: moves.path(bestK), dest: posOf(b, bestK), action: null };
+    return approach(b, unit, moves, hosts);
+  }
   // On defend maps, about half the enemy army heads for the point instead of your units.
   if (point && Number(unit.uid.replace(/\D/g, '')) % 2 === 0) {
     return approach(b, unit, moves, [{ ...unit, x: point.x, y: point.y, size: 1 }]);

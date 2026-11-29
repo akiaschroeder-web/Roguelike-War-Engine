@@ -1518,7 +1518,7 @@ export class BattleView {
     const foes = () => b.units.filter((u) => u.team === 'enemy');
     const near = (u: Unit) => Math.min(99, ...foes().map((f) => unitDist(u, f)));
     const order = b.units.filter((u) => u.team === 'player' && !u.npc && !u.acted && !u.captive)
-      .sort((a, c) => Number(!!a.isCommander) - Number(!!c.isCommander) || near(a) - near(c));
+      .sort((a, c) => Number(!!a.isCommander) - Number(!!c.isCommander) || Number(!!a.micro) - Number(!!c.micro) || near(a) - near(c));
     for (const u of order) {
       if (!this.auto) break;
       if (!b.units.includes(u) || u.acted) continue;
@@ -1557,7 +1557,7 @@ export class BattleView {
   /** Allied NPCs (escorts, friendly squads, freed prisoners) act on their own. Returns true if the battle ended. */
   private async alliedPhase(): Promise<boolean> {
     const { b } = this;
-    const movers = b.units.filter((u) => u.npc && !u.captive && !u.acted);
+    const movers = b.units.filter((u) => u.npc && !u.captive && !u.acted).sort((a, c) => Number(!!a.micro) - Number(!!c.micro));
     if (!movers.length) return false;
     this.subPhase = 'allied';
     this.renderAll();
@@ -1615,7 +1615,8 @@ export class BattleView {
     const players = () => b.units.filter((u) => u.team === 'player');
     const order = b.units
       .filter((u) => u.team === 'enemy' && !u.acted)
-      .sort((a, c) => Math.min(...players().map((p) => unitDist(a, p))) - Math.min(...players().map((p) => unitDist(c, p))));
+      // Micro units move after the normal-sized ones, so they can stay with a host that has already moved.
+      .sort((a, c) => Number(!!a.micro) - Number(!!c.micro) || Math.min(...players().map((p) => unitDist(a, p))) - Math.min(...players().map((p) => unitDist(c, p))));
 
     for (const e of order) {
       if (!b.units.includes(e)) continue;
