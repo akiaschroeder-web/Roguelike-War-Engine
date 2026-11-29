@@ -376,6 +376,7 @@ describe('characters, forms and groups', () => {
     const b = field();
     const gt = place(b, hero('ghirahimTrue', 'gt', 5), 6, 4, 'enemy');
     const pipit = place(b, hero('pipit', 'p', 8), 5, 4);
+    pipit.stats.str += 25; // enough to get through True Ghirahim's DEF either way
     const plain = forecast(b, pipit, pipit, gt).attacker.dmg;
     pipit.buffs.push({ id: 'sacredFlame', name: 'Sacred Flame', turns: 3 });
     expect(forecast(b, pipit, pipit, gt).attacker.dmg).toBeGreaterThan(plain);
