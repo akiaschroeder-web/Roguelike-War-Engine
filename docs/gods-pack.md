@@ -372,3 +372,6 @@ These pairs depend on the Warriors pack (Terrako, Cia, Ardi) and the CD-i pack (
 - goddessOfTime_bg.jpg: the masked goddess with a sword and harp, on a misty background. Confirmed by the user as the Goddess of Time.
 - gerudoGoddess_bg.jpg: the Goddess of the Sand statue inside the temple. Cut it out.
 - hornedDemon.png: the Horned Statue, already transparent.
+
+## User decisions after the build
+The user approved everything as built; no changes to the open questions.

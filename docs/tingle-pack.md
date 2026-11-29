@@ -315,3 +315,6 @@ Groups:
 ## Art
 - pierre.webp: transparent.
 - bonooru_patternbg.png: the same scarecrow model on a navy, crest-patterned background. Key out the navy, keeping only the scarecrow. Both images were given in the list's order.
+
+## User decisions after the build
+The user approved everything as built; no changes to the open questions.
