@@ -92,22 +92,22 @@ describe('Gods and Goddesses content', () => {
 });
 
 describe('Divine unit rules', () => {
-  it('a deity takes three deployment slots, and statuses last half as long', () => {
+  it('a deity takes one deployment slot like anyone else, and statuses last half as long', () => {
     const din = hero('goddessDin');
     const soldier = hero('hyruleSoldier', 's');
     expect(deploySlots(din)).toBe(DEITY_DEPLOY_SLOTS);
     expect(deploySlots(soldier)).toBe(1);
     expect(isDeity(hero('hylia'))).toBe(true);
     const list = [din, hero('goddessNayru', 'n'), hero('goddessFarore', 'f'), soldier];
-    expect(fitSlots(list, 8).map((u) => u.uid)).toEqual([din.uid, 'n', 's']);
-    // In a run: three deities and an army of soldiers only deploy what fits.
+    expect(fitSlots(list, 8).map((u) => u.uid)).toEqual([din.uid, 'n', 'f', 's']);
+    // In a run: the whole army deploys.
     const run = newRun(9, 'goddessDin') as RunWithEvent;
     for (let i = 0; i < 8; i++) run.roster.push(makeHero('hyruleSoldier', `x${i}`, 3, rng(i)));
     const node = availableNodes(run).find((x) => x.type === 'battle') ?? availableNodes(run)[0];
     enterNode(run, node.id);
     run.event = undefined;
     startBattle(run, run.roster.map((u) => u.uid));
-    expect(run.deployment!.length).toBe(1 + 8 - 3);
+    expect(run.deployment!.length).toBe(1 + 8);
     const b = field();
     const n = place(b, hero('goddessNayru'), 3, 3);
     addStatus(n, 'weaken', 4);

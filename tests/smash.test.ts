@@ -56,8 +56,8 @@ describe('Smash pack content', () => {
     for (const id of ['arsene', 'devilKazuya', 'superSonic', 'oneWingedSephiroth', 'megaLucario', 'megaCharizardX', 'megaMewtwoY', 'superPacMan', 'giganticKirby',
       'masterGiant', 'masterBeast', 'masterEdges', 'masterShadow', 'masterFortress']) expect(SMASH_FORMS, id).toContain(id);
     expect(TEMPLATES.masterGiant.formOf).toBe('masterCore');
-    // Palutena, Galeem and Dharkon are deities (3 deployment slots).
-    for (const id of ['palutena', 'galeem', 'dharkon']) { expect(isDeity(id), id).toBe(true); expect(deploySlots(hero(id))).toBe(3); }
+    // Palutena, Galeem and Dharkon are deities (one deployment slot, like everyone).
+    for (const id of ['palutena', 'galeem', 'dharkon']) { expect(isDeity(id), id).toBe(true); expect(deploySlots(hero(id))).toBe(1); }
     // Pokémon Trainer's alt art; Master Core's heart; Master Shadow borrows art.
     expect(artFor('pokemonTrainerF')).toBe('pokemonTrainerF');
     expect(artFor('masterCoreHeartBoss')).toBe('masterCoreHeart');

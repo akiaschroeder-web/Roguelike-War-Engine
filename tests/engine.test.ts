@@ -281,14 +281,12 @@ describe('run flow', () => {
     expect(availableNodes(run).length).toBeGreaterThan(0);
   });
 
-  it('deployment caps the army in battle', () => {
+  it('there is no deployment limit: the whole army takes the field', () => {
     const run = newRun(9, 'link') as RunWithEvent;
-    run.event = { type: 'recruit', offers: [] };
-    while (run.roster.length < 10) { run.event = { type: 'recruit', offers: [] }; recruit(run, 'hyruleSoldier'); }
+    while (run.roster.length < 16) { run.event = { type: 'recruit', offers: [] }; recruit(run, 'hyruleSoldier'); }
     enterNode(run, availableNodes(run)[0].id);
-    expect(run.event?.type).toBe('deploy');
-    startBattle(run, run.roster.slice(0, 8).map((u) => u.uid));
-    expect(run.battle!.units.filter((u) => u.team === 'player' && !u.npc).length).toBe(8);
+    expect(run.event?.type).not.toBe('deploy');
+    expect(run.battle!.units.filter((u) => u.team === 'player' && !u.npc).length).toBe(16);
   });
 
   it('never offers Link and Young Link together', () => {
@@ -1086,6 +1084,10 @@ describe('army management', () => {
     enterNode(run, availableNodes(run)[0].id);
     if (run.event?.type === 'deploy') startBattle(run, run.roster.slice(0, 8).map((u) => u.uid));
     const b = run.battle!;
+    // Nobody is benched any more (no deployment limit), so bench one by hand to test the order.
+    const benched = b.units.find((u) => u.team === 'player' && !u.isCommander && !u.npc)!;
+    b.units = b.units.filter((u) => u !== benched);
+    (b.reserves ??= []).push(benched);
     expect(b.reserves!.length).toBeGreaterThan(0);
     b.cp = 8;
     const r = b.reserves![0];
