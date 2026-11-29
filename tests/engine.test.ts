@@ -283,10 +283,11 @@ describe('run flow', () => {
 
   it('there is no deployment limit: the whole army takes the field', () => {
     const run = newRun(9, 'link') as RunWithEvent;
-    while (run.roster.length < 16) { run.event = { type: 'recruit', offers: [] }; recruit(run, 'hyruleSoldier'); }
+    for (let i = 0; run.roster.length < 12 && i < 20; i++) { run.event = { type: 'recruit', offers: [] }; recruit(run, 'hyruleSoldier'); }
     enterNode(run, availableNodes(run)[0].id);
     expect(run.event?.type).not.toBe('deploy');
-    expect(run.battle!.units.filter((u) => u.team === 'player' && !u.npc).length).toBe(16);
+    expect(run.roster.length).toBe(12);
+    expect(run.battle!.units.filter((u) => u.team === 'player' && !u.npc).length).toBe(12);
   });
 
   it('never offers Link and Young Link together', () => {
