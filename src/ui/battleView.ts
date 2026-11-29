@@ -1,5 +1,5 @@
 import { ABILITIES, BOSSES, CLASSES, ITEMS, terrainLook, WEAPONS, worldDef } from '../data/registry';
-import { canRide, effectiveStats, hasEffect, isMounted, mountOf } from '../engine/units';
+import { canRide, effectiveStats, hasEffect, isMounted, levelLabel, mountOf } from '../engine/units';
 import { enemyAutoTransform, abilityRadius, abilityTargets, castAbility, castableAbilities, costLabel, knownAbilities, needsTarget, needsTile, unusableReason, abilityTiles } from '../engine/abilities';
 import { STATUS_INFO } from '../engine/status';
 import { canUse, canUseHere, isTargeted, targetTiles, useItem } from '../engine/items';
@@ -510,7 +510,7 @@ export class BattleView {
     const { b } = this;
     if (this.mode === 'orderTarget' && this.orderId === 'reinforce') {
       return `<div class="forecast"><div class="fc-title">Reinforce: choose a unit</div><div class="item-list">${(b.reserves ?? []).map((u) => `
-        <button class="item-row" data-act="ordertarget" data-uid="${u.uid}"><b>${token(u, 24)} ${esc(u.name)}</b><span class="dim small">Lv ${u.level} · HP ${u.hp}/${u.stats.hp}</span></button>`).join('')}</div></div>`;
+        <button class="item-row" data-act="ordertarget" data-uid="${u.uid}"><b>${token(u, 24)} ${esc(u.name)}</b><span class="dim small">${levelLabel(u)} · HP ${u.hp}/${u.stats.hp}</span></button>`).join('')}</div></div>`;
     }
     const rows = (b.orders ?? []).map((id) => {
       const d = ORDERS[id];

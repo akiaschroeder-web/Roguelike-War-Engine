@@ -3,11 +3,23 @@ import { STATUS_STATS } from './status';
 import { armorStarDef, wildLavaImmune, wildMaxUses, wildPrepare } from './wildGear';
 import { vesselMov } from './naval';
 import type { RNG } from './rng';
-import { MAX_LEVEL, XP_PER_LEVEL } from './rules';
+import { EX_MAX_LEVEL, MAX_LEVEL, XP_PER_LEVEL } from './rules';
 import { GEAR_SLOTS, PACK_SIZE } from './types';
 import type { BossDef, EnemyArchetype, GearDef, WeaponDef, GearSlot, GearSlotKind, Growths, MoveType, Stats, StatKey, Unit, UnitTemplate, WorldId } from './types';
 
-export { MAX_LEVEL, XP_PER_LEVEL };
+export { EX_MAX_LEVEL, MAX_LEVEL, XP_PER_LEVEL };
+
+declare module './types' {
+  interface Unit {
+    /** Ascended to EX: levels past 30 (up to EX_MAX_LEVEL) and better growths. */
+    ex?: boolean;
+  }
+}
+
+/** The level this unit can reach: 30, or 60 once it is an EX unit. */
+export const levelCap = (u: { ex?: boolean }) => (u.ex ? EX_MAX_LEVEL : MAX_LEVEL);
+/** "Lv 34 EX" */
+export const levelLabel = (u: { level: number; ex?: boolean }) => `Lv ${u.level}${u.ex ? ' EX' : ''}`;
 export const STAT_KEYS: StatKey[] = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res', 'lck'];
 
 export function growthsFor(classId: string, race: string, overrides?: Partial<Growths>, scale = 1): Growths {
@@ -49,13 +61,14 @@ export function rollLevelUp(unit: Unit, rng: RNG): Partial<Record<StatKey, numbe
 
 export function gainXp(unit: Unit, amount: number, rng: RNG): Partial<Record<StatKey, number>>[] {
   const ups: Partial<Record<StatKey, number>>[] = [];
-  if (unit.level >= MAX_LEVEL) return ups;
+  const cap = levelCap(unit);
+  if (unit.level >= cap) return ups;
   unit.xp += Math.max(1, Math.round(amount));
-  while (unit.xp >= XP_PER_LEVEL && unit.level < MAX_LEVEL) {
+  while (unit.xp >= XP_PER_LEVEL && unit.level < cap) {
     unit.xp -= XP_PER_LEVEL;
     ups.push(rollLevelUp(unit, rng));
   }
-  if (unit.level >= MAX_LEVEL) unit.xp = 0;
+  if (unit.level >= cap) unit.xp = 0;
   return ups;
 }
 

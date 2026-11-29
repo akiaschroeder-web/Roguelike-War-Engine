@@ -47,7 +47,7 @@ import { prepareForBattle } from './units';
 import { emptyProgress, type MetaProgress } from './meta';
 import { chartComplete, fleetCap, generateSeaChart, navalDeployCap, newSea, revealAround, sail, seaDepth, seaMoves, seaOf } from './sea';
 import { capacityOf, isVessel } from './naval';
-import { addToPack, canRide, forgeLevel, gainXp, makeHero, maxUses, rollLevelUp, slotFor } from './units';
+import { addToPack, canRide, forgeLevel, gainXp, levelCap, makeHero, MAX_LEVEL, maxUses, rollLevelUp, slotFor } from './units';
 import { VESSEL_SLOTS } from './types';
 import { appStorage } from '../storage';
 import { VESSEL_SLOTS_BY_SIZE } from '../content/windwaker';
@@ -1772,7 +1772,7 @@ export function campRest(run: RunWithEvent): void {
 
 export function campTrain(run: RunWithEvent, uid: string): LevelUp | null {
   const unit = run.roster.find((u) => u.uid === uid);
-  if (!unit || run.event?.type !== 'camp') return null;
+  if (!unit || run.event?.type !== 'camp' || unit.level >= levelCap(unit)) return null;
   const gains = withRng(run, (rng) => rollLevelUp(unit, rng));
   // Fledge's Self-Improvement: training always pays off.
   if (unit.skills.includes('selfImprovement')) { unit.stats.str++; unit.stats.sta += 2; gains.str = (gains.str ?? 0) + 1; }
@@ -2002,4 +2002,22 @@ export function vesselHasSlot(u: Unit, slot: string): boolean {
 /** Crew capacity of the deployable fleet. */
 export function fleetCrew(run: Run): number {
   return run.roster.filter(isVessel).slice(0, navalDeployCap(run)).reduce((n, v) => n + capacityOf(v), 0);
+}
+
+/** EX ascension (at a camp): a level-30 unit can keep levelling to 60, with +10% growths and a one-time stat boost. */
+export const EX_COST = { rupees: 500, materials: 10 };
+export function canAscendEx(run: RunWithEvent, u: Unit): boolean {
+  return run.event?.type === 'camp' && !u.ex && u.level >= MAX_LEVEL && run.rupees >= EX_COST.rupees && armyOf(run).materials >= EX_COST.materials;
+}
+export function ascendEx(run: RunWithEvent, uid: string): boolean {
+  const u = run.roster.find((x) => x.uid === uid);
+  if (!u || !canAscendEx(run, u)) return false;
+  run.rupees -= EX_COST.rupees;
+  armyOf(run).materials -= EX_COST.materials;
+  u.ex = true;
+  u.xp = 0;
+  for (const k of Object.keys(u.growths) as (keyof typeof u.growths)[]) u.growths[k] += 10;
+  u.stats.hp += 5; u.hp += 5;
+  for (const k of ['str', 'mag', 'skl', 'spd', 'def', 'res', 'lck'] as const) u.stats[k] += 2;
+  return true;
 }

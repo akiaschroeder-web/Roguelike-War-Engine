@@ -162,7 +162,7 @@ export function unitDetails(u: Unit): string {
           <div class="small">${esc(race.name)} · ${cls?.icon ?? ''} ${esc(cls?.name ?? u.classId)}${u.size > 1 ? ` · <b>Size ${u.size}</b>` : ''}</div>
         </div>
       </div>
-      <div class="ud-row"><span>Lv <b>${u.level}</b></span>${u.team === 'player' ? `<span class="dim small">XP ${u.xp}/${XP_PER_LEVEL}</span>` : ''}<span class="ud-hp">HP <b>${u.hp}</b>/${u.stats.hp}</span></div>
+      <div class="ud-row"><span>Lv <b>${u.level}</b>${u.ex ? ' <span class="badge gold">EX</span>' : ''}</span>${u.team === 'player' ? `<span class="dim small">XP ${u.xp}/${XP_PER_LEVEL}</span>` : ''}<span class="ud-hp">HP <b>${u.hp}</b>/${u.stats.hp}</span></div>
       ${hpBar(u.hp, u.stats.hp)}
       ${statGrid(u)}
       <div class="ud-weapons">${u.weapons.map((id, i) => (WEAPONS[id] ? `<div>${weaponLine(WEAPONS[id], { equipped: i === 0, owner: u })}</div>` : '')).join('')}</div>

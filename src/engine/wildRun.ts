@@ -8,7 +8,7 @@ import { BOSSES, ENEMIES, GEAR, ITEMS, REGION_BOSSES, TEMPLATES, WEAPONS, WORLDS
 import { FORAGE, MATERIAL_BY_ID, MATERIALS, MEALS, VEHICLES, VEHICLE_BY_ID, WILD_CLIMATE, ZONAI_DEVICES, type CookFamily } from '../content/wild';
 import { adjustMorale, armyCap, armyOf } from './army';
 import type { RNG } from './rng';
-import { makeHero, rollLevelUp } from './units';
+import { levelCap, makeHero, rollLevelUp } from './units';
 import { applyTier, cureGloom, fuseOf, tierFor } from './wild';
 import { TIERED } from '../content/wild';
 import type { Battle, EventEffect, MapNode, Run, RunMap, Unit } from './types';
@@ -742,7 +742,7 @@ export function doWildCamp(run: Run, key: string, rng: RNG, uid?: string, arg?: 
       return k ? `${u!.name}'s armor shines (+1★ on ${k} piece${k > 1 ? 's' : ''}).` : 'Every piece is already at 4★.';
     }
     case 'sellPhotos': { const n = w.compendium.length - w.compendiumSold; w.compendiumSold = w.compendium.length; run.rupees += n * 15; return `₹${n * 15} for the photos.`; }
-    case 'study': { done('study'); let ups = 0; for (const x of run.roster) { x.xp += 2 * w.compendium.length; while (x.xp >= 100 && x.level < 30) { x.xp -= 100; rollLevelUp(x, rng); ups++; } } return `The army studies the Compendium${ups ? ` (${ups} level-up${ups > 1 ? 's' : ''})` : ''}.`; }
+    case 'study': { done('study'); let ups = 0; for (const x of run.roster) { x.xp += 2 * w.compendium.length; while (x.xp >= 100 && x.level < levelCap(x)) { x.xp -= 100; rollLevelUp(x, rng); ups++; } } return `The army studies the Compendium${ups ? ` (${ups} level-up${ups > 1 ? 's' : ''})` : ''}.`; }
     case 'pack': takeQ(run, 'korokSeed', 3); u!.packBonus = Math.min(4, (u!.packBonus ?? 0) + 1); return `${u!.name}'s pack grows! Shala-kaaa!`;
     case 'army': takeQ(run, 'korokSeed', 8); run.metaBonus = { ...(run.metaBonus ?? {}), armyCap: (run.metaBonus?.armyCap ?? 0) + 1 }; return `Army capacity ${armyCap(run)}.`;
   }

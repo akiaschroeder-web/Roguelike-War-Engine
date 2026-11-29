@@ -599,6 +599,8 @@ export function isMagical(type: WeaponType): boolean {
 }
 
 export const MAX_LEVEL = 30;
+/** EX units (ascended at a camp at level 30) keep levelling up to here. */
+export const EX_MAX_LEVEL = 60;
 export const XP_PER_LEVEL = 100;
 export const ARMY_CAPACITY = 12;
 export const DEPLOY_CAPACITY = 8;

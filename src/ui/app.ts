@@ -39,7 +39,7 @@ import {
 import { equip } from '../engine/combat';
 import { downloadSaveFile, importSaveFile, saveStatus } from '../storage';
 import { GEAR_SLOTS, VESSEL_SLOTS, type GearSlot, type MapNode, type NodeType, type TourCampaign, type Unit } from '../engine/types';
-import { forgeLevel, slotFor } from '../engine/units';
+import { forgeLevel, levelCap, levelLabel, MAX_LEVEL, EX_MAX_LEVEL, slotFor } from '../engine/units';
 import { maxRank, pointCap, rankOf } from '../engine/supports';
 import { GROUP_SUPPORTS, PAIR_BONUSES, canonOf, formPairs, pairDef, pairKey } from '../content/supports';
 import { BattleView } from './battleView';
@@ -53,6 +53,7 @@ import {
 import { RNG } from '../engine/rng';
 import { rollLevelUp } from '../engine/units';
 import { conversationFor, type ConvoRank } from '../content/ocarina/conversations';
+import { ascendEx, canAscendEx, EX_COST } from '../engine/run';
 import { buildCost, buildFromScrap, canDismantleHere, dismantle, scrapOf, scrapOffers, scrapValue } from '../engine/scrap';
 import { armyCap, armyOf, barracksPrice, BLESSINGS, cpMax, deployCap, moraleBonus, moraleLabel, ORDERS, ordersFor, repDiscount, supplyCap, useBlessing, xpToNext } from '../engine/army';
 import {
@@ -524,7 +525,7 @@ export class App {
         ${run.roster.map((u) => `
           <div class="party-row" data-nav="unit" data-uid="${u.uid}">
             ${token(u, 34)}
-            <div class="pr-main"><b>${esc(u.name)}</b> <span class="dim small">Lv ${u.level} ${esc(CLASSES[u.classId]?.name ?? '')}</span>
+            <div class="pr-main"><b>${esc(u.name)}</b> <span class="dim small">${levelLabel(u)} ${esc(CLASSES[u.classId]?.name ?? '')}</span>
               ${hpBar(u.hp, u.stats.hp)}<div class="dim small">HP ${u.hp}/${u.stats.hp} · ${esc(WEAPONS[u.weapons[0]]?.name ?? '—')}</div></div>
           </div>`).join('')}
         ${run.fallen.length ? `<h4 class="dim">Fallen</h4>${run.fallen.map((u) => `<div class="party-row fallen">${token(u, 26)}<span class="dim small">${esc(u.name)}</span></div>`).join('')}` : ''}
@@ -743,7 +744,7 @@ export class App {
     return new Promise((resolve) => {
       const m = modal(`<h3>${title}</h3><div class="picker">${units.map((u) => {
         const ok = eligible(u);
-        return `<button class="party-row ${ok ? '' : 'disabled'}" ${ok ? `data-uid="${u.uid}"` : 'disabled'}>${token(u, 32)}<div class="pr-main"><b>${esc(u.name)}</b> <span class="dim small">Lv ${u.level} ${esc(CLASSES[u.classId]?.name ?? '')}</span><div class="small dim">${preview(u)}</div></div></button>`;
+        return `<button class="party-row ${ok ? '' : 'disabled'}" ${ok ? `data-uid="${u.uid}"` : 'disabled'}>${token(u, 32)}<div class="pr-main"><b>${esc(u.name)}</b> <span class="dim small">${levelLabel(u)} ${esc(CLASSES[u.classId]?.name ?? '')}</span><div class="small dim">${preview(u)}</div></div></button>`;
       }).join('')}</div><button class="btn" data-close>Cancel</button>`, { dismissable: true });
       m.el.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
@@ -963,7 +964,7 @@ export class App {
         ${summary.spirit?.length ? `<div class="res-drops"><div class="dim small">Spirit Tracks</div>${summary.spirit.map((l) => `<div>${esc(l)}</div>`).join('')}</div>` : ''}
         <div class="res-army-stats">${armyReportHtml(summary.army)}</div>
         ${summary.fallen.length ? `<div class="res-fallen"><span class="dim">Fallen:</span> ${summary.fallen.map((u) => `${token(u, 28)} ${esc(u.name)}`).join(' ')}</div>` : '<div class="dim">No losses.</div>'}
-        <div class="res-army">${run.roster.map((u) => `<div class="res-unit">${token(u, 36)}<div><b>${esc(u.name)}</b><div class="dim small">Lv ${u.level} · HP ${u.hp}/${u.stats.hp}</div></div></div>`).join('')}</div>
+        <div class="res-army">${run.roster.map((u) => `<div class="res-unit">${token(u, 36)}<div><b>${esc(u.name)}</b><div class="dim small">${levelLabel(u)} · HP ${u.hp}/${u.stats.hp}</div></div></div>`).join('')}</div>
         <p class="dim small">Units recover 20% HP after each battle (benched units recover more).</p>
         <button class="btn primary big" data-nav="cont">Continue</button>
       </div>`, 'center');
@@ -1072,7 +1073,7 @@ export class App {
       <div class="page">
         <h1>Dungeon: Floor ${ev.floor} of ${ev.of}</h1>
         <p class="dim center-text">Little rest down here: only the usual post-battle recovery before the next fight.${last ? ' A powerful guardian waits on the last floor, and the vault lies beyond it.' : ''}</p>
-        <div class="res-army">${run.roster.map((u) => `<div class="res-unit">${token(u, 36)}<div><b>${esc(u.name)}</b><div class="dim small">Lv ${u.level} · HP ${u.hp}/${u.stats.hp}</div></div></div>`).join('')}</div>
+        <div class="res-army">${run.roster.map((u) => `<div class="res-unit">${token(u, 36)}<div><b>${esc(u.name)}</b><div class="dim small">${levelLabel(u)} · HP ${u.hp}/${u.stats.hp}</div></div></div>`).join('')}</div>
         <div class="center-text">
           <button class="btn primary big" data-nav="deeper">Go deeper →</button>
           <button class="btn" data-nav="leave">Leave the dungeon (no vault)</button>
@@ -1114,7 +1115,7 @@ export class App {
             ${naval ? `<br>⛵ <b>Sea battle</b>: also choose up to <b>${navalDeployCap(run)}</b> ships (${shipCount()}/${navalDeployCap(run)}). Your units start aboard them.` : run.roster.some(isVessel) ? '<br><span class="dim">This fight is on land: your ships wait in the harbour.</span>' : ''}</p>
           <div class="deploy-grid">${run.roster.map((u) => `
             <button class="deploy ${chosen.has(u.uid) ? 'on' : ''}" data-nav="toggle" data-uid="${u.uid}" ${u.isCommander || (isVessel(u) && !naval) ? 'disabled' : ''}>
-              ${token(u, 40)}<div><b>${esc(u.name)}</b><div class="dim small">Lv ${u.level} ${esc(CLASSES[u.classId]?.name ?? '')}${u.size > 1 ? ` · Size ${u.size}` : ''}${deploySlots(u) > 1 ? ` · ${deploySlots(u)} slots` : ''}</div>${hpBar(u.hp, u.stats.hp)}<div class="dim small">HP ${u.hp}/${u.stats.hp}</div></div>
+              ${token(u, 40)}<div><b>${esc(u.name)}</b><div class="dim small">${levelLabel(u)} ${esc(CLASSES[u.classId]?.name ?? '')}${u.size > 1 ? ` · Size ${u.size}` : ''}${deploySlots(u) > 1 ? ` · ${deploySlots(u)} slots` : ''}</div>${hpBar(u.hp, u.stats.hp)}<div class="dim small">HP ${u.hp}/${u.stats.hp}</div></div>
             </button>`).join('')}</div>
           <div class="center-text"><button class="btn primary big" data-nav="go">To Battle →</button></div>
         </div>`);
@@ -1239,6 +1240,9 @@ export class App {
             <button class="choice" data-nav="drill"><b>⚑ Drill</b><span>The whole army drills together: everyone gains 45 XP.</span></button>
           </div>
           <div class="center-text"><button class="btn" data-nav="convoy">🔧 Dismantle spares for scrap <span class="dim small">(Scrap ${scrapOf(run)})</span></button></div>
+          ${(() => { const ready = run.roster.filter((u) => !u.ex && u.level >= MAX_LEVEL); const exs = run.roster.filter((u) => u.ex);
+            return ready.length || exs.length ? `<h3>EX Ascension <span class="dim small">Level ${MAX_LEVEL} units can ascend: they keep levelling to ${EX_MAX_LEVEL}, gain +10% to every growth, +5 HP and +2 to every other stat · ₹${EX_COST.rupees} + ${EX_COST.materials} materials each</span></h3>
+            <div class="shop-list">${ready.map((u) => `<div class="shop-item"><div>${token(u, 24)} <b>${esc(u.name)}</b> <span class="dim small">${levelLabel(u)}</span></div><button class="btn small" data-nav="ascend" data-uid="${u.uid}" ${canAscendEx(run, u) ? '' : 'disabled'}>${canAscendEx(run, u) ? '★ Ascend to EX' : run.rupees < EX_COST.rupees ? `Need ₹${EX_COST.rupees}` : `Need ${EX_COST.materials} materials`}</button></div>`).join('')}${exs.length ? `<div class="dim small">Already EX: ${exs.map((u) => `${esc(u.name)} (${levelLabel(u)})`).join(', ')}</div>` : ''}</div>` : ''; })()}
           ${this.workshopHtml()}
           ${this.wildFacilitiesHtml('camp')}
           ${armyOf(run).fairyDust > 0 && run.fallen.length ? `<h3>Infirmary <span class="dim small">${armyOf(run).fairyDust} Fairy Dust</span></h3>
@@ -1253,8 +1257,9 @@ export class App {
       rest: () => { campRest(run); this.finishEvent(); },
       feast: () => { if (campFeast(run)) this.finishEvent(); },
       dust: (el) => { if (reviveWithDust(run, el.dataset.uid!)) { this.save(); this.campScreen(); } },
+      ascend: (el) => { if (ascendEx(run, el.dataset.uid!)) { this.save(); this.campScreen(); } },
       train: async () => {
-        const uid = await this.unitPicker('Who will train?', (u) => u.level < 30, (u) => `Lv ${u.level} → ${u.level + 1}`);
+        const uid = await this.unitPicker('Who will train?', (u) => u.level < levelCap(u), (u) => `${levelLabel(u)} → ${u.level + 1}`);
         if (!uid) return;
         const up = campTrain(run, uid);
         await this.afterLevelUps(up ? [up] : []);
@@ -1287,7 +1292,7 @@ export class App {
       ...this.common(() => this.fountainScreen()),
       heal: () => { fountainHeal(run); this.finishEvent(); },
       stray: async () => {
-        const uid = await this.unitPicker('Who receives the Stray Fairy\'s blessing?', () => true, (u) => `Lv ${u.level}`);
+        const uid = await this.unitPicker('Who receives the Stray Fairy\'s blessing?', () => true, (u) => `${levelLabel(u)}`);
         if (!uid) return;
         const id = returnStrayFairy(run, uid);
         sfx('levelUp');
@@ -1296,7 +1301,7 @@ export class App {
         this.fountainScreen();
       },
       bless: async () => {
-        const uid = await this.unitPicker('Who receives the blessing?', () => true, (u) => `Lv ${u.level}`);
+        const uid = await this.unitPicker('Who receives the blessing?', () => true, (u) => `${levelLabel(u)}`);
         if (!uid) return;
         const id = fountainBless(run, uid);
         this.save();
@@ -1312,7 +1317,7 @@ export class App {
         m.el.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-ok]')) { m.close(); this.finishEvent(); } });
       },
       revive: async () => {
-        const uid = await this.unitPicker('Who returns?', () => true, (u) => `Lv ${u.level}`, run.fallen);
+        const uid = await this.unitPicker('Who returns?', () => true, (u) => `${levelLabel(u)}`, run.fallen);
         if (uid && fountainRevive(run, uid)) this.finishEvent();
       },
     });
