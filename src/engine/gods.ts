@@ -1044,7 +1044,7 @@ export function godsBeforeFinish(b: Battle) {
 /** Unit panel line. */
 export function gdStatus(b: Battle, u: Unit): string | null {
   const parts: string[] = [];
-  if (isDeity(u)) parts.push('Deity (3 deployment slots; harmful statuses last half as long)');
+  if (isDeity(u)) parts.push('Deity (harmful statuses last half as long)');
   if (u.gdEssence !== undefined || has(u, 'bargainOfEssence')) parts.push(`Essence ${u.gdEssence ?? 0}`);
   if (b.gods?.reflect[u.uid]) parts.push(`Reflects ${b.gods.reflect[u.uid]} more`);
   if (u.gdColossus) parts.push(`Colossus (${u.gdColossus.turns} turn${u.gdColossus.turns > 1 ? 's' : ''})`);

@@ -11,12 +11,12 @@ describe('army capacity', () => {
     expect(armyCap(run)).toBe(a0 + 1);
     bossCapacityReward(run);
     expect(armyCap(run)).toBe(a0 + 2);
-    expect(deployCap(run)).toBe(d0 + 1);
+    expect(deployCap(run)).toBe(d0); // no deployment limit to raise
     run.event = { type: 'shop', weapons: [], gear: [], items: [], permanents: [], sold: [] };
     run.rupees = 5000;
     expect(buyBarracks(run)).toBe(true);
     expect(armyCap(run)).toBe(a0 + 3);
-    expect(deployCap(run)).toBe(d0 + 1);
+    expect(deployCap(run)).toBe(d0); // no deployment limit to raise
   });
 });
 

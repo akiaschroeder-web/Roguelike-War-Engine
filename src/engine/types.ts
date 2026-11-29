@@ -747,7 +747,7 @@ export interface UnitTemplate {
   exclusiveWith?: string[];
   /** A transformation of another template (shares its progression): never offered at recruitment. */
   formOf?: string;
-  /** A deity (engine/divine.ts): takes 3 deployment slots, resists statuses, can't be copied, has an ultimate. */
+  /** A deity (engine/divine.ts): resists statuses, can't be copied, has an ultimate. */
   deity?: boolean;
   /** Art that follows the equipment: the first entry whose ids include the equipped weapon or a worn gear piece wins
    *  (over the random art variant). */

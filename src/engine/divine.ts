@@ -1,7 +1,7 @@
 // Divine unit rules (docs/gods-pack.md section 15), shared by every pack with deities: the Gods and Goddesses pack's
 // six, the existing Hylia, and later the Smash pack's Palutena, Galeem and Dharkon. A deity is a template with
 // `deity: true`.
-//   · Deployment: a deity takes 3 deployment slots (there is no other limit on how many an army fields).
+//   · Deployment: a deity takes one slot like anyone else (deployment costs were removed).
 //   · Presence: immune to ordinary instant death (the Pit, being swallowed), possession and forced transformation.
 //   · Manifestation: deities can still be defeated in normal combat; normal permadeath applies.
 //   · Resistance: harmful statuses last half as long (rounded up).
@@ -22,7 +22,8 @@ export function isDeity(u: { templateId?: string; bossId?: string; artId?: strin
   return !!TEMPLATES[tidOf(u)]?.deity || !!(u.bossId && TEMPLATES[u.bossId]?.deity);
 }
 
-export const DEITY_DEPLOY_SLOTS = 3;
+/** Deities used to take 3 deployment slots; the user removed deployment costs, so every unit takes 1. */
+export const DEITY_DEPLOY_SLOTS = 1;
 /** Deployment slots a unit takes. */
 export const deploySlots = (u: Unit): number => (isDeity(u) ? DEITY_DEPLOY_SLOTS : 1);
 /** Deployment slots a group of units takes. */

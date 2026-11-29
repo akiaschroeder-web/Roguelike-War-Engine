@@ -521,7 +521,7 @@ export class App {
     const run = this.run!;
     return `
       <div class="party">
-        <h3>Army <span class="dim small">${run.roster.length}/${armyCap(run)} · deploy ${deployCap(run)}</span></h3>
+        <h3>Army <span class="dim small">${run.roster.length}/${armyCap(run)}</span></h3>
         ${run.roster.map((u) => `
           <div class="party-row" data-nav="unit" data-uid="${u.uid}">
             ${token(u, 34)}
@@ -587,7 +587,6 @@ export class App {
         ${row('Morale', `${a.morale}/100`, `${moraleLabel(a.morale)} · ${moraleBonus(a.morale) >= 0 ? '+' : ''}${moraleBonus(a.morale)} Hit/Avoid`)}
         ${row('Reputation', `${a.reputation}/100`, `${repDiscount(run)}% off at merchants`)}
         ${row('Army Capacity', `${run.roster.length}/${armyCap(run)}`)}
-        ${row('Deployment', String(deployCap(run)))}
       </div>
       ${run.questItems?.length ? `<h3>Quest items</h3><div class="equip-list">${run.questItems.map((id) => row(`📜 ${esc(QUEST_ITEMS[id]?.name ?? id)}`, '', esc(QUEST_ITEMS[id]?.desc ?? ''))).join('')}</div>` : ''}
       ${run.clock && run.questItems?.includes('bombersNotebook') ? `<h3>Bombers' Notebook <span class="dim small">who can be recruited when</span></h3><div class="equip-list">${Object.entries(TERMINA_SCHEDULE).map(([id, days]) => row(esc(TEMPLATES[id]?.name ?? id), days.map((d) => `Day ${d}`).join(', '), days.includes(clockLabel(run).day) ? 'available today' : '')).join('')}</div>` : ''}
@@ -1100,7 +1099,7 @@ export class App {
     const chosen = new Set(run.roster.filter((u) => u.isCommander).map((u) => u.uid));
     const node = currentNode(run);
     const naval = !!node && isNavalNode(run, node);
-    // A deity takes 3 deployment slots (engine/divine.ts).
+    // Deployment slots (engine/divine.ts): every unit takes one.
     const landCount = () => slotsOf(run.roster.filter((u) => chosen.has(u.uid) && !isVessel(u)));
     const shipCount = () => run.roster.filter((u) => chosen.has(u.uid) && isVessel(u)).length;
     const room = (u: Unit) => (isVessel(u) ? naval && shipCount() < navalDeployCap(run) : landCount() + deploySlots(u) <= deployCap(run));
@@ -1111,7 +1110,7 @@ export class App {
         ${this.topBar()}
         <div class="page">
           <h1>Deployment</h1>
-          <p class="dim center-text">Choose up to <b>${deployCap(run)}</b> deployment slots (a deity takes 3). Benched units recover extra HP. (${landCount()}/${deployCap(run)})
+          <p class="dim center-text">Choose up to <b>${deployCap(run)}</b> deployment slots. Benched units recover extra HP. (${landCount()}/${deployCap(run)})
             ${naval ? `<br>⛵ <b>Sea battle</b>: also choose up to <b>${navalDeployCap(run)}</b> ships (${shipCount()}/${navalDeployCap(run)}). Your units start aboard them.` : run.roster.some(isVessel) ? '<br><span class="dim">This fight is on land: your ships wait in the harbour.</span>' : ''}</p>
           <div class="deploy-grid">${run.roster.map((u) => `
             <button class="deploy ${chosen.has(u.uid) ? 'on' : ''}" data-nav="toggle" data-uid="${u.uid}" ${u.isCommander || (isVessel(u) && !naval) ? 'disabled' : ''}>

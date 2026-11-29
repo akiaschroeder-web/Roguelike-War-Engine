@@ -1042,10 +1042,11 @@ describe('army management', () => {
   it('army level raises capacities', () => {
     const run = newRun(5, 'link');
     expect(armyCap(run)).toBe(12);
-    expect(deployCap(run)).toBe(8);
+    // No deployment limit: the whole army takes the field.
+    expect(deployCap(run)).toBeGreaterThanOrEqual(armyCap(run));
     gainArmyXp(run, 100000);
     expect(armyCap(run)).toBe(20);
-    expect(deployCap(run)).toBe(12);
+    expect(deployCap(run)).toBeGreaterThanOrEqual(armyCap(run));
   });
 
   it('battles eat supplies, salvage materials and move morale', () => {

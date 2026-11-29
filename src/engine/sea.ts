@@ -187,8 +187,9 @@ export function fleetCap(run: Run): number {
   return seaOf(run).fleetCap + Math.floor(((run.army?.level ?? 1) - 1) / 3);
 }
 
-export function navalDeployCap(run: Run): number {
-  return seaOf(run).navalDeploy + ((run.army?.level ?? 1) >= 5 ? 1 : 0);
+/** No deployment limit at sea either: every ship sails into battle. */
+export function navalDeployCap(_run: Run): number {
+  return 999;
 }
 
 /** Crew capacity: how many passengers the deployable fleet can carry. */

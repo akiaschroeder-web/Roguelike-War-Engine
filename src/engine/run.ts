@@ -455,7 +455,7 @@ export function startBattle(run: RunWithEvent, uids: string[]): void {
   // A Silent Realm trial takes only a few participants (the Commander and up to two more).
   const trial = ['battle', 'ambush', 'siege'].includes(node.type) ? run.skyward?.trialPending : undefined;
   const landPick = run.roster.filter((u) => !isVessel(u) && (uids.includes(u.uid) || u.isCommander)).sort((a, c) => (trial ? Number(!!c.isCommander) - Number(!!a.isCommander) : 0));
-  // Every chosen unit takes the field, however big (the map grows to fit); a deity takes 3 deployment slots.
+  // Every chosen unit takes the field, however big (the map grows to fit).
   const land = trial ? landPick.slice(0, 3) : fitSlots(landPick, deployCap(run));
   const ships = naval ? run.roster.filter((u) => isVessel(u) && (uids.includes(u.uid) || u.isCommander)).slice(0, navalDeployCap(run)) : [];
   const chosen = [...land, ...ships];
