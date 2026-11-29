@@ -45,7 +45,7 @@ art_sources/objects/Echoes_of_Wisdom/Carrot.png | https://cdn.wikimg.net/en/zeld
 art_sources/objects/Echoes_of_Wisdom/Meat.png | https://cdn.wikimg.net/en/zeldawiki/images/7/78/EoW_Meat_Model.png
 art_sources/objects/Echoes_of_Wisdom/Grilled_Fish.png | https://cdn.wikimg.net/en/zeldawiki/images/d/db/EoW_Grilled_Fish_Render.png
 art_sources/objects/Tri_Force_Heroes/Elevated_Switch.png | https://cdn.wikimg.net/en/zeldawiki/images/1/15/TFH_Big_Switch_Model.png
-art_sources/objects/Tri_Force_Heroes/Totem_Platform.png | https://cdn.wikimg.net/en/zeldawiki/images/f/fa/TFH_Links_Totem_Artwork.png (closest equivalent: Links totem artwork)
+art_sources/objects/Tri_Force_Heroes/Totem_Platform.png | user-supplied
 art_sources/objects/Tri_Force_Heroes/Triforce_Gateway.png | https://cdn.wikimg.net/en/zeldawiki/images/b/bb/TFH_Triforce_Gateway_Model.png
 art_sources/objects/Tri_Force_Heroes/Gripshot_Target.png | made
 art_sources/objects/Tri_Force_Heroes/Water_Pillar.png | made

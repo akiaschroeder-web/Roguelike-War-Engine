@@ -23,7 +23,7 @@
 | art_sources/objects/Wind_Waker/Spiked_Barrel.png | made (spikes drawn over https://cdn.wikimg.net/en/zeldawiki/images/b/b2/TWW_Barrel_Model.png) |
 | art_sources/objects/Wind_Waker/Watchtower.png | made |
 | art_sources/objects/Wind_Waker/Searchlight.png | https://cdn.wikimg.net/en/zeldawiki/images/c/ce/TWW_Searchlight_Model.png |
-| art_sources/objects/Wind_Waker/Command_Statue.png | https://cdn.wikimg.net/en/zeldawiki/images/6/69/TWW_Command_Melody_Model.png (Command Melody stone tablet, stand-in) |
+| art_sources/objects/Wind_Waker/Command_Statue.png | user-supplied
 | art_sources/objects/Twilight_Princess/Spinner_Gear.png | https://cdn.wikimg.net/en/zeldawiki/images/3/3d/TP_Spinner_Model.png |
 | art_sources/objects/Twilight_Princess/Clawshot_Grate.png | made |
 | art_sources/objects/Twilight_Princess/Hanging_Peahat.png | https://cdn.wikimg.net/en/zeldawiki/images/c/c2/TP_Peahat_Model.png |
