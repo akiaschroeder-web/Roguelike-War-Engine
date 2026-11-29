@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planAction } from '../src/engine/ai';
+import { WEAPONS } from '../src/data/registry';
 import { makeHero, makeEnemyFromTemplate } from '../src/engine/units';
 import { RNG } from '../src/engine/rng';
 import type { Battle, Unit } from '../src/engine/types';
@@ -31,11 +32,13 @@ describe('Micro AI', () => {
 describe('AI self-preservation', () => {
   it("doesn't attack a foe whose counterattack will surely kill it", () => {
     const b = field();
-    const weak = put(b, makeEnemyFromTemplate('octorok', 1, 'w', new RNG(1)), 4, 3, 'enemy');
+    const weak = put(b, makeEnemyFromTemplate('bokoblin', 1, 'w', new RNG(1)), 4, 3, 'enemy');
     const brute = put(b, makeHero('hyruleSoldier', 'b', 20, new RNG(2)), 6, 3);
     weak.hp = 1; weak.stats.str = 30;
     brute.stats.str = 99; brute.stats.skl = 99; // its counter is a sure kill, but it can still be hurt
     const plan = planAction(b, weak);
+    // Melee only, so any attack means taking the counter.
+    expect(weak.weapons.every((w) => (WEAPONS[w]?.maxRange ?? 1) <= 1)).toBe(true);
     expect(plan.action).toBeNull();
   });
 });
