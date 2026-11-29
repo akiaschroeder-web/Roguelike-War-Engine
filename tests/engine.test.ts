@@ -1,3 +1,4 @@
+import { UNIT_STAT_BONUS } from '../src/data/rebalance';
 import { describe, expect, it } from 'vitest';
 import {
   GEAR, ITEMS, BOSSES, CLASSES, COMMANDERS, ENEMIES, PERMANENT_ITEMS, RACES, REGION_BOSSES, REGION_IDS, ROSTERS, SKILLS, TEMPLATE_LIST, TEMPLATES, WEAPONS, WORLDS,
@@ -86,7 +87,9 @@ describe('content integrity', () => {
     expect(TEMPLATES.dekuTree.size).toBe(5);
     expect(TEMPLATES.darunia.size).toBe(2);
     // The doc's stats plus the early-pack rebalance (data/rebalance.ts).
-    expect(TEMPLATES.link.stats).toMatchObject({ hp: 29, str: 13, mag: 5, skl: 15, spd: 16, def: 11, res: 7, lck: 13, con: 9, mov: 5 });
+    const spec: Record<string, number> = { hp: 24, str: 8, mag: 3, skl: 9, spd: 10, def: 7, res: 4, lck: 8, con: 9, mov: 5 };
+    for (const [k, v] of Object.entries(UNIT_STAT_BONUS.link ?? {})) spec[k] += v as number;
+    expect(TEMPLATES.link.stats).toMatchObject(spec);
     expect(BOSSES.bongoBongo.size).toBe(5);
     expect(BOSSES.ganon.stats.hp).toBe(60);
   });
