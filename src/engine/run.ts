@@ -1,3 +1,4 @@
+import { UNIT_STAT_BONUS } from '../data/rebalance';
 import { delayLight, isTwilit, restoreLight, teachHiddenSkill, twilightAfterBattle, twilightQuestCheck, twilightRegionOptions, twilightStart } from './twilightRun';
 import {
   EVENTS, FACTIONS, GEAR, QUEST_ITEMS, RACES, WORLDS, ITEMS, MONSTER_CHANCE, BOSSES, bossPool, rosterFor, COMMANDERS, PERMANENT_ITEMS, REGION_IDS, TEMPLATE_LIST, TEMPLATES, WEAPONS,
@@ -147,6 +148,7 @@ export function newRun(seed: number, commanderId: string, campaign?: 'hyrule' | 
     revealAround(run, start.col, start.row);
     run.rngState = rng.state;
   }
+  (run as RunWithEvent & { rebal1?: boolean }).rebal1 = true;
   return run;
 }
 
@@ -1923,6 +1925,17 @@ export function migrateRun(run: RunWithEvent): RunWithEvent {
   }
   if (ev?.type === 'treasure') {
     for (const r of ev.rewards) if ((r.kind as string) === 'accessory') r.kind = 'gear';
+  }
+  // Early-pack power-creep rebalance: units recruited before it get the same base-stat bonus once.
+  const r1 = run as RunWithEvent & { rebal1?: boolean };
+  if (!r1.rebal1) {
+    for (const u of [...run.roster, ...run.fallen]) {
+      const bonus = u.templateId ? UNIT_STAT_BONUS[u.templateId] : undefined;
+      if (!bonus) continue;
+      for (const [k, v] of Object.entries(bonus) as [keyof Unit['stats'], number][]) u.stats[k] += v;
+      if (bonus.hp) u.hp = Math.min(u.stats.hp, u.hp + bonus.hp);
+    }
+    r1.rebal1 = true;
   }
   return run;
 }

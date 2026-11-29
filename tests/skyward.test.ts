@@ -1,3 +1,4 @@
+import { UNIT_STAT_BONUS } from '../src/data/rebalance';
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ART_VARIANTS, BOSSES, CLASSES, COMMANDERS, ENEMIES, EVENTS, GEAR, ITEMS, QUEST_ITEMS, RACES, REGION_BOSSES, ROSTERS, SKILLS, TEMPLATE_LIST, TEMPLATES, WEAPONS, WORLDS, artFor } from '../src/data/registry';
 import { SKYWARD_SWORD, RECIPES } from '../src/content/skyward';
@@ -39,6 +40,13 @@ const DOC_IDS = ['heroOfTheSky', 'zeldaSS', 'fi', 'groose', 'impaSS', 'ghirahim'
   'scaldera', 'moldarach', 'koloktos', 'tentalus', 'bilocyte', 'imprisoned', 'imprisonedArmed', 'imprisonedFlying', 'stalmaster', 'scervo', 'dreadfuse', 'darkLizalfos',
   'skyLoftwing', 'crimsonLoftwing'];
 
+/** The doc's stats plus the early-pack rebalance (data/rebalance.ts). */
+function withRebalance(id: string, spec: Record<string, number>): Record<string, number> {
+  const out = { ...spec };
+  for (const [k, v] of Object.entries(UNIT_STAT_BONUS[id] ?? {})) if (k in out) out[k] += v as number;
+  return out;
+}
+
 describe('Skyward Sword content', () => {
   it('registers the pack: 5 commanders, 11 regions and every unit in the doc (all recruitable)', () => {
     expect(COMMANDERS.filter((c) => c.campaign === 'skyward').map((c) => c.heroId)).toEqual(['heroOfTheSky', 'zeldaSS', 'groose', 'ghirahim', 'demise']);
@@ -47,8 +55,8 @@ describe('Skyward Sword content', () => {
     expect(TEMPLATES.ghirahimBoss).toBeUndefined();
     expect(TEMPLATES.demiseBoss).toBeUndefined();
     expect(TEMPLATE_LIST.filter((t) => t.id === 'beamos').length).toBe(1);
-    expect(TEMPLATES.beamos.stats).toMatchObject({ hp: 40, mag: 16, def: 17, mov: 0, mp: 30 });
-    expect(TEMPLATES.heroOfTheSky.stats).toMatchObject({ hp: 27, str: 10, mag: 5, skl: 12, spd: 11, def: 7, res: 6, lck: 10, con: 9, mov: 5, sta: 28, mp: 10 });
+    expect(TEMPLATES.beamos.stats).toMatchObject(withRebalance('beamos', { hp: 40, mag: 16, def: 17, mov: 0, mp: 30 }));
+    expect(TEMPLATES.heroOfTheSky.stats).toMatchObject(withRebalance('heroOfTheSky', { hp: 27, str: 10, mag: 5, skl: 12, spd: 11, def: 7, res: 6, lck: 10, con: 9, mov: 5, sta: 28, mp: 10 }));
     expect(TEMPLATES.demise.size).toBe(2);
     expect(TEMPLATES.levias.size).toBe(5);
     expect(BOSSES.koloktos.stats.hp).toBe(80);
@@ -304,6 +312,7 @@ describe('shields, medals and crafting', () => {
     expect(z.gear.shield).toBeUndefined();
     // Wooden shields resist lightning; iron conducts it.
     const p = place(b, hero('pipit'), 6, 2);
+    p.stats.def = 0; p.stats.res = 0; // so the hit gets through either shield
     const t = place(b, foe('technoblin', 't', 5), 7, 2, 'enemy');
     p.gear.shield = 'bandedShield';
     const wood = forecast(b, t, t, p).attacker.dmg;

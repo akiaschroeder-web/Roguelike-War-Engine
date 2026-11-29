@@ -85,7 +85,8 @@ describe('content integrity', () => {
     expect(TEMPLATES.biggoron.size).toBe(5);
     expect(TEMPLATES.dekuTree.size).toBe(5);
     expect(TEMPLATES.darunia.size).toBe(2);
-    expect(TEMPLATES.link.stats).toMatchObject({ hp: 24, str: 8, mag: 3, skl: 9, spd: 10, def: 7, res: 4, lck: 8, con: 9, mov: 5 });
+    // The doc's stats plus the early-pack rebalance (data/rebalance.ts).
+    expect(TEMPLATES.link.stats).toMatchObject({ hp: 29, str: 13, mag: 5, skl: 15, spd: 16, def: 11, res: 7, lck: 13, con: 9, mov: 5 });
     expect(BOSSES.bongoBongo.size).toBe(5);
     expect(BOSSES.ganon.stats.hp).toBe(60);
   });

@@ -2,6 +2,7 @@
 // data only through this module, so adding content packs is a matter of
 // installing them here.
 
+import { UNIT_STAT_BONUS, WEAPON_MIGHT } from './rebalance';
 import { OCARINA } from '../content/ocarina';
 import { MAJORA, QUEST_ITEMS as MM_QUEST } from '../content/majora';
 import { WIND_WAKER, QUEST_ITEMS as WW_QUEST } from '../content/windwaker';
@@ -247,3 +248,10 @@ export function terrainLook(world: string, t: Terrain): { name: string; color: s
   if (t in SPECIAL_TERRAIN) return SPECIAL_TERRAIN[t as keyof typeof SPECIAL_TERRAIN];
   return { name: w.terrainNames[t as BaseTerrain], color: w.terrainColors[t as BaseTerrain] };
 }
+
+// Power-creep rebalance of the early packs (data/rebalance.ts).
+for (const [id, bonus] of Object.entries(UNIT_STAT_BONUS)) {
+  const t = TEMPLATES[id];
+  if (t) for (const [k, v] of Object.entries(bonus) as [keyof typeof t.stats, number][]) t.stats[k] = (t.stats[k] ?? 0) + v;
+}
+for (const [id, mt] of Object.entries(WEAPON_MIGHT)) if (WEAPONS[id]) WEAPONS[id].might = mt;
