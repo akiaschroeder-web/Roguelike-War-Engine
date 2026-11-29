@@ -17,3 +17,55 @@ export async function loadArtPacks(): Promise<void> {
 export function imgUrl(kind: 'art' | 'portraits', id: string): string {
   return PACKED[kind][id] ?? `${kind}/${id}.png`;
 }
+
+// Terrain textures (public/textures/textures.json, built by scripts/pack_textures.py).
+// One stylesheet rule per terrain type, so tiles only carry a class.
+const TEXTURE_AVG: Record<string, string> = {};
+
+export async function loadTextures(): Promise<void> {
+  try {
+    const data: { uri: Record<string, string>; avg: Record<string, string> } = await (await fetch('textures/textures.json')).json();
+    Object.assign(TEXTURE_AVG, data.avg);
+    for (const id of Object.keys(data.uri)) if (id.endsWith('@r')) ROTATABLE.add(id.slice(0, -2));
+    const style = document.createElement('style');
+    style.textContent = Object.entries(data.uri).map(([id, u]) => id.endsWith('@r')
+      ? `.tile.tx.rot.t-${id.slice(0, -2)}{background-image:url("${u}")}`
+      : `.tile.tx.t-${id}{background-image:url("${u}")}`).join('\n');
+    document.head.appendChild(style);
+  } catch { /* no textures: flat colours */ }
+}
+
+const ROTATABLE = new Set<string>();
+
+/** Paths (rails, bridges, tightropes) whose texture runs top to bottom have a sideways copy. */
+export function canRotateTexture(t: string): boolean {
+  return ROTATABLE.has(t);
+}
+
+export function hasTexture(t: string): boolean {
+  return t in TEXTURE_AVG;
+}
+
+function hsl(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+/**
+ * Base terrain has one texture but every region its own colour (a desert's "plain" is sand).
+ * When the region's colour is far from the texture's, the tile keeps the texture's detail
+ * but takes the region's colour (luminosity blend).
+ */
+export function textureNeedsTint(t: string, regionColor: string): boolean {
+  const avg = TEXTURE_AVG[t];
+  if (!avg || !/^#[0-9a-f]{6}$/i.test(regionColor)) return false;
+  const [h1, s1, l1] = hsl(avg), [h2, s2, l2] = hsl(regionColor);
+  const dh = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2));
+  const chroma = Math.min(s1, s2) > 0.15;
+  return (chroma && dh > 35) || Math.abs(s1 - s2) > 0.45 || Math.abs(l1 - l2) > 0.3;
+}

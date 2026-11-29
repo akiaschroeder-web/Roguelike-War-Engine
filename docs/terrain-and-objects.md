@@ -406,3 +406,10 @@ Kind: **ground** = a full-tile texture, **object** = a sprite standing on a tile
 - Unit badges: status icons, mounted, VIP, captive chains, ship cargo, damaged ship
 
 Ships (Small Raft, Sailing Boat, Bokoblin Raft, Gunboat, Pirate Ship, Ghost Ship, Submarine), summons and fixed units such as the Great Deku Tree are units with their own art, not map objects.
+
+## Textures
+- **Ground textures:** all 77 ground textures (the 7 basic types plus the 70 ground spaces) are in `art_sources/textures/<Pack>/<Name>.png`. They're 512 px copies of the user's 1254 px originals.
+- **Building them:** `python3 scripts/pack_textures.py` bundles them at 192 px into `public/textures/textures.json`, kept outside `public/packs`, because `pack_art.py` deletes anything there it doesn't know. The game loads that file at startup (`ui/media.ts` `loadTextures`).
+- **File names:** each file is named after the terrain's display name. When objects and effects arrive, drop them in the same way and re-run the script.
+- **Region colours:** each basic type has one texture. When a region's colour is far from the texture's colour, the tile keeps the texture's detail but takes the region's colour, so a desert's Plain is sand-coloured.
+- **Rotation:** path textures (rails, bridges, the tightrope, Narrow Passage) get a rotated copy, used wherever the path runs sideways.

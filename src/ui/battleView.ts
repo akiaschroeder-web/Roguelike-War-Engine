@@ -33,6 +33,7 @@ import {
 import { computeMoves, footprint, keyOf, posOf, terrainAt, tilesInRange, unitAt, unitDist, type Moves } from '../engine/grid';
 import { RNG } from '../engine/rng';
 import { audioSettings, setAudio, sfx } from './audio';
+import { canRotateTexture, hasTexture, textureNeedsTint } from './media';
 import { issueOrder, ORDERS, orderTargets, orderUnusable } from '../engine/army';
 import { TERRAIN_BONUS } from '../engine/rules';
 import type { RunWithEvent } from '../engine/run';
@@ -41,6 +42,21 @@ import { animationsEnabled, playCinematic, setAnimationsEnabled, type SideInfo }
 import { ABILITY_ICONS, esc, hpBar, modal, showLevelUps, sleep, token, unitDetails, weaponLine } from './components';
 
 type Mode = 'orders' | 'orderTarget' | 'idle' | 'select' | 'action' | 'attack' | 'heal' | 'items' | 'itemTarget' | 'magic' | 'abilityTarget' | 'abilityTile' | 'canto' | 'busy' | 'over';
+
+/** A path tile (rail, bridge) runs sideways: it continues left or right but not up or down, or crosses water above and below. */
+function runsSideways(b: Battle, x: number, y: number): boolean {
+  const at = (dx: number, dy: number) => {
+    const nx = x + dx, ny = y + dy;
+    return nx < 0 || ny < 0 || nx >= b.width || ny >= b.height ? undefined : b.tiles[ny * b.width + nx];
+  };
+  const t = at(0, 0);
+  const vert = at(0, -1) === t || at(0, 1) === t, horiz = at(-1, 0) === t || at(1, 0) === t;
+  if (horiz !== vert) return horiz;
+  const wet = (v: string | undefined) => v === 'water' || v === 'poisonWater' || v === 'chasm' || v === 'lava';
+  return wet(at(0, -1)) && wet(at(0, 1)) && !wet(at(-1, 0)) && !wet(at(1, 0));
+}
+
+const BASE_TERRAIN = { plain: 1, forest: 1, mountain: 1, water: 1, wall: 1, fort: 1, lava: 1 };
 
 const TERRAIN_GLYPH: Record<string, string> = {
   plain: '', forest: '♣', mountain: '▲', water: '≈', wall: '▦', fort: '⌂', lava: '♨',
@@ -195,7 +211,10 @@ export class BattleView {
     this.els.tiles.style.gridTemplateColumns = `repeat(${b.width}, var(--t))`;
     this.els.tiles.innerHTML = b.tiles.map((t, i) => {
       const { x, y } = posOf(b, i);
-      return `<div class="tile t-${t} ${(x + y) % 2 ? 'odd' : ''}" data-x="${x}" data-y="${y}" style="--tc:${terrainLook(b.world, t).color}"><span class="tg">${TERRAIN_GLYPH[t] ?? ''}</span></div>`;
+      const color = terrainLook(b.world, t).color;
+      const base = t in BASE_TERRAIN;
+      const tx = hasTexture(t) ? ` tx${base && textureNeedsTint(t, color) ? ' tint' : ''}${canRotateTexture(t) && runsSideways(b, x, y) ? ' rot' : ''}` : '';
+      return `<div class="tile t-${t} ${(x + y) % 2 ? 'odd' : ''}${tx}" data-x="${x}" data-y="${y}" style="--tc:${color}"><span class="tg">${tx ? '' : TERRAIN_GLYPH[t] ?? ''}</span></div>`;
     }).join('');
     this.tileEls = [...this.els.tiles.children] as HTMLElement[];
   }
@@ -406,7 +425,7 @@ export class BattleView {
     if (this.hover) add(keyOf(b, this.hover.x, this.hover.y), 'hov');
 
     this.tileEls.forEach((el, i) => {
-      const base = el.className.split(' ').filter((c) => c === 'tile' || c.startsWith('t-') || c === 'odd');
+      const base = el.className.split(' ').filter((c) => c === 'tile' || c.startsWith('t-') || c === 'odd' || c === 'tx' || c === 'tint' || c === 'rot');
       el.className = [...base, ...cls[i].join(' ').split(' ').filter(Boolean)].join(' ');
     });
   }
