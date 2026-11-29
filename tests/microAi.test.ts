@@ -27,3 +27,15 @@ describe('Micro AI', () => {
     expect(planAction(b, navi).dest).toEqual({ x: 3, y: 3 });
   });
 });
+
+describe('AI self-preservation', () => {
+  it("doesn't attack a foe whose counterattack will surely kill it", () => {
+    const b = field();
+    const weak = put(b, makeEnemyFromTemplate('octorok', 1, 'w', new RNG(1)), 4, 3, 'enemy');
+    const brute = put(b, makeHero('hyruleSoldier', 'b', 20, new RNG(2)), 6, 3);
+    weak.hp = 1; weak.stats.str = 30;
+    brute.stats.str = 99; brute.stats.skl = 99; // its counter is a sure kill, but it can still be hurt
+    const plan = planAction(b, weak);
+    expect(plan.action).toBeNull();
+  });
+});

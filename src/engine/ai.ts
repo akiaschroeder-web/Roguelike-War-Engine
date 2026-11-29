@@ -80,6 +80,8 @@ export function planAction(b: Battle, unit: Unit): AIPlan {
         if (foe.micro && !unit.micro && fc.attacker.hit < 20 && !lethal) continue;
         // No point swinging at a foe this weapon can't hurt.
         if (fc.attacker.dmg <= 0 && !lethal) continue;
+        // Don't walk into a counterattack that will almost surely kill, unless this attack surely kills first.
+        if (deathChance(fc.defender, unit.hp) >= 0.75 && !(lethal && killChance(fc.attacker, foe.hp) >= 0.9)) continue;
         const terrain = TERRAIN_BONUS[b.tiles[k]];
         let score = dealt * 2 - taken + (lethal ? 30 : 0) + terrain.avoid / 10 + terrain.def - lavaPenalty(k);
         if (foe.isCommander) score += 8;
@@ -148,6 +150,23 @@ function coastNear(b: Battle, foes: Unit[]): Unit[] {
     if (foes.some((f) => footDist(x, y, 1, f.x, f.y, f.size) <= 4)) out.push({ ...foes[0], x, y, size: 1 } as Unit);
   }
   return out;
+}
+
+/** Chance that `side` deals at least `hp` damage this exchange (each hit independent; crits ignored). */
+function killChance(side: { canAttack: boolean; dmg: number; hit: number; attacks: number }, hp: number): number {
+  if (!side.canAttack || side.dmg <= 0 || side.attacks <= 0) return 0;
+  const need = Math.ceil(hp / side.dmg);
+  if (need > side.attacks) return 0;
+  const p = Math.max(0, Math.min(1, side.hit / 100));
+  let chance = 0;
+  for (let k = need; k <= side.attacks; k++) chance += binom(side.attacks, k) * p ** k * (1 - p) ** (side.attacks - k);
+  return chance;
+}
+const deathChance = killChance;
+function binom(n: number, k: number): number {
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return r;
 }
 
 function approach(b: Battle, unit: Unit, moves: Moves, goals: Unit[]): AIPlan {
