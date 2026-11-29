@@ -107,7 +107,7 @@ describe('Divine unit rules', () => {
     enterNode(run, node.id);
     run.event = undefined;
     startBattle(run, run.roster.map((u) => u.uid));
-    expect(run.deployment!.length).toBe(1 + 8);
+    expect(run.deployment!.length).toBe(run.roster.length);
     const b = field();
     const n = place(b, hero('goddessNayru'), 3, 3);
     addStatus(n, 'weaken', 4);
