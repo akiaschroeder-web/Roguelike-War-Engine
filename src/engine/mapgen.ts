@@ -23,17 +23,25 @@ export function generateMap(
   rng: RNG, width: number, height: number, style: MapStyle,
   playerSizes: number[], enemySizes: number[], bossSize: number,
 ): GeneratedMap {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const m = tryGenerate(rng, width, height, style, playerSizes, enemySizes, bossSize, attempt > 40);
-    if (m) return m;
+  // A big army gets a deeper deploy zone instead of a bigger map (a bigger map only adds walking).
+  const area = playerSizes.reduce((n, s) => n + Math.max(1, s) ** 2, 0);
+  const baseZone = Math.max(3, Math.max(1, ...playerSizes) + 1);
+  const maxZone = Math.max(baseZone, Math.floor(width * 0.4));
+  for (let extra = 0; ; extra++) {
+    const zone = Math.min(maxZone, Math.max(baseZone, Math.ceil((area * 1.4) / height)) + extra);
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const m = tryGenerate(rng, width, height, style, playerSizes, enemySizes, bossSize, attempt > 25, zone);
+      if (m) return m;
+    }
+    if (zone >= maxZone) break;
   }
-  // Grow the field until everyone fits.
+  // Only as a last resort: grow the field until everyone fits.
   return generateMap(rng, width + 2, height + 1, { ...style, forest: 0, mountain: 0, walls: 0, water: 'none' }, playerSizes, enemySizes, bossSize);
 }
 
 function tryGenerate(
   rng: RNG, w: number, h: number, style: MapStyle,
-  playerSizes: number[], enemySizes: number[], bossSize: number, sparse: boolean,
+  playerSizes: number[], enemySizes: number[], bossSize: number, sparse: boolean, zone: number,
 ): GeneratedMap | null {
   const tiles: Terrain[] = new Array(w * h).fill('plain');
   const idx = (x: number, y: number) => y * w + x;
@@ -89,7 +97,7 @@ function tryGenerate(
   for (let i = 0; i < style.forts; i++) tiles[idx(rng.int(3, w - 3), rng.int(0, h - 1))] = 'fort';
 
   // Deploy zones stay walkable.
-  const pZone = Math.max(3, Math.max(1, ...playerSizes) + 1);
+  const pZone = zone;
   const eZone = Math.max(3, Math.max(1, bossSize, ...enemySizes) + 1);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < pZone; x++) if (tiles[idx(x, y)] !== 'forest') tiles[idx(x, y)] = 'plain';
