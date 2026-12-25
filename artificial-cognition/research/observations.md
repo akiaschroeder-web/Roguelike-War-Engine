@@ -78,9 +78,52 @@ past. If so, a lasting identity needs something that makes a mind value what it 
 **Limits.** One habitat, one forgetting rate, one mix strength, one drive. How facts combine
 between levels is given, not learned. Only choices were compared, not what subjects know.
 
+# Observations, v0.3: attachment
+
+**Question.** Does attachment make early experience last, beyond what it directly rewards?
+**Answer.** No. It produced passing phases, not lasting identity.
+
+Bonds to particular activities start empty, grow from satisfying episodes and fade over
+about two days. From `python -m experiments.attachment` (about 15 minutes), 16 subjects per
+group, in the habitat of building skills with forgetting. The design was committed before
+the run. Success meant a gap of at least 0.05 with p < 0.0167 on a new wing of unseen
+material that no bond can point to.
+
+| Attachment | New wing: between / within (p) | Old habitat: between / within (p) |
+|---|---|---|
+| None | 0.038 / 0.036 (0.04) | 0.061 / 0.054 (0.005) |
+| Moderate | 0.055 / 0.050 (0.015) | 0.086 / 0.077 (0.005) |
+| Strong | 0.150 / 0.145 (0.13) | 0.255 / 0.245 (0.14) |
+
+- **The primary test failed in every version.** The largest new-wing gap is 0.005. Upbringing
+  did not last even in the old habitat, where bonds are rewarded directly.
+- **Erasing bonds** left new-wing choices exactly unchanged, confirming that old bonds
+  cannot reach the new material.
+- **Strong attachment made individuals differ from each other** about four times as much, but not
+  in line with their own earlier favourites (days 3-4 v 7-8: p = 0.63).
+
+## Phases (exploratory)
+
+`python -m experiments.phases`, 16 fresh subjects per version. How much closer a day's
+choices are to the subject's own earlier day than to other subjects':
+
+| Days apart | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| No attachment | 0.019 | 0.010 | 0.006 | 0.007 | 0.006 |
+| Strong attachment | 0.086 | 0.047 | 0.019 | -0.005 | 0.001 |
+
+With strong attachment a favourite clearly carries over to the next day and is gone by about
+the fourth. Comparisons at longer gaps rest on only one to three pairs of days.
+
+**Interpretation (not tested).** Bonds feed on satisfaction, and satisfaction comes only from
+learning progress. Mastering something ends the satisfaction, the bond fades, and a new one
+forms elsewhere. The length of a phase may simply reflect the two-day fade we chose.
+
+**Limits.** One fade rate, one growth rate, one habitat. A bond that never faded would last,
+but only because we made it permanent.
+
 ## Next question
 
-Would a drive that grows with use, such as enjoying competence or attachment to the
-familiar, make differences last? This risks building in the answer: "likes what it did
-before" trivially preserves differences. A fair version should start identical in everyone,
-be able to fade, and be judged on something it does not directly reward.
+Every internal quantity so far returns to neutral. Could experience change the *settings*
+themselves, such as how strongly novelty, competence or attachment pulls? Temperament that
+adapts slowly might outlast any one interest. The new-wing test applies unchanged.

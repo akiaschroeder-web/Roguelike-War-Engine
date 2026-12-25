@@ -1,4 +1,4 @@
-# Artificial Cognition Experiment (v0.2)
+# Artificial Cognition Experiment (v0.3)
 
 A small mind-like program, ACE-001, that runs continuously in a simulated habitat.
 It chooses its own activities, remembers them, and is changed by them. No language
@@ -12,6 +12,7 @@ python -m ace dashboard          # writes data/dashboard.html
 python -m ace why                # traces what caused the latest decision
 python -m experiments.milestone  # v0.1 experiments, 2-3 minutes
 python -m experiments.lasting    # v0.2 experiment, about 15 minutes
+python -m experiments.attachment # v0.3 experiment, about 15 minutes
 python -m pytest                 # tests; needs pytest, anthropic, pydantic
 ```
 
