@@ -1,4 +1,4 @@
-# Artificial Cognition Experiment (v0.1)
+# Artificial Cognition Experiment (v0.2)
 
 A small mind-like program, ACE-001, that runs continuously in a simulated habitat.
 It chooses its own activities, remembers them, and is changed by them. No language
@@ -10,9 +10,13 @@ Python 3.10+, no dependencies:
 python -m ace run --hours 24     # resumes where it left off; simulated time
 python -m ace dashboard          # writes data/dashboard.html
 python -m ace why                # traces what caused the latest decision
-python -m experiments.milestone  # controlled experiments, 2-3 minutes
+python -m experiments.milestone  # v0.1 experiments, 2-3 minutes
+python -m experiments.lasting    # v0.2 experiment, about 15 minutes
 python -m pytest                 # tests; needs pytest, anthropic, pydantic
 ```
+
+A new subject can live in the v0.2 habitat of stacked skills, with forgetting:
+`python -m ace --db data/ace-002.db run --habitat skills`.
 
 `run --realtime` runs at real speed. `run --claude` lets Claude settle close
 decisions: it needs `pip install anthropic` and credentials

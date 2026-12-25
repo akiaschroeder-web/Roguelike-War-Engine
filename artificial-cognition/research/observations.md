@@ -47,7 +47,40 @@ times a day. Reward is now signed. A striking "preference" can simply be a rewar
 - The contribution of attention and of each internal variable has not been tested.
 - Nothing here bears on subjective experience.
 
+# Observations, v0.2: skills that build on each other
+
+**Question.** What would make early experience matter permanently?
+**Answer so far.** Neither stacked skills nor forgetting does.
+
+From `python -m experiments.lasting` (about 15 minutes on 4 cores), 16 subjects per
+group. Measures were fixed before seeing outcomes. The habitat has four equally hard
+subjects of 12 levels each. Subjects spent a day with two of them, then lived with all
+four. Distances compare how activities were split between the four.
+
+| Condition | At release: between / within | After 6 days: between / within | Own past v others' past (p) |
+|---|---|---|---|
+| Separate skills | 0.14 / 0.12 | 0.032 / 0.028 | 0.29 |
+| Separate, with forgetting | 0.26 / 0.11 | 0.065 / 0.058 | 0.44 |
+| Skills that build | 0.73 / 0.05 | 0.041 / 0.036 | 0.10 |
+| Build, with forgetting | 0.73 / 0.05 | 0.061 / 0.054 | 0.04 |
+
+- Building made the immediate effect of upbringing five times larger, then it washed out.
+  The gaps left after 6 days are detectable (p < 0.005) but under 0.01: too small to matter.
+- No individuality. Favourite subjects took 26-28% of activities, where 25% is a perfectly
+  even split. The one p of 0.04 is one of four tests and does not survive correction.
+- Follow-up check, 8 subjects per condition: where skills build, only 13-14% of choices at
+  release went to the subjects they grew up with (50% would be even). They rush to catch up.
+
+**Interpretation (not tested).** The only drive rewards learning progress, which is easiest
+where a mind knows least. That pulls every life towards being well rounded, whatever its
+past. If so, a lasting identity needs something that makes a mind value what it already is.
+
+**Limits.** One habitat, one forgetting rate, one mix strength, one drive. How facts combine
+between levels is given, not learned. Only choices were compared, not what subjects know.
+
 ## Next question
 
-What would make early experience matter permanently? Candidates: a habitat that keeps
-growing, and skills that build on each other so that early choices open different paths.
+Would a drive that grows with use, such as enjoying competence or attachment to the
+familiar, make differences last? This risks building in the answer: "likes what it did
+before" trivially preserves differences. A fair version should start identical in everyone,
+be able to fade, and be judged on something it does not directly reward.
