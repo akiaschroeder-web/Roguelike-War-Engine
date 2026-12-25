@@ -6,6 +6,7 @@ from .dashboard import render, stamp
 from .mind import TICK, Mind
 from .reasoning import ClaudeReasoner, RuleReasoner
 from .store import Store
+from .world import SkillWorld
 
 
 def describe(e):
@@ -44,6 +45,8 @@ def main():
     r = sub.add_parser("run", help="run, resuming from the last snapshot")
     r.add_argument("--hours", type=float, default=24)
     r.add_argument("--seed", type=int, default=1, help="used only for a new subject")
+    r.add_argument("--habitat", choices=["objects", "skills"], default="objects",
+                   help="used only for a new subject; skills = v0.2")
     r.add_argument("--realtime", action="store_true")
     r.add_argument("--claude", action="store_true", help="let Claude settle close decisions")
     r.add_argument("--max-calls", type=int, default=50)
@@ -58,8 +61,13 @@ def main():
     if a.cmd == "run":
         reasoner = ClaudeReasoner(max_calls=a.max_calls) if a.claude else RuleReasoner()
         saved = store.latest()
-        m = (Mind.restore(saved, reasoner=reasoner, sink=store.sink) if saved
-             else Mind(seed=a.seed, reasoner=reasoner, sink=store.sink))
+        if saved:
+            m = Mind.restore(saved, reasoner=reasoner, sink=store.sink)
+        elif a.habitat == "skills":
+            m = Mind(seed=a.seed, world=SkillWorld(a.seed), reasoner=reasoner, sink=store.sink,
+                     config={"forget_days": 2, "retry_hours": 12})
+        else:
+            m = Mind(seed=a.seed, reasoner=reasoner, sink=store.sink)
         end = m.t + a.hours * 3600
         try:
             while m.t < end:

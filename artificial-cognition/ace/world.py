@@ -21,6 +21,8 @@ ITEMS = {
 
 
 class World:
+    kind = "objects"
+
     def __init__(self, seed=0):
         self.rng = random.Random(seed)
         self.available = list(ITEMS)
@@ -36,14 +38,60 @@ class World:
             self.hidden[item][f] = min(1.0, max(0.0, v))
             self.touched[item][f] = t
         x = self.hidden[item][f] + self.rng.gauss(0, noise)
-        return f, min(1.0, max(0.0, x))
+        return {"facet": f, "x": min(1.0, max(0.0, x))}
 
     def dump(self):
         r = self.rng.getstate()
-        return {"rng": [r[0], list(r[1]), r[2]], "available": list(self.available),
+        return {"kind": self.kind, "rng": [r[0], list(r[1]), r[2]], "available": list(self.available),
                 "hidden": self.hidden, "touched": self.touched}
 
     def load(self, d):
         r = d["rng"]
         self.rng.setstate((r[0], tuple(r[1]), r[2]))
         self.available, self.hidden, self.touched = d["available"], d["hidden"], d["touched"]
+
+
+class SkillWorld:
+    """Four equally hard subjects, each a ladder of levels.
+
+    With `build` > 0, an observation at level k mixes a new fact with a fact from
+    level k-1. Nothing is locked, but without the lower level the upper one looks
+    mostly like noise. With `build` = 0 the levels are unrelated: the control.
+    """
+    kind = "skills"
+    BRANCHES = ("music", "stars", "plants", "logic")
+    LEVELS, FACETS, NOISE = 12, 200, 0.03
+
+    def __init__(self, seed=0, build=0.6):
+        self.rng, self.build = random.Random(seed), build
+        self.available = [f"{b}-{k}" for b in self.BRANCHES for k in range(1, self.LEVELS + 1)]
+        self.hidden = {i: [self.rng.random() for _ in range(self.FACETS)] for i in self.available}
+
+    @staticmethod
+    def parent(item):
+        branch, level = item.split("-")
+        return f"{branch}-{int(level) - 1}" if level != "1" else None
+
+    def observe(self, item, t):
+        f = self.rng.randrange(self.FACETS)
+        x, out = self.hidden[item][f], {"facet": f}
+        parent = self.parent(item)
+        if parent and self.build:
+            g = self.rng.randrange(self.FACETS)
+            x = self.build * self.hidden[parent][g] + (1 - self.build) * x
+            out.update(parent=parent, parent_facet=g, mix=self.build)
+        out["x"] = min(1.0, max(0.0, x + self.rng.gauss(0, self.NOISE)))
+        return out
+
+    def dump(self):
+        r = self.rng.getstate()
+        return {"kind": self.kind, "rng": [r[0], list(r[1]), r[2]], "build": self.build,
+                "available": list(self.available), "hidden": self.hidden}
+
+    def load(self, d):
+        r = d["rng"]
+        self.rng.setstate((r[0], tuple(r[1]), r[2]))
+        self.available, self.hidden, self.build = d["available"], d["hidden"], d["build"]
+
+
+WORLDS = {w.kind: w for w in (World, SkillWorld)}

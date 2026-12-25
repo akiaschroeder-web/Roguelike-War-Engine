@@ -6,22 +6,25 @@ from .bus import Bus
 from .modules import (REST, Attention, EpisodicMemory, Homeostasis, Motivation,
                       Perception, WorkingMemory)
 from .reasoning import RuleReasoner
-from .world import World
+from .world import WORLDS, World
 
 TICK = 5            # seconds
 BOUT = 120          # length of one engagement
 REST_BOUT = 300
 ASSOCIATE = 15
 CONSOLIDATE = 1800
+# Both off reproduces v0.1.
+CONFIG = {"forget_days": None, "retry_hours": None}
 
 
 class Mind:
-    def __init__(self, seed=0, world=None, reasoner=None, ablate=(), sink=None):
+    def __init__(self, seed=0, world=None, reasoner=None, ablate=(), sink=None, config=None):
         self.t = 0
         self.rng = random.Random(seed)
         self.world = world or World()
         self.reasoner = reasoner or RuleReasoner()
         self.ablate = frozenset(ablate)
+        self.config = {**CONFIG, **(config or {})}
         self.reward_off = False     # experiment switch: learning yields no reward
         self.action = None
         self.bus = Bus(lambda: self.t, sink)
@@ -90,14 +93,15 @@ class Mind:
         r = self.rng.getstate()
         return json.dumps({
             "t": self.t, "rng": [r[0], list(r[1]), r[2]], "next_id": self.bus.next_id,
-            "reward_off": self.reward_off, "action": self.action, "world": self.world.dump(),
+            "reward_off": self.reward_off, "config": self.config, "action": self.action, "world": self.world.dump(),
             "modules": {m.name: m.s for m in self.modules}})
 
     @classmethod
     def restore(cls, snapshot, reseed=None, **kwargs):
         """Rebuild a mind. `reseed` gives a fork its own random stream."""
         d = json.loads(snapshot)
-        m = cls(**kwargs)
+        m = cls(**{"world": WORLDS[d["world"].get("kind", "objects")](),
+                   "config": d.get("config"), **kwargs})
         m.t, m.action, m.reward_off = d["t"], d["action"], d["reward_off"]
         m.bus.next_id = d["next_id"]
         m.world.load(d["world"])

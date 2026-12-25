@@ -34,16 +34,37 @@ class Perception(Module):
     def fresh(self):
         return {"pred": {}, "err": {}}
 
+    def recall_fact(self, item, facet):
+        """Current belief about one fact, and how often it has been studied.
+
+        With forgetting on, a belief fades towards "no idea" (0.5) since last use;
+        each repetition makes it fade more slowly."""
+        guess, n, used = self.s["pred"].get(item, {}).get(str(facet), (0.5, 0, 0))
+        days = self.mind.config["forget_days"]
+        if days and n:
+            guess = 0.5 + (guess - 0.5) * math.exp(-(self.mind.t - used) / (86400 * days * n))
+        return guess, n
+
     def observe(self, item):
         m = self.mind
-        facet, x = m.world.observe(item, m.t)
+        seen = m.world.observe(item, m.t)
+        facet, x = seen["facet"], seen["x"]
         table = self.s["pred"].setdefault(item, {})
-        guess, n = table.get(str(facet), (0.5, 0))
-        error = abs(x - guess)
+        guess, n = self.recall_fact(item, facet)
+        expected, target = guess, x
+        if "parent" in seen:
+            # How facts combine is given; the facts themselves must be learned.
+            parent, g, mix = seen["parent"], seen["parent_facet"], seen["mix"]
+            base, base_n = self.recall_fact(parent, g)
+            expected = mix * base + (1 - mix) * guess
+            target = clamp((x - mix * base) / (1 - mix))
+            if base_n and not self.off:  # using a basic skill keeps it fresh
+                self.s["pred"][parent][str(g)] = (base, base_n, m.t)
+        error = abs(x - expected)
         # Learning is slower under high cognitive load.
         rate = max(0.1, 1 / (n + 1)) * (1 - 0.5 * m.homeostasis.s["load"])
         if not self.off:
-            table[str(facet)] = (guess + rate * (x - guess), n + 1)
+            table[str(facet)] = (guess + rate * (target - guess), n + 1, m.t)
         fast, slow = self.s["err"].get(item, (0.25, 0.25))
         fast += 0.10 * (error - fast)
         slow += 0.02 * (error - slow)
@@ -173,12 +194,15 @@ class Motivation(Module):
         episodes = m.memory.by_item()
         for item in m.world.available:
             value, n, sources = m.memory.expect(episodes.get(item))
+            retry = m.config["retry_hours"]
+            if retry and n:  # old impressions stop counting, so things get another try
+                n = sum([math.exp(-(m.t - e["t"]) / (3600 * retry)) for e in episodes[item][-30:]])
             prime = m.memory.s["prime"].get(item)
             strength = (value + 0.5 * boldness / (1 + n) + 0.15 * bored
                         + (0.2 * prime[0] if prime else 0) - 0.5 * tired)
             causes = [state.id, *sources] + ([prime[1]] if prime else [])
             out.append(self.bus.publish(self.name, "urge", {
-                "goal": item, "expected": round(value, 4), "times_tried": n},
+                "goal": item, "expected": round(value, 4), "times_tried": round(n, 1)},
                 causes, strength))
         out.append(self.bus.publish(self.name, "urge", {
             "goal": REST, "expected": 0.0, "times_tried": 0}, [state.id], 0.8 * tired))

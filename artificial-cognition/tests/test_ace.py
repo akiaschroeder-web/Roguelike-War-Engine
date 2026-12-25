@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from ace.mind import Mind
 from ace.reasoning import ClaudeReasoner
 from ace.store import Store
+from ace.world import SkillWorld
 
 
 def log(mind):
@@ -110,3 +111,42 @@ def test_clear_winner_does_not_call_claude():
     c = FakeClient("option-1")
     decide(c, [CONTENTS[0], {**CONTENTS[1], "urge": .1}])
     assert not c.calls
+
+
+def skilled(seed, **config):
+    return Mind(seed=seed, world=SkillWorld(1), config={"retry_hours": 12, **config})
+
+
+def test_skills_life_resumes_exactly():
+    a = skilled(6, forget_days=2).run(20035)
+    b = Mind.restore(a.snapshot())
+    assert b.config == a.config and b.world.kind == "skills"
+    a.run(20000), b.run(20000)
+    assert a.snapshot() == b.snapshot()
+
+
+def study(mind, item, minutes=60):
+    mind.action = {"n": 0, "progress": 0.0, "error": 0.0}
+    for _ in range(minutes * 12):
+        mind.t += 5
+        mind.perception.observe(item)
+    return mind.perception.s["err"][item][0]
+
+
+def test_basics_make_the_next_level_learnable():
+    ready, unready = skilled(1), skilled(1)
+    study(ready, "music-1", 240)
+    assert study(ready, "music-2", 240) < 0.7 * study(unready, "music-2", 240)
+
+
+def test_unused_facts_fade_and_using_a_basic_refreshes_it():
+    m = skilled(1, forget_days=1)
+    m.perception.s["pred"]["music-1"] = {str(f): (1.0, 1, 0) for f in range(200)}
+    m.t = 86400
+    assert 0.6 < m.perception.recall_fact("music-1", 0)[0] < 0.75
+    study(m, "music-2", 5)
+    assert any(used > 0 for _, _, used in m.perception.s["pred"]["music-1"].values())
+    keep = skilled(1)
+    keep.perception.s["pred"]["music-1"] = {"0": (1.0, 1, 0)}
+    keep.t = 86400
+    assert keep.perception.recall_fact("music-1", 0)[0] == 1.0

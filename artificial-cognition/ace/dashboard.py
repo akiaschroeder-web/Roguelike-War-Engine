@@ -11,6 +11,11 @@ def stamp(t):
     return f"{t // 86400}d {t // 3600 % 24:02}:{t // 60 % 60:02}:{t % 60:02}"
 
 
+def group(goal):
+    """In the skills habitat, 'music-3' counts towards 'music'."""
+    return goal.split("-")[0]
+
+
 def render(store, out):
     decisions, states, episodes = (store.events(k) for k in ("decision", "state", "episode"))
     if not decisions:
@@ -27,8 +32,8 @@ def render(store, out):
     days = int(last // 86400) + 1
     by_day = [Counter() for _ in range(days)]
     for d in acts:
-        by_day[int(d["t"] // 86400)][d["data"]["goal"]] += 1
-    items = [k for k, _ in Counter(d["data"]["goal"] for d in acts).most_common()]
+        by_day[int(d["t"] // 86400)][group(d["data"]["goal"])] += 1
+    items = [k for k, _ in Counter(group(d["data"]["goal"]) for d in acts).most_common()]
     data = {
         "drives": DRIVES, "series": series, "items": items,
         "days": [[c[i] / max(1, sum(c.values())) for i in items] for c in by_day],
