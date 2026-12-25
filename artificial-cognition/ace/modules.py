@@ -178,6 +178,34 @@ class EpisodicMemory(Module):
             self.s["episodes"] = [e for e in eps if e["id"] in keep]
 
 
+class Attachment(Module):
+    """Bonds to particular activities. Everyone starts with none.
+
+    A bond grows only from satisfying episodes with that activity and fades without them."""
+    name = "attachment"
+    GROWTH, FADE_DAYS = 0.2, 2
+
+    def __init__(self, mind):
+        super().__init__(mind)
+        self.bus.subscribe("episode", self.on_episode)
+
+    def fresh(self):
+        return {"bonds": {}}
+
+    def on_episode(self, sig):
+        if self.mind.config["attachment"]:
+            bonds, item = self.s["bonds"], sig.data["item"]
+            bond = bonds.get(item, 0.0)
+            bonds[item] = bond + self.GROWTH * clamp(sig.data["satisfaction"]) * (1 - bond)
+
+    def fade(self, dt):
+        for item in self.s["bonds"]:
+            self.s["bonds"][item] *= math.exp(-dt / (86400 * self.FADE_DAYS))
+
+    def pull(self, item):
+        return self.mind.config["attachment"] * self.s["bonds"].get(item, 0.0)
+
+
 class Motivation(Module):
     """Turns internal state and memory into competing urges."""
     name = "motivation"
@@ -200,6 +228,7 @@ class Motivation(Module):
             prime = m.memory.s["prime"].get(item)
             strength = (value + 0.5 * boldness / (1 + n) + 0.15 * bored
                         + (0.2 * prime[0] if prime else 0) - 0.5 * tired)
+            strength += m.attachment.pull(item)
             causes = [state.id, *sources] + ([prime[1]] if prime else [])
             out.append(self.bus.publish(self.name, "urge", {
                 "goal": item, "expected": round(value, 4), "times_tried": round(n, 1)},

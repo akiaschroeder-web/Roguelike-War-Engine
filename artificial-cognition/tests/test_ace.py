@@ -150,3 +150,28 @@ def test_unused_facts_fade_and_using_a_basic_refreshes_it():
     keep.perception.s["pred"]["music-1"] = {"0": (1.0, 1, 0)}
     keep.t = 86400
     assert keep.perception.recall_fact("music-1", 0)[0] == 1.0
+
+
+def test_bonds_start_empty_grow_from_satisfaction_and_fade():
+    m = skilled(1, attachment=0.3)
+    assert m.attachment.pull("music-1") == 0
+    m.bus.publish("memory", "episode", {"item": "music-1", "satisfaction": 0.5})
+    m.bus.publish("memory", "episode", {"item": "logic-1", "satisfaction": -0.5})
+    grown = m.attachment.pull("music-1")
+    assert grown > 0 and m.attachment.pull("logic-1") == 0
+    m.attachment.fade(5 * 86400)
+    assert m.attachment.pull("music-1") < 0.1 * grown
+
+
+def test_new_wing_is_unseen_and_builds_on_old_levels():
+    m = skilled(1, attachment=0.3).run(20000)
+    m.world.open_wing()
+    assert not set(m.world.available) & {*m.perception.s["pred"], *m.attachment.s["bonds"]}
+    assert m.world.parent("music-4new") == "music-3"
+    m.run(5000)
+
+
+def test_older_snapshots_still_load():
+    d = json.loads(Mind(seed=1).run(5000).snapshot())
+    del d["modules"]["attachment"], d["config"]
+    Mind.restore(json.dumps(d)).run(5000)

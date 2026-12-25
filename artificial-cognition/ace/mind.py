@@ -3,7 +3,7 @@ import json
 import random
 
 from .bus import Bus
-from .modules import (REST, Attention, EpisodicMemory, Homeostasis, Motivation,
+from .modules import (REST, Attachment, Attention, EpisodicMemory, Homeostasis, Motivation,
                       Perception, WorkingMemory)
 from .reasoning import RuleReasoner
 from .world import WORLDS, World
@@ -13,8 +13,8 @@ BOUT = 120          # length of one engagement
 REST_BOUT = 300
 ASSOCIATE = 15
 CONSOLIDATE = 1800
-# Both off reproduces v0.1.
-CONFIG = {"forget_days": None, "retry_hours": None}
+# All off reproduces v0.1. "attachment" is how strongly bonds pull.
+CONFIG = {"forget_days": None, "retry_hours": None, "attachment": 0.0}
 
 
 class Mind:
@@ -31,11 +31,12 @@ class Mind:
         self.perception = Perception(self)
         self.homeostasis = Homeostasis(self)
         self.memory = EpisodicMemory(self)
+        self.attachment = Attachment(self)
         self.motivation = Motivation(self)
         self.attention = Attention(self)
         self.working_memory = WorkingMemory(self)
         self.modules = [self.perception, self.homeostasis, self.memory,
-                        self.motivation, self.attention, self.working_memory]
+                        self.attachment, self.motivation, self.attention, self.working_memory]
         self.bus.subscribe("observation", self._accumulate)
 
     def step(self):
@@ -45,6 +46,7 @@ class Mind:
             self.memory.associate()
         if self.t % CONSOLIDATE == 0:
             self.memory.consolidate()
+            self.attachment.fade(CONSOLIDATE)
         if self.action:
             self._continue()
         else:
@@ -106,7 +108,7 @@ class Mind:
         m.bus.next_id = d["next_id"]
         m.world.load(d["world"])
         for mod in m.modules:
-            mod.s = d["modules"][mod.name]
+            mod.s = d["modules"].get(mod.name, mod.s)  # older snapshots lack newer modules
         if reseed is None:
             r = d["rng"]
             m.rng.setstate((r[0], tuple(r[1]), r[2]))

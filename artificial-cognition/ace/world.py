@@ -69,8 +69,15 @@ class SkillWorld:
 
     @staticmethod
     def parent(item):
-        branch, level = item.split("-")
+        branch, level = item.removesuffix("new").split("-")
         return f"{branch}-{int(level) - 1}" if level != "1" else None
+
+    def open_wing(self):
+        """Unseen material in every subject, building on levels 1, 3 and 5."""
+        new = [f"{b}-{k}new" for b in self.BRANCHES for k in (2, 4, 6)]
+        rng = random.Random("new wing")
+        self.hidden = {**self.hidden, **{i: [rng.random() for _ in range(self.FACETS)] for i in new}}
+        self.available = new
 
     def observe(self, item, t):
         f = self.rng.randrange(self.FACETS)
