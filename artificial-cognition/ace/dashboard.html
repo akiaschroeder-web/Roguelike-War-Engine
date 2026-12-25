@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACE-001 observation</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f6;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e4e4e4;--blue:#257de0;--b:37,125,224}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333;--blue:#338ced;--b:51,140,237}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:28px 18px}h1{font-size:24px;margin:0}h2{font-size:16px;margin:0}
+p{color:var(--ink2);margin:4px 0 14px}section{background:var(--surface);border-radius:10px;padding:18px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}.stats b{display:block;font-size:24px;font-weight:600}.stats span{color:var(--ink2)}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.multi div{color:var(--ink2)}.multi b{color:var(--ink)}
+svg{display:block;width:100%;height:90px;touch-action:none}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 10px;white-space:nowrap}
+th{color:var(--ink2);font-weight:500}td.c{text-align:right;border:1px solid var(--surface)}th.r{text-align:right}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:6px;padding:6px 9px;font-size:13px;display:none}
+</style></head><body><main>
+<h1>ACE-001 observation</h1><p>Built from the event log. The subject is never asked to describe itself.</p>
+<section class="stats" id="stats"></section>
+<section><h2>Internal state over its lifetime</h2><p>Each runs from 0 to 1. Hover to read all five at one moment.</p><div class="multi" id="multi"></div></section>
+<section><h2>What it chose to do each day</h2><p>Share of that day's activities, excluding rest. Darker means more often.</p><div class="scroll"><table id="heat"></table></div></section>
+<section><h2>Latest decisions</h2><p>Trace any of them with <code>python -m ace why ID</code>.</p><div class="scroll"><table id="recent"></table></div></section>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),tip=$('tip');
+const el=(t,p,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;p.append(e);return e};
+const nice=s=>(s[0].toUpperCase()+s.slice(1)).replaceAll('_',' '),pct=v=>Math.round(v*100)+'%';
+for(const[l,v]of D.stats){const d=el('div',$('stats'));el('span',d,l);el('b',d,v)}
+const N=D.series.length,X=i=>i/Math.max(1,N-1)*300,Y=v=>85-v*80,NS='http://www.w3.org/2000/svg';
+const sv=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+const hairs=[];
+D.drives.forEach((k,j)=>{const d=el('div',$('multi'));el('b',d,nice(k));d.append(' now '+pct(D.series[N-1].v[j]));
+ const s=sv(d,'svg',{viewBox:'0 0 300 90',preserveAspectRatio:'none',role:'img','aria-label':nice(k)+' over time'});
+ for(const g of[0,.5,1])sv(s,'line',{x1:0,x2:300,y1:Y(g),y2:Y(g),stroke:'var(--grid)','vector-effect':'non-scaling-stroke'});
+ sv(s,'polyline',{points:D.series.map((p,i)=>X(i)+','+Y(p.v[j])).join(' '),fill:'none',stroke:'var(--blue)','stroke-width':2,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'});
+ hairs.push(sv(s,'line',{y1:0,y2:90,stroke:'var(--ink2)','vector-effect':'non-scaling-stroke',visibility:'hidden'}));
+ s.onpointermove=e=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round((e.clientX-r.left)/r.width*(N-1))));
+  hairs.forEach(h=>{h.setAttribute('x1',X(i));h.setAttribute('x2',X(i));h.setAttribute('visibility','visible')});
+  tip.replaceChildren();el('div',tip,D.series[i].t);D.drives.forEach((q,m)=>{const row=el('div',tip);el('strong',row,pct(D.series[i].v[m]));row.append(' '+nice(q))});
+  tip.style.display='block';tip.style.left=Math.min(innerWidth-150,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-150,e.clientY+14)+'px'};
+ s.onpointerleave=()=>{tip.style.display='none';hairs.forEach(h=>h.setAttribute('visibility','hidden'))}});
+const H=$('heat'),hr=el('tr',H);el('th',hr,'');D.days.forEach((_,i)=>el('th',hr,'Day '+(i+1),'r'));
+D.items.forEach((n,j)=>{const r=el('tr',H);el('th',r,nice(n));D.days.forEach((d,i)=>{const c=el('td',r,pct(d[j]),'c');c.style.background='rgba(var(--b),'+Math.min(.55,d[j]*1.6)+')';c.title=D.counts[i][j]+' times'})});
+const R=$('recent'),rr=el('tr',R);['When','ID','Chose','How'].forEach(h=>el('th',rr,h));
+D.recent.forEach(x=>{const r=el('tr',R);x.forEach((v,i)=>el('td',r,i==2?nice(v):v))});
+</script></body></html>
